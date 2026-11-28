@@ -1,0 +1,7 @@
+--  Records named after roles that aren't stream roles (Rose #1216).
+
+command Rose.Core.Not_Stream
+  : Time_Log (Catalogue.Item_Info), Standard_IO (Catalogue.Item_Info)
+  with Summary => "Not a stream."
+is
+end Rose.Core.Not_Stream;

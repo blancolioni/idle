@@ -787,6 +787,18 @@ package body Idle.Targets.Kernel is
                         & " clients are tagged types");
                   end if;
                end loop;
+            elsif Target = Kernel_Target
+              and then Idle.Commands.Is_Typed (Item)
+            then
+
+               --  A stream that carries records needs the records' codecs,
+               --  which the kernel target doesn't have (Rose #1216).
+
+               Idle.Diagnostics.Error
+                 (To_String (Item.File_Name),
+                  Item.Position.Line, Item.Position.Column,
+                  "a stream that carries records needs the user or host"
+                  & " target");
             elsif Command_Clients then
                Commands.Generate_Client (Item, Output_Directory);
             else

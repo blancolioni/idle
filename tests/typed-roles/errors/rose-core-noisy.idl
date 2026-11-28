@@ -1,0 +1,7 @@
+--  The host target has no standard error that carries records
+--  (Rose #1216).
+
+command Rose.Core.Noisy : Standard_Error (Catalogue.Item_Info)
+  with Summary => "Noisy."
+is
+end Rose.Core.Noisy;

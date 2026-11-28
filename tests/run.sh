@@ -524,6 +524,64 @@ else
   fail "view rules"
 fi
 
+# Typed roles (Rose #1216): commands whose standard streams carry the
+# records of typed-roles/catalogue.idl, for the user and host targets,
+# and what is refused.
+
+typed_user="rose-core-index.ads rose-core-index_main.adb
+rose-core-index_metadata.ads rose-core-index_streams.ads
+rose-core-index_client.ads rose-core-index_client.adb rose-core-sift.ads
+rose-core-sift_main.adb rose-core-sift_metadata.ads
+rose-core-sift_streams.ads rose-core-sift_client.ads
+rose-core-sift_client.adb"
+typed_host="rose-core-index.ads rose-core-index_main.adb
+rose-core-index_metadata.ads rose-core-index_streams.ads rose-core-sift.ads
+rose-core-sift_main.adb rose-core-sift_metadata.ads
+rose-core-sift_streams.ads"
+for target in user host; do
+  rm -rf "output/typed-$target" && mkdir -p "output/typed-$target"
+  if [ $target = user ]; then files=$typed_user; extra=""
+  else files=$typed_host; extra="--host-backings host-backings.txt"; fi
+  # shellcheck disable=SC2086
+  if $idle --target $target $extra -I commands -I rose -I typed-roles \
+       -o "output/typed-$target" typed-roles/rose-core-index.idl \
+       typed-roles/rose-core-sift.idl; then
+    for file in $files; do
+      if diff -u "typed-roles/expected-$target/$file" \
+           "output/typed-$target/$file"; then
+        pass "typed roles $target $file"
+      else
+        fail "typed roles $target $file"
+      fi
+    done
+    if [ "$(ls "output/typed-$target")" = \
+         "$(ls "typed-roles/expected-$target")" ]; then
+      pass "files generated for typed roles, $target target"
+    else
+      fail "files generated for typed roles, $target target"
+    fi
+  else
+    fail "typed roles, $target target"
+  fi
+done
+
+{
+  $idle --target user -I commands -I rose -I typed-roles -o output/typed-user \
+    typed-roles/errors/rose-core-not_stream.idl \
+    typed-roles/errors/rose-core-no_record.idl \
+    typed-roles/errors/rose-core-defaulted.idl
+  $idle --syntax-only typed-roles/errors/role_record.idl
+  $idle --target host --host-backings host-backings.txt -I commands -I rose \
+    -I typed-roles -o output/typed-host typed-roles/errors/rose-core-noisy.idl
+  $idle --target kernel -I commands -I rose -I typed-roles -o output/typed-host \
+    typed-roles/rose-core-index.idl
+} 2> output/diagnostics.txt
+if diff -u typed-roles/errors/expected.txt output/diagnostics.txt; then
+  pass "typed roles refused"
+else
+  fail "typed roles refused"
+fi
+
 # 3. Diagnostics
 
 for file in errors/*.idl; do
@@ -631,7 +689,8 @@ fi
 work=$(mktemp -d) || exit 1
 trap 'rm -rf "$work"' EXIT
 for file in expected/*.ad[sb] expected-user/*.ad[sb] expected-host/*.ad[sb] \
-            expected-groups/*/*.ad[sb] expected-shared/*/*.ad[sb]; do
+            expected-groups/*/*.ad[sb] expected-shared/*/*.ad[sb] \
+            typed-roles/expected-*/*.ad[sb]; do
   if (cd "$work" && gcc -c -gnats -gnat2022 -gnatyabcefhiklmnoprst -gnaty3 \
         -gnatwe "$OLDPWD/$file"); then
     pass "style of $file"

@@ -1,0 +1,8 @@
+typed-roles/errors/rose-core-not_stream.idl:3:1: error: Time_Log is not a stream role, so it names no record: only Standard_Input, Standard_Output and Standard_Error do
+typed-roles/errors/rose-core-not_stream.idl:3:1: error: Standard_IO is not a stream role, so it names no record: only Standard_Input, Standard_Output and Standard_Error do
+typed-roles/errors/rose-core-no_record.idl:3:1: error: unknown record Catalogue.Missing
+typed-roles/errors/rose-core-no_record.idl:3:1: error: Catalogue.Count is not a record
+typed-roles/errors/rose-core-defaulted.idl:7:30: error: Source can't default to Standard_Input, which carries Catalogue.Item_Info records
+typed-roles/errors/role_record.idl:3:36: error: only a command's role can name a record
+typed-roles/errors/rose-core-noisy.idl:4:1: error: role Standard_Error: the host target has no standard error that carries records
+typed-roles/rose-core-index.idl:3:1: error: a stream that carries records needs the user or host target

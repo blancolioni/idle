@@ -1,0 +1,9 @@
+--  An argument can't default to a Standard_Input that carries records
+--  (Rose #1216).
+
+command Rose.Core.Defaulted : Standard_Input (Catalogue.Item_Info)
+  with Summary => "Defaulted."
+is
+   Source : Stream_Reader := Standard_Input
+     with Help => "where to read";
+end Rose.Core.Defaulted;

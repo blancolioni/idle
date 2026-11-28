@@ -8,6 +8,7 @@ with Syn.Units;
 
 with Idle.Commands;
 with Idle.Diagnostics;
+with Idle.Endpoints;
 with Idle.Hierarchy;
 with Idle.Host_Backings;
 with Idle.Names;
@@ -101,6 +102,21 @@ package body Idle.Targets.Kernel.Commands is
                else "role " & To_String (Placed.Role));
             Type_Name : constant String := To_String (Argument.Of_Type.Name);
          begin
+            if Placed.Stream = No_Stream then
+               null;
+            elsif Placed.Record_Name = Null_Unbounded_String then
+               null;
+            elsif Placed.Stream = Error_Stream then
+               Error (Position,
+                      Subject & ": the host target has no standard error"
+                      & " that carries records");
+            elsif Idle.Host_Backings.Find (Type_Name) = "" then
+               Error (Position,
+                      Subject & ": interface " & Type_Name
+                      & " has no host backing, so its records can't be"
+                      & " carried");
+            end if;
+
             if Placed.Stream /= No_Stream then
                null;
             elsif Placed.System /= No_System_Cap then
@@ -506,6 +522,14 @@ package body Idle.Targets.Kernel.Commands is
       --  The arguments of the call that gives the run-time system the
       --  command's name and arguments.
       Results       : Node_List;
+      Flushes       : Node_List;
+      --  The calls that flush the streams that carry records, once the
+      --  command returns (Rose #1216).
+      Instances     : Node_List;
+      --  The instances of Rose.Typed_Streams for those streams, in the
+      --  package Streams_Name.
+      Streams_Name  : constant String := Name & "_Streams";
+      Streams_Context : Context_List;
       Serve         : Node_List;
       --  For a server, the call that serves after the reply.
       Named_Adds    : Node_List;
@@ -764,6 +788,7 @@ package body Idle.Targets.Kernel.Commands is
                            (if Arguments.To_Array'Length = 0
                             then F.New_Name (Name)
                             else F.New_Call (Name, Arguments.To_Array))]
+                      & Flushes.To_Array
                       & [F.New_Call_Statement
                            (F.New_Call (Launch & "Complete", [Call_Node]))],
                     Handlers      =>
@@ -827,6 +852,26 @@ package body Idle.Targets.Kernel.Commands is
             Answer        : Idle.Commands.Place renames Placed.Result;
             Type_Name     : constant String :=
               To_String (Argument.Of_Type.Name);
+            Record_Interface : Idle.Syntax.Interface_Declaration;
+            Record_Type      : Idle.Syntax.Type_Declaration;
+            Typed            : constant Boolean :=
+              Placed.Stream /= No_Stream
+              and then Placed.Record_Name /= Null_Unbounded_String
+              and then Idle.Commands.Find_Record
+                (Item, To_String (Placed.Record_Name),
+                 Record_Interface, Record_Type);
+            --  A stream that carries records (Rose #1216).
+
+            function Record_Line return String
+            is (if Typed
+                then " " & To_String (Placed.Record_Name) & " "
+                     & Idle.Endpoints.Image
+                         (Idle.Endpoints.Record_Id
+                            (Record_Interface, Record_Type))
+                else "");
+            --  For a stream that carries records, the record's name and
+            --  type id after the stream in the metadata, so that the
+            --  shell can check a pipeline before it runs (Rose #1216).
 
             function Client_Unit return String
             is ("Rose.Interfaces." & Idle.Names.Ada_Name (Type_Name)
@@ -881,6 +926,14 @@ package body Idle.Targets.Kernel.Commands is
             --  For the host target, pass the argument or role member to
             --  the command as an object of its interface's host backing,
             --  opened with the text the user gave for it, or "".
+
+            procedure Use_Typed_Stream;
+            --  Pass the stream that carries records to the command as a
+            --  Writer or Reader of its instance of Rose.Typed_Streams,
+            --  made over a client of the stream's cap, or over the host
+            --  backing of standard input or output for the host target.
+            --  A Writer is flushed when the command returns, and not if
+            --  it fails (Rose #1216).
 
             procedure Use_Client_List;
             --  For the user target, pass the cap of an argument whose type
@@ -1110,6 +1163,96 @@ package body Idle.Targets.Kernel.Commands is
                     (Argument_Name, Object_Class, Syn.In_Out_Mode));
             end Use_Client_List;
 
+            ----------------------
+            -- Use_Typed_Stream --
+            ----------------------
+
+            procedure Use_Typed_Stream is
+               LF          : constant Character := Ada.Characters.Latin_1.LF;
+               Is_Input    : constant Boolean := Placed.Stream = Input_Stream;
+               Client_Name : constant String := Argument_Name & "_Client";
+               Instance    : constant String :=
+                 Streams_Name & "." & Argument_Name;
+               Stream_Type : constant String :=
+                 Instance & (if Is_Input then ".Reader" else ".Writer");
+               Codecs      : constant String :=
+                 "Rose.Interfaces."
+                 & Idle.Names.Ada_Name (To_String (Record_Interface.Name));
+               Element     : constant String :=
+                 Codecs & "." & To_String (Record_Type.Name);
+            begin
+               Streams_Context.Add ("Rose.Typed_Streams");
+               Streams_Context.Add (Codecs);
+               Instances.Append
+                 (F.New_Raw
+                    ("package " & Argument_Name & " is" & LF
+                     & "  new Rose.Typed_Streams" & LF
+                     & "    (Element        => " & Element & "," & LF
+                     & "     Type_Id        => " & Element & "_Type_Id,"
+                     & LF
+                     & "     Fields         => " & Element & "_Fields,"
+                     & LF
+                     & "     Encoded_Length => " & Codecs
+                     & ".Encoded_Length," & LF
+                     & "     Encode         => " & Codecs & ".Encode,"
+                     & LF
+                     & "     Decode         => " & Codecs & ".Decode);"));
+
+               Spec_Context.Add (Streams_Name);
+               Main_Context.Add (Streams_Name);
+
+               if Host then
+                  declare
+                     Backing : constant String :=
+                       Idle.Host_Backings.Find (Type_Name);
+                     Unit    : constant String :=
+                       Idle.Host_Backings.Unit_Of (Backing);
+                  begin
+                     Main_Context.Add (Unit);
+                     Declarations.Append
+                       (F.New_Object
+                          (Client_Name, F.New_Name (Backing),
+                           Is_Aliased => True));
+                     Statements.Append
+                       (F.New_Call_Statement
+                          (F.New_Call
+                             (Unit & ".Open",
+                              [F.New_Name (Client_Name),
+                               F.New_String_Literal ("")])));
+                  end;
+               else
+                  Main_Context.Add (Client_Unit);
+                  Declarations.Append
+                    (F.New_Object
+                       (Client_Name, F.New_Name (Client_Type),
+                        Is_Aliased => True));
+                  Statements.Append
+                    (F.New_Call_Statement
+                       (F.New_Call
+                          (Client_Unit & ".Open_Cap_Set",
+                           [F.New_Name (Client_Name), Cap_Argument])));
+               end if;
+
+               Declarations.Append
+                 (F.New_Object
+                    (Argument_Name,
+                     F.New_Call
+                       (Stream_Type,
+                        [F.New_Attribute (F.New_Name (Client_Name), "Access"),
+                         F.New_Name (Instance & ".Default_Capacity")])));
+               Arguments.Append
+                 (F.New_Named (Argument_Name, F.New_Name (Argument_Name)));
+               Parameters.Append
+                 (F.New_Parameter
+                    (Argument_Name, F.New_Name (Stream_Type),
+                     Syn.In_Out_Mode));
+               if not Is_Input then
+                  Flushes.Append
+                    (F.New_Call_Statement
+                       (F.New_Name (Argument_Name & ".Flush")));
+               end if;
+            end Use_Typed_Stream;
+
          begin
             if Placed.Stream /= No_Stream then
                Line ("stream",
@@ -1118,11 +1261,14 @@ package body Idle.Targets.Kernel.Commands is
                          when Output_Stream => "output",
                          when Error_Stream  => "error",
                          when No_Stream     => "")
-                     & Natural'Image (Where.Index));
+                     & Natural'Image (Where.Index) & Record_Line);
 
-               --  A host program's standard streams are its process's.
+               --  A host program's standard streams are its process's,
+               --  and one that carries records is passed to the command.
 
-               if not Host then
+               if Typed then
+                  Use_Typed_Stream;
+               elsif not Host then
                   Statements.Append
                     (F.New_Call_Statement
                        (F.New_Call
@@ -1360,6 +1506,17 @@ package body Idle.Targets.Kernel.Commands is
          end;
       end if;
 
+      --  The instances of Rose.Typed_Streams for the streams that carry
+      --  records, which the procedure's parameters name (Rose #1216).
+
+      if Instances.To_Array'Length > 0 then
+         Syn.Units.Write
+           (F.New_Compilation_Unit
+              (Context => Streams_Context.To_Array (F),
+               Item    => F.New_Package (Streams_Name, Instances.To_Array)),
+            Output_Directory);
+      end if;
+
       --  The procedure spec.
 
       Syn.Units.Write
@@ -1471,6 +1628,7 @@ package body Idle.Targets.Kernel.Commands is
                         (if Arguments.To_Array'Length = 0
                          then F.New_Name (Name)
                          else F.New_Call (Name, Arguments.To_Array))]
+                   & Flushes.To_Array
                    & Results.To_Array
                    & [F.New_Call_Statement
                         (F.New_Call (Launch & "Complete", [Call_Node]))]
