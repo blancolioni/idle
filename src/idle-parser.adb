@@ -476,6 +476,22 @@ package body Idle.Parser is
          loop
             Item.Parents.Append
               (To_String (Parse_Qualified_Name ("parent name")));
+
+            --  A command's stream role can name the record its stream
+            --  carries (Rose #1216).
+
+            if Tok = Tok_Left_Paren then
+               if Item.Kind /= Command_Unit then
+                  Error ("only a command's role can name a record");
+               end if;
+               Scan;
+               Item.Parent_Records.Append
+                 (To_String (Parse_Qualified_Name ("record name")));
+               Expect (Tok_Right_Paren,
+                       [Tok_Comma, Tok_With, Tok_Is, Tok_Semicolon]);
+            else
+               Item.Parent_Records.Append ("");
+            end if;
             exit when Tok /= Tok_Comma;
             Scan;
          end loop;
@@ -564,6 +580,7 @@ package body Idle.Parser is
                Position => Item.Position,
                others   => <>));
          Item.Parents.Clear;
+         Item.Parent_Records.Clear;
          return;
       end if;
 

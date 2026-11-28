@@ -65,6 +65,10 @@ package body Idle.Commands is
       --  command".
 
       procedure Check_Arguments;
+      procedure Check_Records;
+      --  Report a record named after a role that isn't a stream role, a
+      --  record that doesn't exist, and an argument that defaults to a
+      --  Standard_Input that carries records (Rose #1216).
       procedure Check_Category;
       --  Report a Category of the role Item that is not a dotted name of
       --  lower-case parts (Rose ADR 0021). What a category allows is the
@@ -488,6 +492,61 @@ package body Idle.Commands is
          end if;
       end Check_Package;
 
+      -------------------
+      -- Check_Records --
+      -------------------
+
+      procedure Check_Records is
+         use type Ada.Containers.Count_Type;
+         use type Idle.Syntax.Type_Kind;
+      begin
+         for Index in Item.Parents.First_Index .. Item.Parents.Last_Index loop
+            declare
+               Role_Name   : constant String := Item.Parents (Index);
+               Record_Name : constant String :=
+                 Stream_Record (Item, Role_Name);
+               Role        : Idle.Syntax.Interface_Declaration;
+               Declaring   : Idle.Syntax.Interface_Declaration;
+               Found       : Idle.Syntax.Type_Declaration;
+            begin
+               if Record_Name = "" then
+                  null;
+               elsif not Idle.Hierarchy.Find (Item, Role_Name, Role)
+                 or else Role.Kind /= Role_Unit
+               then
+                  null;  --  Check_Roles reports it.
+               elsif Role.Arguments.Length /= 1
+                 or else not Is_One_Of
+                   (To_String (Role.Arguments.First_Element.Name),
+                    "standard_input standard_output standard_error")
+               then
+                  Error (Item.Position,
+                         Role_Name & " is not a stream role, so it names"
+                         & " no record: only Standard_Input,"
+                         & " Standard_Output and Standard_Error do");
+               elsif not Idle.Hierarchy.Find_Type
+                           (Item, Record_Name, Declaring, Found)
+               then
+                  Error (Item.Position, "unknown record " & Record_Name);
+               elsif Found.Kind /= Idle.Syntax.Record_Type then
+                  Error (Item.Position, Record_Name & " is not a record");
+               elsif Same (To_String (Role.Arguments.First_Element.Name),
+                           "Standard_Input")
+               then
+                  for Argument of Item.Arguments loop
+                     if Defaults_To_Standard_Input (Argument) then
+                        Error (Argument.Default.Position,
+                               To_String (Argument.Name)
+                               & " can't default to Standard_Input,"
+                               & " which carries " & Record_Name
+                               & " records");
+                     end if;
+                  end loop;
+               end if;
+            end;
+         end loop;
+      end Check_Records;
+
       -----------------------
       -- Check_Replaceable --
       -----------------------
@@ -604,6 +663,7 @@ package body Idle.Commands is
                "Summary Description Name Authors Version Copyright",
                "Server Replaceable", "Transient", "a command");
             Check_Arguments;
+            Check_Records;
             Check_Replaceable;
          when Package_Unit =>
             Check_Aspects
@@ -678,6 +738,23 @@ package body Idle.Commands is
       end;
       return "";
    end Detail;
+
+   -----------------
+   -- Find_Record --
+   -----------------
+
+   function Find_Record
+     (Item      : Idle.Syntax.Interface_Declaration;
+      Name      : String;
+      Declaring : out Idle.Syntax.Interface_Declaration;
+      Found     : out Idle.Syntax.Type_Declaration)
+      return Boolean
+   is
+      use all type Idle.Syntax.Type_Kind;
+   begin
+      return Idle.Hierarchy.Find_Type (Item, Name, Declaring, Found)
+        and then Found.Kind = Record_Type;
+   end Find_Record;
 
    ----------------
    -- Has_Aspect --
@@ -784,6 +861,30 @@ package body Idle.Commands is
       Next_Result_Word : Positive := 1;
       Next_Result_Item : Positive := 1;
       Next_Result_Cap  : Natural := 0;
+
+      function Record_Of (Role_Name : String) return String;
+      --  The record named after the role Role_Name, named by its
+      --  interface, or as written if there is no such record.
+
+      ---------------
+      -- Record_Of --
+      ---------------
+
+      function Record_Of (Role_Name : String) return String is
+         Written   : constant String := Stream_Record (Item, Role_Name);
+         Declaring : Idle.Syntax.Interface_Declaration;
+         Found     : Idle.Syntax.Type_Declaration;
+      begin
+         if Written = ""
+           or else not Find_Record (Item, Written, Declaring, Found)
+         then
+            return Written;
+         else
+            return To_String (Declaring.Name) & "."
+              & To_String (Found.Name);
+         end if;
+      end Record_Of;
+
    begin
       for Role of Idle.Hierarchy.Ancestors (Item) loop
          for Member of Role.Arguments loop
@@ -803,6 +904,13 @@ package body Idle.Commands is
                         then Output_Stream
                         elsif Same (Name, "Standard_Error") then Error_Stream
                         else No_Stream),
+                     Record_Name =>
+                       (if Is_One_Of
+                          (Name,
+                           "standard_input standard_output standard_error")
+                        then To_Unbounded_String
+                               (Record_Of (To_String (Role.Name)))
+                        else Null_Unbounded_String),
                      System   =>
                        (if Same (Name, "Create_Endpoint")
                         then Create_Endpoint_Cap
@@ -880,6 +988,7 @@ package body Idle.Commands is
                   Role     => Null_Unbounded_String,
                   Category => Null_Unbounded_String,
                   Stream   => No_Stream,
+                  Record_Name => Null_Unbounded_String,
                   System   => No_System_Cap,
                   Kind     => Kind,
                   Where    => Where,
@@ -901,6 +1010,26 @@ package body Idle.Commands is
    begin
       return (if Dot = 0 then Name else Name (Dot + 1 .. Name'Last));
    end Simple_Name;
+
+   -------------------
+   -- Stream_Record --
+   -------------------
+
+   function Stream_Record
+     (Item : Idle.Syntax.Interface_Declaration;
+      Role : String)
+      return String
+   is
+   begin
+      for Index in Item.Parents.First_Index .. Item.Parents.Last_Index loop
+         if Same (Item.Parents (Index), Role)
+           and then Index <= Item.Parent_Records.Last_Index
+         then
+            return Item.Parent_Records (Index);
+         end if;
+      end loop;
+      return "";
+   end Stream_Record;
 
    -------------
    -- Type_Of --

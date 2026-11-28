@@ -1,0 +1,8 @@
+--  A command whose standard output carries records (Rose #1216).
+
+command Rose.Core.Index : Standard_Output (Catalogue.Item_Info)
+  with Summary => "Write an index of the catalogue."
+is
+   Count : Natural := 3
+     with Help => "the number of items";
+end Rose.Core.Index;

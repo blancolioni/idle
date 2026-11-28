@@ -103,6 +103,9 @@ package Idle.Commands is
       --  The category of that role, or "" if it is public or the
       --  argument is declared (Rose ADR 0021).
       Stream    : Commands.Stream := No_Stream;
+      Record_Name : Unbounded_String;
+      --  For a stream, the record it carries, named by its interface, as
+      --  Core.Files.File_Info, or "" for text (Rose #1216).
       System    : System_Cap := No_System_Cap;
       Kind      : Argument_Type := Other_Argument;
       Where     : Place;
@@ -120,6 +123,28 @@ package Idle.Commands is
    function Signature
      (Item : Idle.Syntax.Interface_Declaration)
       return Placed_Vectors.Vector;
+
+   function Stream_Record
+     (Item : Idle.Syntax.Interface_Declaration;
+      Role : String)
+      return String;
+   --  The record that the command Item names after its role Role, as
+   --  written, or "" if it names none (Rose #1216).
+
+   function Find_Record
+     (Item      : Idle.Syntax.Interface_Declaration;
+      Name      : String;
+      Declaring : out Idle.Syntax.Interface_Declaration;
+      Found     : out Idle.Syntax.Type_Declaration)
+      return Boolean;
+   --  The record Name, named by the command Item, and the interface that
+   --  declares it. False if there is no such type, or it isn't a record.
+
+   function Is_Typed
+     (Item : Idle.Syntax.Interface_Declaration)
+      return Boolean
+   is (for some Name of Item.Parent_Records => Name /= "");
+   --  True if the command Item names a record for one of its roles.
    --  The arguments of the command Item, the members of its roles first,
    --  each with its place in the launch invocation.
 

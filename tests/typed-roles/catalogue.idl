@@ -1,0 +1,12 @@
+--  The records that the typed-role commands carry (Rose #1216).
+
+interface Catalogue is
+
+   type Count is range 0 .. 100;
+
+   type Item_Info is record
+      Name : String;
+      Size : Natural := 0;
+   end record;
+
+end Catalogue;

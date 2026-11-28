@@ -1,0 +1,7 @@
+--  Records that don't exist, or aren't records (Rose #1216).
+
+command Rose.Core.No_Record
+  : Standard_Output (Catalogue.Missing), Standard_Error (Catalogue.Count)
+  with Summary => "No record."
+is
+end Rose.Core.No_Record;

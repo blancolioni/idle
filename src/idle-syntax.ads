@@ -194,6 +194,10 @@ package Idle.Syntax is
       Name        : Unbounded_String;
       File_Name   : Unbounded_String;
       Parents     : String_Vectors.Vector;
+      Parent_Records : String_Vectors.Vector;
+      --  For each of Parents, the record named after it, as in
+      --  Streams.Standard_Output (Core.Files.File_Info), or "" if there
+      --  is none. Only a command's stream roles take one (Rose #1216).
       Constants   : Constant_Vectors.Vector;
       Types       : Type_Vectors.Vector;
       Subprograms : Subprogram_Vectors.Vector;

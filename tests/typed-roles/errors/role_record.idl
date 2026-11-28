@@ -1,0 +1,4 @@
+--  Only a command's role names a record (Rose #1216).
+
+role Role_Record : Standard_Output (Catalogue.Item_Info), Time_Log is
+end Role_Record;

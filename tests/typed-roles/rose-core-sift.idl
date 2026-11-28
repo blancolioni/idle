@@ -1,0 +1,12 @@
+--  A filter that reads and writes records, with text on standard error
+--  (Rose #1216).
+
+command Rose.Core.Sift
+  : Standard_Input (Catalogue.Item_Info),
+    Standard_Output (Catalogue.Item_Info),
+    Standard_Error
+  with Summary => "Keep the items of a catalogue that are large enough."
+is
+   Least : Natural := 0
+     with Help => "the smallest size kept";
+end Rose.Core.Sift;
