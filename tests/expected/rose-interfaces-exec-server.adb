@@ -35,6 +35,15 @@ package body Rose.Interfaces.Exec.Server is
 
    Local_Owns                : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Launch_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -78,11 +87,13 @@ package body Rose.Interfaces.Exec.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Launch_Interface,
-         Handle_Get_Launch_Interface'Access);
+         Handle_Get_Launch_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Exec_Interface,
-         Handle_Get_Exec_Interface'Access);
+         Handle_Get_Exec_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Launch_Cap := Rose.Server.Create_Endpoint (Launch_Endpoint);
          Launch_Command_Cap :=
@@ -97,23 +108,28 @@ package body Rose.Interfaces.Exec.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Launch_Endpoint,
-         Handle_Launch'Access);
+         Handle_Launch'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Launch_Command_Endpoint,
-         Handle_Launch_Command'Access);
+         Handle_Launch_Command'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Metadata_Endpoint,
-         Handle_Metadata'Access);
+         Handle_Metadata'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Install_Endpoint,
-         Handle_Install'Access);
+         Handle_Install'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Set_Standard_Output_Endpoint,
-         Handle_Set_Standard_Output'Access);
+         Handle_Set_Standard_Output'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -595,31 +611,38 @@ package body Rose.Interfaces.Exec.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Launch_Interface,
-         Handle_Get_Launch_Interface'Access);
+         Handle_Get_Launch_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Exec_Interface,
-         Handle_Get_Exec_Interface'Access);
+         Handle_Get_Exec_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Launch_Endpoint,
-         Handle_Launch'Access);
+         Handle_Launch'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Launch_Command_Endpoint,
-         Handle_Launch_Command'Access);
+         Handle_Launch_Command'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Metadata_Endpoint,
-         Handle_Metadata'Access);
+         Handle_Metadata'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Install_Endpoint,
-         Handle_Install'Access);
+         Handle_Install'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Set_Standard_Output_Endpoint,
-         Handle_Set_Standard_Output'Access);
+         Handle_Set_Standard_Output'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

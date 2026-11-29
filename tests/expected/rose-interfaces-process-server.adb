@@ -50,6 +50,15 @@ package body Rose.Interfaces.Process.Server is
 
    Local_Owns                      : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Segment_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -114,19 +123,23 @@ package body Rose.Interfaces.Process.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Segment_Interface,
-         Handle_Get_Segment_Interface'Access);
+         Handle_Get_Segment_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Server_Interface,
-         Handle_Get_Server_Interface'Access);
+         Handle_Get_Server_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Cap_Interface,
-         Handle_Get_Cap_Interface'Access);
+         Handle_Get_Cap_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Process_Interface,
-         Handle_Get_Process_Interface'Access);
+         Handle_Get_Process_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Add_Segment_Cap := Rose.Server.Create_Endpoint (Add_Segment_Endpoint);
          Add_Nonpersistent_Segment_Cap :=
@@ -150,35 +163,43 @@ package body Rose.Interfaces.Process.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Add_Segment_Endpoint,
-         Handle_Add_Segment'Access);
+         Handle_Add_Segment'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Add_Nonpersistent_Segment_Endpoint,
-         Handle_Add_Nonpersistent_Segment'Access);
+         Handle_Add_Nonpersistent_Segment'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Published_Interface_Endpoint,
-         Handle_Published_Interface'Access);
+         Handle_Published_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Destroy_Endpoint,
-         Handle_Destroy'Access);
+         Handle_Destroy'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Get_Object_Id_Endpoint,
-         Handle_Get_Object_Id'Access);
+         Handle_Get_Object_Id'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Heap_Interface_Endpoint,
-         Handle_Heap_Interface'Access);
+         Handle_Heap_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Exit_Process_Endpoint,
-         Handle_Exit_Process'Access);
+         Handle_Exit_Process'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Publish_Interface_Endpoint,
-         Handle_Publish_Interface'Access);
+         Handle_Publish_Interface'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -998,51 +1019,63 @@ package body Rose.Interfaces.Process.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Segment_Interface,
-         Handle_Get_Segment_Interface'Access);
+         Handle_Get_Segment_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Server_Interface,
-         Handle_Get_Server_Interface'Access);
+         Handle_Get_Server_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Cap_Interface,
-         Handle_Get_Cap_Interface'Access);
+         Handle_Get_Cap_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Process_Interface,
-         Handle_Get_Process_Interface'Access);
+         Handle_Get_Process_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Add_Segment_Endpoint,
-         Handle_Add_Segment'Access);
+         Handle_Add_Segment'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Add_Nonpersistent_Segment_Endpoint,
-         Handle_Add_Nonpersistent_Segment'Access);
+         Handle_Add_Nonpersistent_Segment'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Published_Interface_Endpoint,
-         Handle_Published_Interface'Access);
+         Handle_Published_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Destroy_Endpoint,
-         Handle_Destroy'Access);
+         Handle_Destroy'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Get_Object_Id_Endpoint,
-         Handle_Get_Object_Id'Access);
+         Handle_Get_Object_Id'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Heap_Interface_Endpoint,
-         Handle_Heap_Interface'Access);
+         Handle_Heap_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Exit_Process_Endpoint,
-         Handle_Exit_Process'Access);
+         Handle_Exit_Process'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Publish_Interface_Endpoint,
-         Handle_Publish_Interface'Access);
+         Handle_Publish_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

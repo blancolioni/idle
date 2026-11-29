@@ -1884,6 +1884,26 @@ package body Idle.Targets.Kernel.Server is
            (F.New_Object
               ("Local_Owns", F.New_Name ("Owns_Function"),
                F.New_Name ("null")));
+
+         --  The server's Owns, if it has given one, for Rose.Server to
+         --  dispatch by: when two interfaces share an endpoint, as those
+         --  with a common ancestor do, a call goes to the handler whose
+         --  server owns its identifier (Rose #1220). It reads Local_Owns
+         --  when it is called, so Set_Owns can come after Attach.
+
+         Objects.Append
+           (F.New_Expression_Function
+              (F.New_Function
+                 ("Owns_Identifier", F.New_Name ("Boolean"),
+                  [F.New_Parameter
+                     ("Identifier",
+                      F.New_Name ("Rose.Objects.Capability_Identifier"))]),
+               F.New_Binary
+                 (F.New_Binary
+                    (F.New_Name ("Local_Owns"), "=", F.New_Name ("null")),
+                  "or else",
+                  F.New_Call
+                    ("Local_Owns", [F.New_Name ("Identifier")]))));
          Bodies.Add
            ("Set_Owns",
             F.New_Subprogram_Body
@@ -2261,10 +2281,12 @@ package body Idle.Targets.Kernel.Server is
         return not null Syn.Node_Access
       is
       begin
-         --  A user-target handler serves only its own package's objects,
-         --  so that packages whose interfaces share an ancestor can share
-         --  its endpoints (idle#84), and it and Owns are given the
-         --  context, to find them in (idle#108).
+         --  A handler serves only its own package's objects, so that
+         --  packages whose interfaces share an ancestor can share its
+         --  endpoints (idle#84). A user-target handler and its Owns are
+         --  given the context, to find them in (idle#108); a kernel-target
+         --  handler's Owns is the server's, if it has given one (Rose
+         --  #1220).
 
          return Call (Server
                       & (if User
@@ -2272,11 +2294,11 @@ package body Idle.Targets.Kernel.Server is
                          else "Register_Handler"),
                       [F.New_Name ("Server_Context"),
                        F.New_Name (Endpoint),
-                       F.New_Attribute (F.New_Name (Handler), "Access")]
-                      & (if User
-                         then [F.New_Attribute (F.New_Name ("Owns"),
-                                                "Access")]
-                         else Syn.No_Nodes));
+                       F.New_Attribute (F.New_Name (Handler), "Access"),
+                       F.New_Attribute
+                         (F.New_Name
+                            (if User then "Owns" else "Owns_Identifier"),
+                          "Access")]);
       end Register;
 
       -------------------

@@ -20,6 +20,15 @@ package body Rose.Interfaces.Heap.Server is
 
    Local_Owns              : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Heap_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -45,7 +54,8 @@ package body Rose.Interfaces.Heap.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Heap_Interface,
-         Handle_Get_Heap_Interface'Access);
+         Handle_Get_Heap_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Current_Bound_Cap :=
            Rose.Server.Create_Endpoint (Current_Bound_Endpoint);
@@ -56,11 +66,13 @@ package body Rose.Interfaces.Heap.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Current_Bound_Endpoint,
-         Handle_Current_Bound'Access);
+         Handle_Current_Bound'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Request_New_Bound_Endpoint,
-         Handle_Request_New_Bound'Access);
+         Handle_Request_New_Bound'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -231,15 +243,18 @@ package body Rose.Interfaces.Heap.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Heap_Interface,
-         Handle_Get_Heap_Interface'Access);
+         Handle_Get_Heap_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Current_Bound_Endpoint,
-         Handle_Current_Bound'Access);
+         Handle_Current_Bound'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Request_New_Bound_Endpoint,
-         Handle_Request_New_Bound'Access);
+         Handle_Request_New_Bound'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

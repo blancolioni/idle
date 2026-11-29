@@ -18,6 +18,15 @@ package body Rose.Interfaces.Boolean_In.Server is
 
    Local_Owns      : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Boolean_In_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -38,7 +47,8 @@ package body Rose.Interfaces.Boolean_In.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Boolean_In_Interface,
-         Handle_Get_Boolean_In_Interface'Access);
+         Handle_Get_Boolean_In_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Set_Cap := Rose.Server.Create_Endpoint (Set_Endpoint);
          Rose.Server.Create_Anonymous_Endpoint (Boolean_In_Interface);
@@ -46,7 +56,8 @@ package body Rose.Interfaces.Boolean_In.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Set_Endpoint,
-         Handle_Set'Access);
+         Handle_Set'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -157,11 +168,13 @@ package body Rose.Interfaces.Boolean_In.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Boolean_In_Interface,
-         Handle_Get_Boolean_In_Interface'Access);
+         Handle_Get_Boolean_In_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Set_Endpoint,
-         Handle_Set'Access);
+         Handle_Set'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

@@ -25,6 +25,15 @@ package body Rose.Interfaces.Cap_Set.Server is
 
    Local_Owns      : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Cap_Set_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -55,7 +64,8 @@ package body Rose.Interfaces.Cap_Set.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Cap_Set_Interface,
-         Handle_Get_Cap_Set_Interface'Access);
+         Handle_Get_Cap_Set_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Append_Cap := Rose.Server.Create_Endpoint (Append_Endpoint);
          Get_Cap_Cap := Rose.Server.Create_Endpoint (Get_Cap_Endpoint);
@@ -65,15 +75,18 @@ package body Rose.Interfaces.Cap_Set.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Append_Endpoint,
-         Handle_Append'Access);
+         Handle_Append'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Get_Cap_Endpoint,
-         Handle_Get_Cap'Access);
+         Handle_Get_Cap'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Length_Endpoint,
-         Handle_Length'Access);
+         Handle_Length'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -285,19 +298,23 @@ package body Rose.Interfaces.Cap_Set.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Cap_Set_Interface,
-         Handle_Get_Cap_Set_Interface'Access);
+         Handle_Get_Cap_Set_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Append_Endpoint,
-         Handle_Append'Access);
+         Handle_Append'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Get_Cap_Endpoint,
-         Handle_Get_Cap'Access);
+         Handle_Get_Cap'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Length_Endpoint,
-         Handle_Length'Access);
+         Handle_Length'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

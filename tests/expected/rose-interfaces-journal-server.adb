@@ -55,6 +55,15 @@ package body Rose.Interfaces.Journal.Server is
 
    Local_Owns                 : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_File_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -133,31 +142,38 @@ package body Rose.Interfaces.Journal.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          File_Interface,
-         Handle_Get_File_Interface'Access);
+         Handle_Get_File_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Stream_Writer_Interface,
-         Handle_Get_Stream_Writer_Interface'Access);
+         Handle_Get_Stream_Writer_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Writable_File_Interface,
-         Handle_Get_Writable_File_Interface'Access);
+         Handle_Get_Writable_File_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Transactional_Interface,
-         Handle_Get_Transactional_Interface'Access);
+         Handle_Get_Transactional_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Resource_Interface,
-         Handle_Get_Resource_Interface'Access);
+         Handle_Get_Resource_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Transactional_Writable_File_Interface,
-         Handle_Get_Transactional_Writable_File_Interface'Access);
+         Handle_Get_Transactional_Writable_File_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Journal_Interface,
-         Handle_Get_Journal_Interface'Access);
+         Handle_Get_Journal_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Size_Cap := Rose.Server.Create_Endpoint (Size_Endpoint);
          Open_Reader_Cap := Rose.Server.Create_Endpoint (Open_Reader_Endpoint);
@@ -181,39 +197,48 @@ package body Rose.Interfaces.Journal.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Size_Endpoint,
-         Handle_Size'Access);
+         Handle_Size'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Open_Reader_Endpoint,
-         Handle_Open_Reader'Access);
+         Handle_Open_Reader'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Open_Seekable_Reader_Endpoint,
-         Handle_Open_Seekable_Reader'Access);
+         Handle_Open_Seekable_Reader'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Write_Endpoint,
-         Handle_Write'Access);
+         Handle_Write'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Truncate_Endpoint,
-         Handle_Truncate'Access);
+         Handle_Truncate'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          New_Version_Endpoint,
-         Handle_New_Version'Access);
+         Handle_New_Version'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Commit_Endpoint,
-         Handle_Commit'Access);
+         Handle_Commit'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Rollback_Endpoint,
-         Handle_Rollback'Access);
+         Handle_Rollback'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Release_Endpoint,
-         Handle_Release'Access);
+         Handle_Release'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -1814,67 +1839,83 @@ package body Rose.Interfaces.Journal.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          File_Interface,
-         Handle_Get_File_Interface'Access);
+         Handle_Get_File_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Stream_Writer_Interface,
-         Handle_Get_Stream_Writer_Interface'Access);
+         Handle_Get_Stream_Writer_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Writable_File_Interface,
-         Handle_Get_Writable_File_Interface'Access);
+         Handle_Get_Writable_File_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Transactional_Interface,
-         Handle_Get_Transactional_Interface'Access);
+         Handle_Get_Transactional_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Resource_Interface,
-         Handle_Get_Resource_Interface'Access);
+         Handle_Get_Resource_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Transactional_Writable_File_Interface,
-         Handle_Get_Transactional_Writable_File_Interface'Access);
+         Handle_Get_Transactional_Writable_File_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Journal_Interface,
-         Handle_Get_Journal_Interface'Access);
+         Handle_Get_Journal_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Size_Endpoint,
-         Handle_Size'Access);
+         Handle_Size'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Open_Reader_Endpoint,
-         Handle_Open_Reader'Access);
+         Handle_Open_Reader'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Open_Seekable_Reader_Endpoint,
-         Handle_Open_Seekable_Reader'Access);
+         Handle_Open_Seekable_Reader'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Write_Endpoint,
-         Handle_Write'Access);
+         Handle_Write'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Truncate_Endpoint,
-         Handle_Truncate'Access);
+         Handle_Truncate'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          New_Version_Endpoint,
-         Handle_New_Version'Access);
+         Handle_New_Version'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Commit_Endpoint,
-         Handle_Commit'Access);
+         Handle_Commit'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Rollback_Endpoint,
-         Handle_Rollback'Access);
+         Handle_Rollback'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Release_Endpoint,
-         Handle_Release'Access);
+         Handle_Release'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

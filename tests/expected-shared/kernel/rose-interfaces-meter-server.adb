@@ -21,6 +21,15 @@ package body Rose.Interfaces.Meter.Server is
 
    Local_Owns      : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Meter_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -46,7 +55,8 @@ package body Rose.Interfaces.Meter.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Meter_Interface,
-         Handle_Get_Meter_Interface'Access);
+         Handle_Get_Meter_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Sample_Cap := Rose.Server.Create_Endpoint (Sample_Endpoint);
          Kind_Cap := Rose.Server.Create_Endpoint (Kind_Endpoint);
@@ -55,11 +65,13 @@ package body Rose.Interfaces.Meter.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Sample_Endpoint,
-         Handle_Sample'Access);
+         Handle_Sample'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Kind_Endpoint,
-         Handle_Kind'Access);
+         Handle_Kind'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -224,15 +236,18 @@ package body Rose.Interfaces.Meter.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Meter_Interface,
-         Handle_Get_Meter_Interface'Access);
+         Handle_Get_Meter_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Sample_Endpoint,
-         Handle_Sample'Access);
+         Handle_Sample'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Kind_Endpoint,
-         Handle_Kind'Access);
+         Handle_Kind'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

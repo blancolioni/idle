@@ -15,6 +15,15 @@ package body Rose.Interfaces.Reader.Server is
 
    Local_Owns      : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Reader_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -35,7 +44,8 @@ package body Rose.Interfaces.Reader.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Reader_Interface,
-         Handle_Get_Reader_Interface'Access);
+         Handle_Get_Reader_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Read_Cap := Rose.Server.Create_Endpoint (Read_Endpoint);
          Rose.Server.Create_Anonymous_Endpoint (Reader_Interface);
@@ -43,7 +53,8 @@ package body Rose.Interfaces.Reader.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Read_Endpoint,
-         Handle_Read'Access);
+         Handle_Read'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -157,11 +168,13 @@ package body Rose.Interfaces.Reader.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Reader_Interface,
-         Handle_Get_Reader_Interface'Access);
+         Handle_Get_Reader_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Read_Endpoint,
-         Handle_Read'Access);
+         Handle_Read'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

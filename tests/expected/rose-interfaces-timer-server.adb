@@ -15,6 +15,15 @@ package body Rose.Interfaces.Timer.Server is
 
    Local_Owns      : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Timer_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -35,7 +44,8 @@ package body Rose.Interfaces.Timer.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Timer_Interface,
-         Handle_Get_Timer_Interface'Access);
+         Handle_Get_Timer_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Set_Timer_Cap := Rose.Server.Create_Endpoint (Set_Timer_Endpoint);
          Rose.Server.Create_Anonymous_Endpoint (Timer_Interface);
@@ -43,7 +53,8 @@ package body Rose.Interfaces.Timer.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Set_Timer_Endpoint,
-         Handle_Set_Timer'Access);
+         Handle_Set_Timer'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -160,11 +171,13 @@ package body Rose.Interfaces.Timer.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Timer_Interface,
-         Handle_Get_Timer_Interface'Access);
+         Handle_Get_Timer_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Set_Timer_Endpoint,
-         Handle_Set_Timer'Access);
+         Handle_Set_Timer'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

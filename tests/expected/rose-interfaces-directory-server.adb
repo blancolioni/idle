@@ -45,6 +45,15 @@ package body Rose.Interfaces.Directory.Server is
 
    Local_Owns                  : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Directory_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -95,7 +104,8 @@ package body Rose.Interfaces.Directory.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Directory_Interface,
-         Handle_Get_Directory_Interface'Access);
+         Handle_Get_Directory_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Directory_Entry_Count_Cap :=
            Rose.Server.Create_Endpoint (Directory_Entry_Count_Endpoint);
@@ -115,31 +125,38 @@ package body Rose.Interfaces.Directory.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Directory_Entry_Count_Endpoint,
-         Handle_Directory_Entry_Count'Access);
+         Handle_Directory_Entry_Count'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Directory_Entry_Name_Endpoint,
-         Handle_Directory_Entry_Name'Access);
+         Handle_Directory_Entry_Name'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Directory_Entry_Kind_Endpoint,
-         Handle_Directory_Entry_Kind'Access);
+         Handle_Directory_Entry_Kind'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Directory_Entry_Size_Endpoint,
-         Handle_Directory_Entry_Size'Access);
+         Handle_Directory_Entry_Size'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Find_Entry_Endpoint,
-         Handle_Find_Entry'Access);
+         Handle_Find_Entry'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Get_Ordinary_File_Endpoint,
-         Handle_Get_Ordinary_File'Access);
+         Handle_Get_Ordinary_File'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Get_Directory_Endpoint,
-         Handle_Get_Directory'Access);
+         Handle_Get_Directory'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -596,35 +613,43 @@ package body Rose.Interfaces.Directory.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Directory_Interface,
-         Handle_Get_Directory_Interface'Access);
+         Handle_Get_Directory_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Directory_Entry_Count_Endpoint,
-         Handle_Directory_Entry_Count'Access);
+         Handle_Directory_Entry_Count'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Directory_Entry_Name_Endpoint,
-         Handle_Directory_Entry_Name'Access);
+         Handle_Directory_Entry_Name'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Directory_Entry_Kind_Endpoint,
-         Handle_Directory_Entry_Kind'Access);
+         Handle_Directory_Entry_Kind'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Directory_Entry_Size_Endpoint,
-         Handle_Directory_Entry_Size'Access);
+         Handle_Directory_Entry_Size'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Find_Entry_Endpoint,
-         Handle_Find_Entry'Access);
+         Handle_Find_Entry'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Get_Ordinary_File_Endpoint,
-         Handle_Get_Ordinary_File'Access);
+         Handle_Get_Ordinary_File'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Get_Directory_Endpoint,
-         Handle_Get_Directory'Access);
+         Handle_Get_Directory'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 
