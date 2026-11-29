@@ -1,3 +1,6 @@
+with Rose.Lists.Text;
+with Rose.Lists.Values;
+
 package body Rose.Interfaces.Editor is
 
    use Standard.Interfaces;
@@ -395,6 +398,44 @@ package body Rose.Interfaces.Editor is
       return Low or Shift_Left (High, 32);
    end Get_Word_64;
 
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : Mode)
+      return String
+   is (Rose.Lists.Values.Literal_Image
+     (Mode'Pos (Item),
+      "read_only writable"));
+
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : Location)
+      return String
+   is (Rose.Lists.Text.Image (Location_Fields, Encode (Item)));
+
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : Dated)
+      return String
+   is (Rose.Lists.Text.Image (Dated_Fields, Encode (Item)));
+
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : Note)
+      return String
+   is (Rose.Lists.Text.Image (Note_Fields, Encode (Item)));
+
    ---------------------
    -- Location_Fields --
    ---------------------
@@ -622,5 +663,71 @@ package body Rose.Interfaces.Editor is
       Result.Line := Item.Line;
       return Result;
    end To_Location;
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value
+     (Text : String)
+      return Mode
+   is (Mode'Val
+     (Rose.Lists.Values.Literal_Position (Text, "read_only writable")));
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value (Text : String) return Location is
+      Defaults : constant Location := (others => <>);
+   begin
+      return Decode
+        (Rose.Lists.Text.Value
+           (Location_Fields,
+            Text,
+            Encode (Defaults),
+            "path "));
+   exception
+      when Constraint_Error =>
+         raise Rose.Lists.Format_Error with "a field is out of range";
+   end Value;
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value (Text : String) return Dated is
+      Defaults : Dated;
+   begin
+      Defaults.Moment := Standard.Interfaces.Integer_64'First;
+      return Decode
+        (Rose.Lists.Text.Value
+           (Dated_Fields,
+            Text,
+            Encode (Defaults),
+            "moment "));
+   exception
+      when Constraint_Error =>
+         raise Rose.Lists.Format_Error with "a field is out of range";
+   end Value;
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value (Text : String) return Note is
+      Defaults : Note;
+   begin
+      Defaults.Line := Natural'First;
+      return Decode
+        (Rose.Lists.Text.Value
+           (Note_Fields,
+            Text,
+            Encode (Defaults),
+            "path line text "));
+   exception
+      when Constraint_Error =>
+         raise Rose.Lists.Format_Error with "a field is out of range";
+   end Value;
 
 end Rose.Interfaces.Editor;

@@ -1,3 +1,6 @@
+with Rose.Lists.Text;
+with Rose.Lists.Values;
+
 package body Rose.Interfaces.Shelf is
 
    use Standard.Interfaces;
@@ -377,6 +380,35 @@ package body Rose.Interfaces.Shelf is
       return Low or Shift_Left (High, 32);
    end Get_Word_64;
 
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : Kind)
+      return String
+   is (Rose.Lists.Values.Literal_Image
+     (Kind'Pos (Item),
+      "plain directory link"));
+
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : Stamp)
+      return String
+   is (Rose.Lists.Text.Image (Stamp_Fields, Encode (Item)));
+
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : File_Info)
+      return String
+   is (Rose.Lists.Text.Image (File_Info_Fields, Encode (Item)));
+
    ------------
    -- Padded --
    ------------
@@ -511,5 +543,48 @@ package body Rose.Interfaces.Shelf is
          return -Integer_64 (not Value) - 1;
       end if;
    end To_Integer_64;
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value
+     (Text : String)
+      return Kind
+   is (Kind'Val
+     (Rose.Lists.Values.Literal_Position (Text, "plain directory link")));
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value (Text : String) return Stamp is
+      Defaults : constant Stamp := (others => <>);
+   begin
+      return Decode
+        (Rose.Lists.Text.Value (Stamp_Fields, Text, Encode (Defaults), ""));
+   exception
+      when Constraint_Error =>
+         raise Rose.Lists.Format_Error with "a field is out of range";
+   end Value;
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value (Text : String) return File_Info is
+      Defaults : File_Info;
+   begin
+      Defaults.Size := Natural'First;
+      return Decode
+        (Rose.Lists.Text.Value
+           (File_Info_Fields,
+            Text,
+            Encode (Defaults),
+            "name size "));
+   exception
+      when Constraint_Error =>
+         raise Rose.Lists.Format_Error with "a field is out of range";
+   end Value;
 
 end Rose.Interfaces.Shelf;

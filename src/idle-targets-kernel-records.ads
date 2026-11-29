@@ -164,7 +164,8 @@ private package Idle.Targets.Kernel.Records is
    procedure Write_Body
      (Owner            : Idle.Syntax.Interface_Declaration;
       Spec_Context     : Support.Context_List;
-      Output_Directory : String);
+      Output_Directory : String;
+      With_Texts       : Boolean := False);
    --  Write the body of the package of Owner, which has records or views,
    --  with the bodies of the records' codecs and the views' functions.
    --  Spec_Context is the context of the package's spec, whose units the

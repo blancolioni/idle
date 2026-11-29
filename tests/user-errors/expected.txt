@@ -34,3 +34,5 @@ user-errors/units.idl:16:33: error: an epoch is a date and time in UTC, as "1970
 user-errors/units.idl:17:47: error: unknown aspect Scale; the aspects of a type are Unit, Prefixes and Epoch
 user-errors/units.idl:18:34: error: only an integer type has a unit: a range, or a type derived from an integer type
 user-errors/units.idl:19:33: error: only an integer type has a unit: a range, or a type derived from an integer type
+user-errors/texts.idl:9:4: error: constant Value has the same name as a function of the types' text, which the interface package declares
+user-errors/texts.idl:8:4: error: type Image has the same name as a function of the types' text, which the interface package declares

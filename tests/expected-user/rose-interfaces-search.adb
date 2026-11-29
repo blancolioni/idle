@@ -1,4 +1,5 @@
 with Interfaces;
+with Rose.Lists.Text;
 
 package body Rose.Interfaces.Search is
 
@@ -281,6 +282,24 @@ package body Rose.Interfaces.Search is
       return Result;
    end Grep_Match_Fields;
 
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : Place)
+      return String
+   is (Rose.Lists.Text.Image (Place_Fields, Encode (Item)));
+
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : Grep_Match)
+      return String
+   is (Rose.Lists.Text.Image (Grep_Match_Fields, Encode (Item)));
+
    ------------
    -- Padded --
    ------------
@@ -372,5 +391,43 @@ package body Rose.Interfaces.Search is
       Buffer (Last + 4) := Storage_Element (Shift_Right (Value, 24));
       Last := Last + 4;
    end Put_Word_32;
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value (Text : String) return Place is
+      Defaults : Place;
+   begin
+      Defaults.Line := Natural'First;
+      return Decode
+        (Rose.Lists.Text.Value
+           (Place_Fields,
+            Text,
+            Encode (Defaults),
+            "file line "));
+   exception
+      when Constraint_Error =>
+         raise Rose.Lists.Format_Error with "a field is out of range";
+   end Value;
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value (Text : String) return Grep_Match is
+      Defaults : Grep_Match;
+   begin
+      Defaults.Where.Line := Natural'First;
+      return Decode
+        (Rose.Lists.Text.Value
+           (Grep_Match_Fields,
+            Text,
+            Encode (Defaults),
+            "where where.file where.line text "));
+   exception
+      when Constraint_Error =>
+         raise Rose.Lists.Format_Error with "a field is out of range";
+   end Value;
 
 end Rose.Interfaces.Search;
