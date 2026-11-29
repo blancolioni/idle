@@ -750,12 +750,12 @@ fi
 
 # What the user target cannot generate: a type with the name of the
 # object type, a subprogram with the name of a cap function, records that
-# break the rules (idle#113), defaults that do (idle#114), and unit
-# aspects that do (idle#118).
+# break the rules (idle#113), defaults that do (idle#114), unit aspects
+# that do, and names that the canonical text functions take (idle#118).
 
 if $idle --target user -I commands -I rose -o output \
      user-errors/clash.idl user-errors/cap_name.idl user-errors/records.idl \
-     user-errors/defaults.idl user-errors/units.idl \
+     user-errors/defaults.idl user-errors/units.idl user-errors/texts.idl \
      2> output/diagnostics.txt; then
   fail "user target errors (expected errors)"
 elif diff -u user-errors/expected.txt output/diagnostics.txt; then

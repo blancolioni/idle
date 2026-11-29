@@ -67,6 +67,14 @@ package Rose.Interfaces.Search is
      (Buffer : System.Storage_Elements.Storage_Array)
       return Grep_Match;
 
+   function Image (Item : Place) return String;
+
+   function Value (Text : String) return Place;
+
+   function Image (Item : Grep_Match) return String;
+
+   function Value (Text : String) return Grep_Match;
+
    Search_Interface   : constant Rose.Objects.Endpoint_Id :=
      16#A91F_5E26_EC23_FD87#;
 

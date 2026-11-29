@@ -12,6 +12,10 @@ package Rose.Interfaces.Named is
 
    type Badge_Colour is (Red, Green, Blue);
 
+   function Image (Item : Badge_Colour) return String;
+
+   function Value (Text : String) return Badge_Colour;
+
    Named_Interface  : constant Rose.Objects.Endpoint_Id :=
      16#9CD5_1A6E_BB6A_A8CE#;
 

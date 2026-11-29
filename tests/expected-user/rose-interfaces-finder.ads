@@ -40,6 +40,10 @@ package Rose.Interfaces.Finder is
      (Buffer : System.Storage_Elements.Storage_Array)
       return File_Info;
 
+   function Image (Item : File_Info) return String;
+
+   function Value (Text : String) return File_Info;
+
    Finder_Interface  : constant Rose.Objects.Endpoint_Id :=
      16#AE30_4A44_1E9C_3CC1#;
 

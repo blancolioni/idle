@@ -1,4 +1,6 @@
 with Interfaces;
+with Rose.Lists.Text;
+with Rose.Lists.Values;
 
 package body Rose.Interfaces.Catalogue is
 
@@ -254,6 +256,25 @@ package body Rose.Interfaces.Catalogue is
       return Low or Shift_Left (High, 32);
    end Get_Word_64;
 
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : Offset)
+      return String
+   is (Rose.Lists.Values.Unsigned_Image
+     (Standard.Interfaces.Unsigned_64 (Item)));
+
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : Entry_Info)
+      return String
+   is (Rose.Lists.Text.Image (Entry_Info_Fields, Encode (Item)));
+
    ------------
    -- Padded --
    ------------
@@ -351,5 +372,40 @@ package body Rose.Interfaces.Catalogue is
          return -Integer_64 (not Value) - 1;
       end if;
    end To_Integer_64;
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value (Text : String) return Offset is
+   begin
+      return Offset (Rose.Lists.Values.Unsigned_Value (Text));
+   exception
+      when Constraint_Error =>
+         raise Rose.Lists.Format_Error with "a number is out of range";
+   end Value;
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value (Text : String) return Entry_Info is
+      Defaults : Entry_Info;
+   begin
+      Defaults.Size := Rose.Interfaces.Core.Units.Bytes'First;
+      Defaults.Age := Rose.Interfaces.Core.Units.Duration'First;
+      Defaults.Of_Kind := Rose.Interfaces.Core.Units.Unit_Kind'First;
+      Defaults.Start := Offset'First;
+      Defaults.Added := Rose.Interfaces.Core.Units.Time'First;
+      return Decode
+        (Rose.Lists.Text.Value
+           (Entry_Info_Fields,
+            Text,
+            Encode (Defaults),
+            "name size age of_kind start added "));
+   exception
+      when Constraint_Error =>
+         raise Rose.Lists.Format_Error with "a field is out of range";
+   end Value;
 
 end Rose.Interfaces.Catalogue;

@@ -15,6 +15,7 @@ with Idle.Targets.Kernel.Commands;
 with Idle.Targets.Kernel.Records;
 with Idle.Targets.Kernel.Server;
 with Idle.Targets.Kernel.Support;
+with Idle.Targets.Kernel.Texts;
 with Idle.Targets.Kernel.Types;
 with Idle.Units;
 
@@ -308,6 +309,12 @@ package body Idle.Targets.Kernel is
          end loop;
 
          Add (Count_Name, "the number of subprograms");
+
+         if Has_Objects (Target) and then Texts.Has_Texts (Item) then
+            for Generated_Name of Texts.Generated_Names loop
+               Add (Generated_Name, "a function of the types' text");
+            end loop;
+         end if;
 
          if Records.Has_Records (Item) then
             for Generated_Name of Records.Generated_Names loop
@@ -1180,6 +1187,10 @@ package body Idle.Targets.Kernel is
       --  than assuming an order.
 
       Has_Records : constant Boolean := Records.Has_Records (Item);
+      Has_Texts   : constant Boolean :=
+        Has_Objects (Target) and then Texts.Has_Texts (Item);
+      --  Image and Value for the types that have a canonical text
+      --  (idle#118): only the user and host targets have Rose.Lists.
 
       Declarations : constant Syn.Node_Array :=
         Types_And_Constants
@@ -1188,6 +1199,9 @@ package body Idle.Targets.Kernel is
            else Syn.No_Nodes)
         & (if Records.Has_Views (Item)
            then Records.View_Declarations (F, Item, Context)
+           else Syn.No_Nodes)
+        & (if Has_Texts
+           then Texts.Declarations (F, Item)
            else Syn.No_Nodes)
         & [for Ancestor of Idle.Hierarchy.Ancestors (Item) =>
            Endpoint_Constant
@@ -1230,8 +1244,9 @@ package body Idle.Targets.Kernel is
                  Public_Part => Declarations & User_Declarations)),
          Output_Directory);
 
-      if Has_Records or else Records.Has_Views (Item) then
-         Records.Write_Body (Item, Context, Output_Directory);
+      if Has_Records or else Records.Has_Views (Item) or else Has_Texts then
+         Records.Write_Body
+           (Item, Context, Output_Directory, With_Texts => Has_Texts);
       end if;
 
       --  An interface in a group, such as Storage.Bank, is a child of the
