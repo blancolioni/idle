@@ -9,6 +9,8 @@ package Rose.Interfaces.Core.Units is
 
    type Duration is new Standard.Interfaces.Integer_64;
 
+   type Time is new Rose.Words.Word_64;
+
    type Percent is range 0 .. 100;
 
    type Unit_Kind is (Size, Time);

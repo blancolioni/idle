@@ -243,7 +243,7 @@ package body Rose.Interfaces.Listing is
    ----------------------
 
    function File_Info_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 440);
+      Result : Storage_Array (1 .. 488);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 9);
@@ -254,9 +254,13 @@ package body Rose.Interfaces.Listing is
       Put_String (Result, Last, "natural");
       Put_Word_32 (Result, Last, 1);
       Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
+      Put_String (Result, Last, "");
       Put_String (Result, Last, "blocks");
       Put_String (Result, Last, "rose.interfaces.listing.block_count");
       Put_Word_32 (Result, Last, 1);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       Put_String (Result, Last, "of_kind");
       Put_String (Result, Last, "rose.interfaces.listing.kind");
@@ -272,9 +276,13 @@ package body Rose.Interfaces.Listing is
       Put_String (Result, Last, "word");
       Put_Word_32 (Result, Last, 1);
       Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
+      Put_String (Result, Last, "");
       Put_String (Result, Last, "id");
       Put_String (Result, Last, "object_id");
       Put_Word_32 (Result, Last, 2);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       Put_String (Result, Last, "modified");
       Put_String (Result, Last, "rose.interfaces.listing.stamp");
@@ -284,9 +292,13 @@ package body Rose.Interfaces.Listing is
       Put_String (Result, Last, "integer_64");
       Put_Word_32 (Result, Last, 4);
       Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
+      Put_String (Result, Last, "");
       Put_String (Result, Last, "zone");
       Put_String (Result, Last, "integer_32");
       Put_Word_32 (Result, Last, 3);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       Put_String (Result, Last, "target");
       Put_String (Result, Last, "string");
@@ -442,7 +454,7 @@ package body Rose.Interfaces.Listing is
    ------------------
 
    function Stamp_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 72);
+      Result : Storage_Array (1 .. 88);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 2);
@@ -450,9 +462,13 @@ package body Rose.Interfaces.Listing is
       Put_String (Result, Last, "integer_64");
       Put_Word_32 (Result, Last, 4);
       Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
+      Put_String (Result, Last, "");
       Put_String (Result, Last, "zone");
       Put_String (Result, Last, "integer_32");
       Put_Word_32 (Result, Last, 3);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       return Result;
    end Stamp_Fields;

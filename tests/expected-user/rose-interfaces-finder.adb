@@ -141,7 +141,7 @@ package body Rose.Interfaces.Finder is
    ----------------------
 
    function File_Info_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 128);
+      Result : Storage_Array (1 .. 152);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 4);
@@ -152,13 +152,19 @@ package body Rose.Interfaces.Finder is
       Put_String (Result, Last, "natural");
       Put_Word_32 (Result, Last, 1);
       Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
+      Put_String (Result, Last, "");
       Put_String (Result, Last, "created");
       Put_String (Result, Last, "integer_64");
       Put_Word_32 (Result, Last, 4);
       Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
+      Put_String (Result, Last, "");
       Put_String (Result, Last, "modified");
       Put_String (Result, Last, "integer_64");
       Put_Word_32 (Result, Last, 4);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       return Result;
    end File_Info_Fields;

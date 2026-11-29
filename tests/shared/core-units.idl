@@ -1,11 +1,15 @@
 --  Shared quantities (idle#115): an interface that declares types and no
---  subprograms, which other interfaces name as Core.Units.Bytes.
+--  subprograms, which other interfaces name as Core.Units.Bytes. Their
+--  units (idle#118): binary prefixes, the decimal default, a moment, and
+--  a range.
 
 interface Core.Units is
 
-   type Bytes is new Word_64;
-   type Duration is new Integer_64;
-   type Percent is range 0 .. 100;
+   type Bytes is new Word_64 with Unit => "B", Prefixes => Binary;
+   type Duration is new Integer_64 with Unit => "ns";
+   type Time is new Word_64
+     with Unit => "ns", Epoch => "1970-01-01T00:00:00Z";
+   type Percent is range 0 .. 100 with Unit => "%";
    type Unit_Kind is (Size, Time);
 
 end Core.Units;

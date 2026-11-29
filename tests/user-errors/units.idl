@@ -1,0 +1,23 @@
+--  Unit aspects that are wrong (idle#118, Rose ADR 0049, section 5).
+
+interface Units is
+
+   type Kind is (Plain, Fancy) with Unit => "k";
+
+   type Spaced is new Word with Unit => "k B";
+   type Empty is new Word with Unit => "";
+   type Named is new Word with Unit => Bytes;
+   type Long is new Word with Unit => "abcdefghijklmnop";
+   type Twice is new Word with Unit => "B", Unit => "b";
+   type Prefixed is new Word with Prefixes => Binary;
+   type Bad_Prefix is new Word with Unit => "B", Prefixes => Octal;
+   type Bad_Epoch is new Word_64 with Unit => "s", Epoch => "1970-01-01";
+   type Bad_Month is new Word_64
+     with Unit => "s", Epoch => "1970-13-01T00:00:00Z";
+   type Unknown is new Word with Unit => "B", Scale => 2;
+   type Flag is new Boolean with Unit => "b";
+   type Choice is new Kind with Unit => "c";
+
+   procedure Reset;
+
+end Units;

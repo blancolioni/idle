@@ -61,6 +61,10 @@ private package Idle.Targets.Kernel.Types is
       --  The unit that declares Ada_Name, or "" for Standard.
       Interface_Name : Unbounded_String;
       --  For an interface, its Ada name.
+      Signed_Root    : Boolean := False;
+      --  For a Converted type, True if it is derived, through any number
+      --  of derived types, from Integer_32 or Integer_64, so that its
+      --  values can be negative (idle#118).
    end record;
 
    function Resolve

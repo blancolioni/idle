@@ -1201,7 +1201,8 @@ package body Idle.Targets.Kernel.Server is
             Ada_Name       =>
               To_Unbounded_String ("System.Storage_Elements.Storage_Array"),
             Unit           => To_Unbounded_String ("System.Storage_Elements"),
-            Interface_Name => Null_Unbounded_String);
+            Interface_Name => Null_Unbounded_String,
+            Signed_Root    => False);
          --  The type of the buffer that holds a record's encoding.
 
          function Parameters return not null Syn.Node_Access

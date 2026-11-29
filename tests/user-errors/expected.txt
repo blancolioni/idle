@@ -21,3 +21,16 @@ user-errors/defaults.idl:21:27: error: the default of field First is outside the
 user-errors/defaults.idl:22:23: error: the default of field Big is too large for Word
 user-errors/defaults.idl:23:24: error: field Part is a record, which takes no default: it has one when each field of Inner has one
 user-errors/defaults.idl:27:4: error: type Bad_Defaults_Type_Id has the same name as the type id of record Bad_Defaults, which the interface package declares
+user-errors/units.idl:5:37: error: only an integer type has a unit: a range, or a type derived from an integer type
+user-errors/units.idl:7:41: error: a unit has no spaces, quotes or control characters
+user-errors/units.idl:8:40: error: a unit can't be empty
+user-errors/units.idl:9:40: error: a unit is a string, such as "B" or "ns"
+user-errors/units.idl:10:39: error: a unit is at most 15 bytes long
+user-errors/units.idl:11:45: error: aspect Unit is given twice
+user-errors/units.idl:12:35: error: Prefixes and Epoch need a Unit
+user-errors/units.idl:13:62: error: Prefixes is Decimal or Binary
+user-errors/units.idl:14:61: error: an epoch is a date and time in UTC, as "1970-01-01T00:00:00Z"
+user-errors/units.idl:16:33: error: an epoch is a date and time in UTC, as "1970-01-01T00:00:00Z"
+user-errors/units.idl:17:47: error: unknown aspect Scale; the aspects of a type are Unit, Prefixes and Epoch
+user-errors/units.idl:18:34: error: only an integer type has a unit: a range, or a type derived from an integer type
+user-errors/units.idl:19:33: error: only an integer type has a unit: a range, or a type derived from an integer type

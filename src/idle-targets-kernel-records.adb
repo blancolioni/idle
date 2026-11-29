@@ -7,6 +7,7 @@ with Idle.Diagnostics;
 with Idle.Endpoints;
 with Idle.Hierarchy;
 with Idle.Literals;
+with Idle.Units;
 with Idle.Names;
 with Idle.Targets.Kernel.Types;
 
@@ -733,12 +734,14 @@ package body Idle.Targets.Kernel.Records is
                   case Info.Category is
                      when Word_Value =>
                         Result.Word_32 := True;
-                        if Info.Encoding = Signed then
+                        if Info.Encoding = Signed or else Info.Signed_Root
+                        then
                            Result.Integer_32 := True;
                         end if;
                      when Double_Word_Value =>
                         Result.Word_64 := True;
-                        if Info.Encoding = Signed then
+                        if Info.Encoding = Signed or else Info.Signed_Root
+                        then
                            Result.Integer_64 := True;
                         end if;
                      when String_Value =>
@@ -1366,7 +1369,9 @@ package body Idle.Targets.Kernel.Records is
                               when Signed       =>
                                 Call (Unsigned & "'Mod", [Value]),
                               when others       =>
-                                Call (Unsigned, [Value]));
+                                (if Info.Signed_Root
+                                 then Call (Unsigned & "'Mod", [Value])
+                                 else Call (Unsigned, [Value])));
                         Got      : constant not null Syn.Node_Access :=
                           Call ("Get_Word_" & Size, Buffer_Last);
                      begin
@@ -1385,7 +1390,11 @@ package body Idle.Targets.Kernel.Records is
                                   when Signed       =>
                                     Call ("To_Integer_" & Size, [Got]),
                                   when others       =>
-                                    Call (Ada_Type, [Got]))));
+                                    (if Info.Signed_Root
+                                     then Call
+                                       (Ada_Type,
+                                        [Call ("To_Integer_" & Size, [Got])])
+                                     else Call (Ada_Type, [Got])))));
                      end;
 
                   when String_Value =>
@@ -1485,9 +1494,12 @@ package body Idle.Targets.Kernel.Records is
                                  when Boolean_Word => 5,
                                  when Enumeration  => 6,
                                  when Signed       => 3,
-                                 when others       => 1),
+                                 when others       =>
+                                   (if Info.Signed_Root then 3 else 1)),
                            when Double_Word_Value =>
-                             (if Info.Encoding = Signed then 4 else 2),
+                             (if Info.Encoding = Signed
+                                or else Info.Signed_Root
+                              then 4 else 2),
                            when String_Value      => 7,
                            when others            => 8);
                   begin
@@ -1502,7 +1514,19 @@ package body Idle.Targets.Kernel.Records is
                            Put_Text (Idle.Names.Key (Literal));
                         end loop;
                      elsif Kind in 1 .. 4 then
-                        Put_Text ("");
+
+                        --  The unit's symbol, its prefixes and its epoch
+                        --  (idle#118, Rose ADR 0049, section 5).
+
+                        declare
+                           Unit : constant Idle.Units.Unit_Info :=
+                             Idle.Units.Unit_Of (Table_Owner, Field.Of_Type);
+                        begin
+                           Put_Text (To_String (Unit.Symbol));
+                           Put_Word (Idle.Units.Prefix_Kind'Pos
+                                       (Unit.Prefixes));
+                           Put_Text (To_String (Unit.Epoch));
+                        end;
                      elsif Kind = 8 then
                         if not Is_Found then
                            raise Program_Error;
