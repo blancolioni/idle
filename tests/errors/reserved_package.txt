@@ -1,0 +1,1 @@
+errors/reserved_package.idl:3:14: error: Generic is an Ada reserved word, so it can't be part of a package name

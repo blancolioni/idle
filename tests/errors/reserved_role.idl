@@ -1,0 +1,5 @@
+--  Ada reserved words in a role's name and its members (idle#149).
+
+role Rose.Roles.Protected is
+   Entry : Stream_Writer;
+end Rose.Roles.Protected;

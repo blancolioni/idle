@@ -1,0 +1,4 @@
+--  An Ada reserved word in a package's name (idle#149).
+
+package Rose.Generic is
+end Rose.Generic;

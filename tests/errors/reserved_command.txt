@@ -1,0 +1,3 @@
+errors/reserved_command.idl:4:19: error: Case is an Ada reserved word, so it can't be part of a command name
+errors/reserved_command.idl:4:25: error: Some is an Ada reserved word, so it can't name a type parameter
+errors/reserved_command.idl:5:4: error: Digits is an Ada reserved word, so it can't name an argument
