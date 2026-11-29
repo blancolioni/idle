@@ -14,6 +14,7 @@ package Rose.Interfaces.Catalogue is
       Age     : Rose.Interfaces.Core.Units.Duration;
       Of_Kind : Rose.Interfaces.Core.Units.Unit_Kind;
       Start   : Offset;
+      Added   : Rose.Interfaces.Core.Units.Time;
    end record;
 
    Entry_Info_Type_Id  : constant Rose.Objects.Endpoint_Id :=

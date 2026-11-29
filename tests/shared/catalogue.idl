@@ -1,6 +1,6 @@
 --  Types of another interface, named with it (idle#115): as parameters,
 --  results, a record field and the parent of a derived type, for the user
---  target.
+--  target. Offset has the unit of Bytes, its parent (idle#118).
 
 interface Catalogue is
 
@@ -12,6 +12,7 @@ interface Catalogue is
       Age     : Core.Units.Duration;
       Of_Kind : Core.Units.Unit_Kind;
       Start   : Offset;
+      Added   : Core.Units.Time;
    end record;
 
    function Total return Core.Units.Bytes;

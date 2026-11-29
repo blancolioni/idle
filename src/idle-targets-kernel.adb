@@ -16,6 +16,7 @@ with Idle.Targets.Kernel.Records;
 with Idle.Targets.Kernel.Server;
 with Idle.Targets.Kernel.Support;
 with Idle.Targets.Kernel.Types;
+with Idle.Units;
 
 package body Idle.Targets.Kernel is
 
@@ -213,6 +214,8 @@ package body Idle.Targets.Kernel is
                   end if;
                end;
             end if;
+            Idle.Units.Check (Declaration, Declared_Type, OK);
+
             if Declared_Type.Kind in Idle.Syntax.Record_Type then
                if Target = Kernel_Target then
                   Error (Declaration.File_Name, Declared_Type.Position,

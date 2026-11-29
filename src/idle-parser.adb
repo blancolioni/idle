@@ -831,6 +831,10 @@ package body Idle.Parser is
             Skip_To ([Tok_Semicolon]);
       end case;
 
+      --  A record has refused its aspects already, and skipped them.
+
+      Parse_Aspect_List (Result.Aspects);
+
       Expect (Tok_Semicolon, Declaration_Start);
       Item.Types.Append (Result);
    end Parse_Type_Declaration;

@@ -74,6 +74,18 @@ package Idle.Syntax is
    --  block's common indentation removed, and a Text_File's contents read.
    --  A character is the character itself.
 
+   type Aspect is record
+      Name      : Unbounded_String;
+      Value     : Aspect_Value;
+      Has_Value : Boolean := True;
+      --  False for an aspect given without a value, whose Value is the
+      --  name True.
+      Position  : Source_Position;
+   end record;
+
+   package Aspect_Vectors is
+     new Ada.Containers.Vectors (Positive, Aspect);
+
    type Type_Kind is (Range_Type, Derived_Type, Enumeration_Type, Record_Type);
 
    type Field is record
@@ -104,6 +116,10 @@ package Idle.Syntax is
       Fields   : Field_Vectors.Vector;
       --  The fields of a record type, in the order they are declared,
       --  which is the order they are encoded in.
+      Aspects  : Aspect_Vectors.Vector;
+      --  The aspects after the type's definition, as in
+      --  type Bytes is new Word_64 with Unit => "B" (idle#118). A record
+      --  takes none.
       Position : Source_Position;
    end record;
    --  A type declared by an interface. A record type is written
@@ -118,18 +134,6 @@ package Idle.Syntax is
 
    type Unit_Kind is (Interface_Unit, Command_Unit, Package_Unit, Role_Unit);
    --  What an IDL file declares.
-
-   type Aspect is record
-      Name      : Unbounded_String;
-      Value     : Aspect_Value;
-      Has_Value : Boolean := True;
-      --  False for an aspect given without a value, whose Value is the
-      --  name True.
-      Position  : Source_Position;
-   end record;
-
-   package Aspect_Vectors is
-     new Ada.Containers.Vectors (Positive, Aspect);
 
    type Argument is record
       Name        : Unbounded_String;

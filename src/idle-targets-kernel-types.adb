@@ -18,7 +18,8 @@ package body Idle.Targets.Kernel.Types is
        Encoding       => Encoding,
        Ada_Name       => To_Unbounded_String (Ada_Name),
        Unit           => To_Unbounded_String (Unit),
-       Interface_Name => Null_Unbounded_String);
+       Interface_Name => Null_Unbounded_String,
+       Signed_Root    => False);
 
    function Predefined (Name : String; User : Boolean) return Type_Info;
    --  The predefined type Name, for the user target if User, or a
@@ -51,11 +52,15 @@ package body Idle.Targets.Kernel.Types is
             begin
                case Parent.Category is
                   when Word_Value | Double_Word_Value =>
-                     return Info
-                       (Parent.Category,
-                        (if Parent.Encoding = Enumeration
-                         then Enumeration else Converted),
-                        Type_Name, Package_Name);
+                     return Result : Type_Info :=
+                       Info (Parent.Category,
+                             (if Parent.Encoding = Enumeration
+                              then Enumeration else Converted),
+                             Type_Name, Package_Name)
+                     do
+                        Result.Signed_Root :=
+                          Parent.Encoding = Signed or else Parent.Signed_Root;
+                     end return;
                   when others =>
                      return (others => <>);
                end case;
@@ -232,7 +237,8 @@ package body Idle.Targets.Kernel.Types is
                         (Client & "." & Idle.Names.Simple_Name (Name)
                          & "_Client"),
                     Unit           => To_Unbounded_String (Client),
-                    Interface_Name => To_Unbounded_String (Ada_Name));
+                    Interface_Name => To_Unbounded_String (Ada_Name),
+                    Signed_Root    => False);
          end;
       end if;
 

@@ -258,7 +258,7 @@ package body Rose.Interfaces.Search is
    -----------------------
 
    function Grep_Match_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 132);
+      Result : Storage_Array (1 .. 140);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 2);
@@ -272,6 +272,8 @@ package body Rose.Interfaces.Search is
       Put_String (Result, Last, "line");
       Put_String (Result, Last, "natural");
       Put_Word_32 (Result, Last, 1);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       Put_String (Result, Last, "text");
       Put_String (Result, Last, "string");
@@ -293,7 +295,7 @@ package body Rose.Interfaces.Search is
    ------------------
 
    function Place_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 56);
+      Result : Storage_Array (1 .. 64);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 2);
@@ -303,6 +305,8 @@ package body Rose.Interfaces.Search is
       Put_String (Result, Last, "line");
       Put_String (Result, Last, "natural");
       Put_Word_32 (Result, Last, 1);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       return Result;
    end Place_Fields;

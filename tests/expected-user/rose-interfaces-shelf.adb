@@ -268,7 +268,7 @@ package body Rose.Interfaces.Shelf is
    ----------------------
 
    function File_Info_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 380);
+      Result : Storage_Array (1 .. 412);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 7);
@@ -279,9 +279,13 @@ package body Rose.Interfaces.Shelf is
       Put_String (Result, Last, "natural");
       Put_Word_32 (Result, Last, 1);
       Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
+      Put_String (Result, Last, "");
       Put_String (Result, Last, "blocks");
       Put_String (Result, Last, "rose.interfaces.shelf.block_count");
       Put_Word_32 (Result, Last, 1);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       Put_String (Result, Last, "of_kind");
       Put_String (Result, Last, "rose.interfaces.shelf.kind");
@@ -304,9 +308,13 @@ package body Rose.Interfaces.Shelf is
       Put_String (Result, Last, "integer_64");
       Put_Word_32 (Result, Last, 4);
       Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
+      Put_String (Result, Last, "");
       Put_String (Result, Last, "zone");
       Put_String (Result, Last, "integer_32");
       Put_Word_32 (Result, Last, 3);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       return Result;
    end File_Info_Fields;
@@ -459,7 +467,7 @@ package body Rose.Interfaces.Shelf is
    ------------------
 
    function Stamp_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 72);
+      Result : Storage_Array (1 .. 88);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 2);
@@ -467,9 +475,13 @@ package body Rose.Interfaces.Shelf is
       Put_String (Result, Last, "integer_64");
       Put_Word_32 (Result, Last, 4);
       Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
+      Put_String (Result, Last, "");
       Put_String (Result, Last, "zone");
       Put_String (Result, Last, "integer_32");
       Put_Word_32 (Result, Last, 3);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       return Result;
    end Stamp_Fields;

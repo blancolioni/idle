@@ -49,13 +49,15 @@ package body Rose.Interfaces.Editor is
    ------------------
 
    function Dated_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 40);
+      Result : Storage_Array (1 .. 48);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 1);
       Put_String (Result, Last, "moment");
       Put_String (Result, Last, "integer_64");
       Put_Word_32 (Result, Last, 4);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       return Result;
    end Dated_Fields;
@@ -398,7 +400,7 @@ package body Rose.Interfaces.Editor is
    ---------------------
 
    function Location_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 136);
+      Result : Storage_Array (1 .. 144);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 3);
@@ -408,6 +410,8 @@ package body Rose.Interfaces.Editor is
       Put_String (Result, Last, "line");
       Put_String (Result, Last, "natural");
       Put_Word_32 (Result, Last, 1);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       Put_String (Result, Last, "opened");
       Put_String (Result, Last, "rose.interfaces.editor.mode");
@@ -423,7 +427,7 @@ package body Rose.Interfaces.Editor is
    -----------------
 
    function Note_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 80);
+      Result : Storage_Array (1 .. 88);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 3);
@@ -433,6 +437,8 @@ package body Rose.Interfaces.Editor is
       Put_String (Result, Last, "line");
       Put_String (Result, Last, "natural");
       Put_Word_32 (Result, Last, 1);
+      Put_String (Result, Last, "");
+      Put_Word_32 (Result, Last, 0);
       Put_String (Result, Last, "");
       Put_String (Result, Last, "text");
       Put_String (Result, Last, "string");

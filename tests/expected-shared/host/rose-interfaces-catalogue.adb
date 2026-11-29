@@ -44,6 +44,8 @@ package body Rose.Interfaces.Catalogue is
       Last   : in out Storage_Offset)
       return String;
 
+   function To_Integer_64 (Value : Unsigned_64) return Integer_64;
+
    ------------
    -- Decode --
    ------------
@@ -59,7 +61,7 @@ package body Rose.Interfaces.Catalogue is
         Start + Storage_Offset (Header and 16#FF_FFFF#);
       Count  : constant Unsigned_32 := Shift_Right (Header, 24);
    begin
-      if Count < 5 or else (Finish < Last or else Finish > Buffer'Last) then
+      if Count < 6 or else (Finish < Last or else Finish > Buffer'Last) then
          raise Constraint_Error;
       end if;
       Item.Name :=
@@ -67,10 +69,13 @@ package body Rose.Interfaces.Catalogue is
       Item.Size :=
         Rose.Interfaces.Core.Units.Bytes (Get_Word_64 (Buffer, Last));
       Item.Age :=
-        Rose.Interfaces.Core.Units.Duration (Get_Word_64 (Buffer, Last));
+        Rose.Interfaces.Core.Units.Duration
+          (To_Integer_64 (Get_Word_64 (Buffer, Last)));
       Item.Of_Kind :=
         Rose.Interfaces.Core.Units.Unit_Kind'Val (Get_Word_32 (Buffer, Last));
       Item.Start := Offset (Get_Word_64 (Buffer, Last));
+      Item.Added :=
+        Rose.Interfaces.Core.Units.Time (Get_Word_64 (Buffer, Last));
       if Last > Finish then
          raise Constraint_Error;
       end if;
@@ -106,14 +111,15 @@ package body Rose.Interfaces.Catalogue is
       Last := Last + 4;
       Put_String (Buffer, Last, Ada.Strings.Unbounded.To_String (Item.Name));
       Put_Word_64 (Buffer, Last, Unsigned_64 (Item.Size));
-      Put_Word_64 (Buffer, Last, Unsigned_64 (Item.Age));
+      Put_Word_64 (Buffer, Last, Unsigned_64'Mod (Item.Age));
       Put_Word_32
         (Buffer,
          Last,
          Unsigned_32
            (Rose.Interfaces.Core.Units.Unit_Kind'Pos (Item.Of_Kind)));
       Put_Word_64 (Buffer, Last, Unsigned_64 (Item.Start));
-      Put_Header (Buffer, Start, Last, 5);
+      Put_Word_64 (Buffer, Last, Unsigned_64 (Item.Added));
+      Put_Header (Buffer, Start, Last, 6);
    end Encode;
 
    ------------
@@ -140,7 +146,7 @@ package body Rose.Interfaces.Catalogue is
       return System.Storage_Elements.Storage_Count
    is
    begin
-      return 36 + Padded
+      return 44 + Padded
         (System.Storage_Elements.Storage_Count
            (Ada.Strings.Unbounded.Length (Item.Name)));
    end Encoded_Length;
@@ -150,20 +156,24 @@ package body Rose.Interfaces.Catalogue is
    -----------------------
 
    function Entry_Info_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 268);
+      Result : Storage_Array (1 .. 392);
       Last   : Storage_Offset := 0;
    begin
-      Put_Word_32 (Result, Last, 5);
+      Put_Word_32 (Result, Last, 6);
       Put_String (Result, Last, "name");
       Put_String (Result, Last, "string");
       Put_Word_32 (Result, Last, 7);
       Put_String (Result, Last, "size");
       Put_String (Result, Last, "rose.interfaces.core.units.bytes");
       Put_Word_32 (Result, Last, 2);
+      Put_String (Result, Last, "B");
+      Put_Word_32 (Result, Last, 2);
       Put_String (Result, Last, "");
       Put_String (Result, Last, "age");
       Put_String (Result, Last, "rose.interfaces.core.units.duration");
-      Put_Word_32 (Result, Last, 2);
+      Put_Word_32 (Result, Last, 4);
+      Put_String (Result, Last, "ns");
+      Put_Word_32 (Result, Last, 1);
       Put_String (Result, Last, "");
       Put_String (Result, Last, "of_kind");
       Put_String (Result, Last, "rose.interfaces.core.units.unit_kind");
@@ -174,7 +184,15 @@ package body Rose.Interfaces.Catalogue is
       Put_String (Result, Last, "start");
       Put_String (Result, Last, "rose.interfaces.catalogue.offset");
       Put_Word_32 (Result, Last, 2);
+      Put_String (Result, Last, "B");
+      Put_Word_32 (Result, Last, 2);
       Put_String (Result, Last, "");
+      Put_String (Result, Last, "added");
+      Put_String (Result, Last, "rose.interfaces.core.units.time");
+      Put_Word_32 (Result, Last, 2);
+      Put_String (Result, Last, "ns");
+      Put_Word_32 (Result, Last, 1);
+      Put_String (Result, Last, "1970-01-01T00:00:00Z");
       return Result;
    end Entry_Info_Fields;
 
@@ -320,5 +338,18 @@ package body Rose.Interfaces.Catalogue is
       Put_Word_32 (Buffer, Last, Unsigned_32 (Value and 16#FFFF_FFFF#));
       Put_Word_32 (Buffer, Last, Unsigned_32 (Shift_Right (Value, 32)));
    end Put_Word_64;
+
+   -------------------
+   -- To_Integer_64 --
+   -------------------
+
+   function To_Integer_64 (Value : Unsigned_64) return Integer_64 is
+   begin
+      if Value <= 16#7FFF_FFFF_FFFF_FFFF# then
+         return Integer_64 (Value);
+      else
+         return -Integer_64 (not Value) - 1;
+      end if;
+   end To_Integer_64;
 
 end Rose.Interfaces.Catalogue;
