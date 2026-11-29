@@ -26,6 +26,15 @@ package body Rose.Interfaces.Block_Device.Server is
 
    Local_Owns           : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Block_Device_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -56,7 +65,8 @@ package body Rose.Interfaces.Block_Device.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Block_Device_Interface,
-         Handle_Get_Block_Device_Interface'Access);
+         Handle_Get_Block_Device_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Get_Parameters_Cap :=
            Rose.Server.Create_Endpoint (Get_Parameters_Endpoint);
@@ -68,15 +78,18 @@ package body Rose.Interfaces.Block_Device.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Get_Parameters_Endpoint,
-         Handle_Get_Parameters'Access);
+         Handle_Get_Parameters'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Read_Blocks_Endpoint,
-         Handle_Read_Blocks'Access);
+         Handle_Read_Blocks'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Write_Blocks_Endpoint,
-         Handle_Write_Blocks'Access);
+         Handle_Write_Blocks'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -313,19 +326,23 @@ package body Rose.Interfaces.Block_Device.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Block_Device_Interface,
-         Handle_Get_Block_Device_Interface'Access);
+         Handle_Get_Block_Device_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Get_Parameters_Endpoint,
-         Handle_Get_Parameters'Access);
+         Handle_Get_Parameters'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Read_Blocks_Endpoint,
-         Handle_Read_Blocks'Access);
+         Handle_Read_Blocks'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Write_Blocks_Endpoint,
-         Handle_Write_Blocks'Access);
+         Handle_Write_Blocks'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

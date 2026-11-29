@@ -23,6 +23,15 @@ package body Rose.Interfaces.Toggle.Server is
 
    Local_Owns      : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Toggle_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -48,7 +57,8 @@ package body Rose.Interfaces.Toggle.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Toggle_Interface,
-         Handle_Get_Toggle_Interface'Access);
+         Handle_Get_Toggle_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Is_On_Cap := Rose.Server.Create_Endpoint (Is_On_Endpoint);
          Switch_Cap := Rose.Server.Create_Endpoint (Switch_Endpoint);
@@ -57,11 +67,13 @@ package body Rose.Interfaces.Toggle.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Is_On_Endpoint,
-         Handle_Is_On'Access);
+         Handle_Is_On'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Switch_Endpoint,
-         Handle_Switch'Access);
+         Handle_Switch'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -220,15 +232,18 @@ package body Rose.Interfaces.Toggle.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Toggle_Interface,
-         Handle_Get_Toggle_Interface'Access);
+         Handle_Get_Toggle_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Is_On_Endpoint,
-         Handle_Is_On'Access);
+         Handle_Is_On'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Switch_Endpoint,
-         Handle_Switch'Access);
+         Handle_Switch'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

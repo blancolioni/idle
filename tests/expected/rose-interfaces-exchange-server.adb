@@ -30,6 +30,15 @@ package body Rose.Interfaces.Exchange.Server is
 
    Local_Owns            : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Exchange_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -65,7 +74,8 @@ package body Rose.Interfaces.Exchange.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Exchange_Interface,
-         Handle_Get_Exchange_Interface'Access);
+         Handle_Get_Exchange_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Create_Endpoint_Cap :=
            Rose.Server.Create_Endpoint (Create_Endpoint_Endpoint);
@@ -77,19 +87,23 @@ package body Rose.Interfaces.Exchange.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Create_Endpoint_Endpoint,
-         Handle_Create_Endpoint'Access);
+         Handle_Create_Endpoint'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Split_Endpoint,
-         Handle_Split'Access);
+         Handle_Split'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Rename_Endpoint,
-         Handle_Rename'Access);
+         Handle_Rename'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Partner_Endpoint,
-         Handle_Partner'Access);
+         Handle_Partner'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -381,23 +395,28 @@ package body Rose.Interfaces.Exchange.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Exchange_Interface,
-         Handle_Get_Exchange_Interface'Access);
+         Handle_Get_Exchange_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Create_Endpoint_Endpoint,
-         Handle_Create_Endpoint'Access);
+         Handle_Create_Endpoint'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Split_Endpoint,
-         Handle_Split'Access);
+         Handle_Split'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Rename_Endpoint,
-         Handle_Rename'Access);
+         Handle_Rename'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Partner_Endpoint,
-         Handle_Partner'Access);
+         Handle_Partner'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

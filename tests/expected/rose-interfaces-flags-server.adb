@@ -27,6 +27,15 @@ package body Rose.Interfaces.Flags.Server is
 
    Local_Owns      : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Flags_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -57,7 +66,8 @@ package body Rose.Interfaces.Flags.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Flags_Interface,
-         Handle_Get_Flags_Interface'Access);
+         Handle_Get_Flags_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Is_Set_Cap := Rose.Server.Create_Endpoint (Is_Set_Endpoint);
          Query_Cap := Rose.Server.Create_Endpoint (Query_Endpoint);
@@ -67,15 +77,18 @@ package body Rose.Interfaces.Flags.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Is_Set_Endpoint,
-         Handle_Is_Set'Access);
+         Handle_Is_Set'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Query_Endpoint,
-         Handle_Query'Access);
+         Handle_Query'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Toggle_Endpoint,
-         Handle_Toggle'Access);
+         Handle_Toggle'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -295,19 +308,23 @@ package body Rose.Interfaces.Flags.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Flags_Interface,
-         Handle_Get_Flags_Interface'Access);
+         Handle_Get_Flags_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Is_Set_Endpoint,
-         Handle_Is_Set'Access);
+         Handle_Is_Set'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Query_Endpoint,
-         Handle_Query'Access);
+         Handle_Query'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Toggle_Endpoint,
-         Handle_Toggle'Access);
+         Handle_Toggle'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

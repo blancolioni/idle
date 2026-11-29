@@ -15,6 +15,15 @@ package body Rose.Interfaces.Named.Server is
 
    Local_Owns      : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Named_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -35,7 +44,8 @@ package body Rose.Interfaces.Named.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Named_Interface,
-         Handle_Get_Named_Interface'Access);
+         Handle_Get_Named_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Badge_Cap := Rose.Server.Create_Endpoint (Badge_Endpoint);
          Rose.Server.Create_Anonymous_Endpoint (Named_Interface);
@@ -43,7 +53,8 @@ package body Rose.Interfaces.Named.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Badge_Endpoint,
-         Handle_Badge'Access);
+         Handle_Badge'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -154,11 +165,13 @@ package body Rose.Interfaces.Named.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Named_Interface,
-         Handle_Get_Named_Interface'Access);
+         Handle_Get_Named_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Badge_Endpoint,
-         Handle_Badge'Access);
+         Handle_Badge'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

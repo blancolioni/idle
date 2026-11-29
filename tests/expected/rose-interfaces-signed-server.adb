@@ -35,6 +35,15 @@ package body Rose.Interfaces.Signed.Server is
 
    Local_Owns       : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Signed_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -75,7 +84,8 @@ package body Rose.Interfaces.Signed.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Signed_Interface,
-         Handle_Get_Signed_Interface'Access);
+         Handle_Get_Signed_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          Clamp_Cap := Rose.Server.Create_Endpoint (Clamp_Endpoint);
          Position_Cap := Rose.Server.Create_Endpoint (Position_Endpoint);
@@ -87,23 +97,28 @@ package body Rose.Interfaces.Signed.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Clamp_Endpoint,
-         Handle_Clamp'Access);
+         Handle_Clamp'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Position_Endpoint,
-         Handle_Position'Access);
+         Handle_Position'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Offset_Endpoint,
-         Handle_Offset'Access);
+         Handle_Offset'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Difference_Endpoint,
-         Handle_Difference'Access);
+         Handle_Difference'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Bounds_Endpoint,
-         Handle_Bounds'Access);
+         Handle_Bounds'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -438,27 +453,33 @@ package body Rose.Interfaces.Signed.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Signed_Interface,
-         Handle_Get_Signed_Interface'Access);
+         Handle_Get_Signed_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Clamp_Endpoint,
-         Handle_Clamp'Access);
+         Handle_Clamp'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Position_Endpoint,
-         Handle_Position'Access);
+         Handle_Position'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Offset_Endpoint,
-         Handle_Offset'Access);
+         Handle_Offset'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Difference_Endpoint,
-         Handle_Difference'Access);
+         Handle_Difference'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Bounds_Endpoint,
-         Handle_Bounds'Access);
+         Handle_Bounds'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 

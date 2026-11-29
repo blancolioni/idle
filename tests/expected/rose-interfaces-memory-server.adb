@@ -35,6 +35,15 @@ package body Rose.Interfaces.Memory.Server is
 
    Local_Owns                 : Owns_Function := null;
 
+   ---------------------
+   -- Owns_Identifier --
+   ---------------------
+
+   function Owns_Identifier
+     (Identifier : Rose.Objects.Capability_Identifier)
+      return Boolean
+   is (Local_Owns = null or else Local_Owns (Identifier));
+
    procedure Handle_Get_Memory_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record);
 
@@ -75,7 +84,8 @@ package body Rose.Interfaces.Memory.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Memory_Interface,
-         Handle_Get_Memory_Interface'Access);
+         Handle_Get_Memory_Interface'Access,
+         Owns_Identifier'Access);
       if not Instanced then
          New_Process_Cap := Rose.Server.Create_Endpoint (New_Process_Endpoint);
          Register_Process_Cap :=
@@ -89,23 +99,28 @@ package body Rose.Interfaces.Memory.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          New_Process_Endpoint,
-         Handle_New_Process'Access);
+         Handle_New_Process'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Register_Process_Endpoint,
-         Handle_Register_Process'Access);
+         Handle_Register_Process'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Page_Fault_Endpoint,
-         Handle_Page_Fault'Access);
+         Handle_Page_Fault'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Take_Physical_Memory_Endpoint,
-         Handle_Take_Physical_Memory'Access);
+         Handle_Take_Physical_Memory'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Checkpoint_Endpoint,
-         Handle_Checkpoint'Access);
+         Handle_Checkpoint'Access,
+         Owns_Identifier'Access);
    end Attach_Interface;
 
    -------------------
@@ -480,27 +495,33 @@ package body Rose.Interfaces.Memory.Server is
       Rose.Server.Register_Handler
         (Server_Context,
          Memory_Interface,
-         Handle_Get_Memory_Interface'Access);
+         Handle_Get_Memory_Interface'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          New_Process_Endpoint,
-         Handle_New_Process'Access);
+         Handle_New_Process'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Register_Process_Endpoint,
-         Handle_Register_Process'Access);
+         Handle_Register_Process'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Page_Fault_Endpoint,
-         Handle_Page_Fault'Access);
+         Handle_Page_Fault'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Take_Physical_Memory_Endpoint,
-         Handle_Take_Physical_Memory'Access);
+         Handle_Take_Physical_Memory'Access,
+         Owns_Identifier'Access);
       Rose.Server.Register_Handler
         (Server_Context,
          Checkpoint_Endpoint,
-         Handle_Checkpoint'Access);
+         Handle_Checkpoint'Access,
+         Owns_Identifier'Access);
       Rose.Server.Publish_Interface (Published_Cap);
    end Publish_Interface;
 
