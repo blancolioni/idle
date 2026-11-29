@@ -78,6 +78,18 @@ package Rose.Interfaces.Shelf is
      (Buffer : System.Storage_Elements.Storage_Array)
       return File_Info;
 
+   function Image (Item : Kind) return String;
+
+   function Value (Text : String) return Kind;
+
+   function Image (Item : Stamp) return String;
+
+   function Value (Text : String) return Stamp;
+
+   function Image (Item : File_Info) return String;
+
+   function Value (Text : String) return File_Info;
+
    Shelf_Interface   : constant Rose.Objects.Endpoint_Id :=
      16#B145_2C46_7F41_7FD0#;
 

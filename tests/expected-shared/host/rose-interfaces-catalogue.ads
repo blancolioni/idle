@@ -44,6 +44,14 @@ package Rose.Interfaces.Catalogue is
      (Buffer : System.Storage_Elements.Storage_Array)
       return Entry_Info;
 
+   function Image (Item : Offset) return String;
+
+   function Value (Text : String) return Offset;
+
+   function Image (Item : Entry_Info) return String;
+
+   function Value (Text : String) return Entry_Info;
+
    Catalogue_Interface : constant Rose.Objects.Endpoint_Id :=
      16#8A2D_EBB0_6967_D953#;
 

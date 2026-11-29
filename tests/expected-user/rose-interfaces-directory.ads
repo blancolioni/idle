@@ -7,6 +7,10 @@ package Rose.Interfaces.Directory is
 
    type File_Kind is (Directory, Ordinary_File, Special_File);
 
+   function Image (Item : File_Kind) return String;
+
+   function Value (Text : String) return File_Kind;
+
    Directory_Interface            : constant Rose.Objects.Endpoint_Id :=
      16#1C5_FBB7_19DE_112A#;
 

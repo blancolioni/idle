@@ -1,3 +1,5 @@
+with Rose.Lists.Text;
+
 package body Rose.Interfaces.Finder is
 
    use Standard.Interfaces;
@@ -227,6 +229,15 @@ package body Rose.Interfaces.Finder is
       return Low or Shift_Left (High, 32);
    end Get_Word_64;
 
+   -----------
+   -- Image --
+   -----------
+
+   function Image
+     (Item : File_Info)
+      return String
+   is (Rose.Lists.Text.Image (File_Info_Fields, Encode (Item)));
+
    ------------
    -- Padded --
    ------------
@@ -324,5 +335,26 @@ package body Rose.Interfaces.Finder is
          return -Integer_64 (not Value) - 1;
       end if;
    end To_Integer_64;
+
+   -----------
+   -- Value --
+   -----------
+
+   function Value (Text : String) return File_Info is
+      Defaults : File_Info;
+   begin
+      Defaults.Size := Natural'First;
+      Defaults.Created := Standard.Interfaces.Integer_64'First;
+      Defaults.Modified := Standard.Interfaces.Integer_64'First;
+      return Decode
+        (Rose.Lists.Text.Value
+           (File_Info_Fields,
+            Text,
+            Encode (Defaults),
+            "name size created modified "));
+   exception
+      when Constraint_Error =>
+         raise Rose.Lists.Format_Error with "a field is out of range";
+   end Value;
 
 end Rose.Interfaces.Finder;

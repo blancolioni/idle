@@ -1,0 +1,13 @@
+--  Names that the canonical text functions take (idle#118): an interface
+--  with an enumeration declares Image and Value, so a type or constant
+--  can't have either name.
+
+interface Texts is
+
+   type Colour is (Red, Green);
+   type Image is range 0 .. 9;
+   Value : constant := 3;
+
+   procedure Paint (Shade : Colour);
+
+end Texts;

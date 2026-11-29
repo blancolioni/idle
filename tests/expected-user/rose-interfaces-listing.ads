@@ -80,6 +80,18 @@ package Rose.Interfaces.Listing is
      (Buffer : System.Storage_Elements.Storage_Array)
       return File_Info;
 
+   function Image (Item : Kind) return String;
+
+   function Value (Text : String) return Kind;
+
+   function Image (Item : Stamp) return String;
+
+   function Value (Text : String) return Stamp;
+
+   function Image (Item : File_Info) return String;
+
+   function Value (Text : String) return File_Info;
+
    Listing_Interface : constant Rose.Objects.Endpoint_Id :=
      16#8B38_45FE_68CC_450A#;
 

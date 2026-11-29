@@ -121,6 +121,22 @@ package Rose.Interfaces.Editor is
 
    function To_Location (Item : Note) return Location;
 
+   function Image (Item : Mode) return String;
+
+   function Value (Text : String) return Mode;
+
+   function Image (Item : Location) return String;
+
+   function Value (Text : String) return Location;
+
+   function Image (Item : Dated) return String;
+
+   function Value (Text : String) return Dated;
+
+   function Image (Item : Note) return String;
+
+   function Value (Text : String) return Note;
+
    Editor_Interface : constant Rose.Objects.Endpoint_Id :=
      16#13CC_F98F_8BFD_8B2F#;
 

@@ -9,6 +9,7 @@ with Idle.Hierarchy;
 with Idle.Literals;
 with Idle.Units;
 with Idle.Names;
+with Idle.Targets.Kernel.Texts;
 with Idle.Targets.Kernel.Types;
 
 package body Idle.Targets.Kernel.Records is
@@ -1247,7 +1248,8 @@ package body Idle.Targets.Kernel.Records is
    procedure Write_Body
      (Owner            : Idle.Syntax.Interface_Declaration;
       Spec_Context     : Support.Context_List;
-      Output_Directory : String)
+      Output_Directory : String;
+      With_Texts       : Boolean := False)
    is
       use all type Types.Category;
       use all type Types.Encoding;
@@ -2102,6 +2104,13 @@ package body Idle.Targets.Kernel.Records is
             Context.Add (Unbounded);
          end if;
       end;
+
+      --  Image and Value (idle#118).
+
+      if With_Texts then
+         Texts.Add_Bodies
+           (F, Owner, Spec_Context, Context, Add_Body'Access);
+      end if;
 
       Syn.Units.Write
         (F.New_Compilation_Unit
