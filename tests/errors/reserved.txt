@@ -1,0 +1,8 @@
+errors/reserved.idl:5:20: error: Task is an Ada reserved word, so it can't be part of an interface name
+errors/reserved.idl:7:9: error: Delay is an Ada reserved word, so it can't name a type
+errors/reserved.idl:9:25: error: Select is an Ada reserved word, so it can't name an enumeration literal
+errors/reserved.idl:11:4: error: Abort is an Ada reserved word, so it can't name a constant
+errors/reserved.idl:14:7: error: At is an Ada reserved word, so it can't name a field
+errors/reserved.idl:18:9: error: Body is an Ada reserved word, so it can't name a view
+errors/reserved.idl:22:14: error: Loop is an Ada reserved word, so it can't name a subprogram
+errors/reserved.idl:24:20: error: Until is an Ada reserved word, so it can't name a parameter

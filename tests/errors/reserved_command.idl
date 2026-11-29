@@ -1,0 +1,7 @@
+--  Ada reserved words in a command's name, its type parameter and its
+--  arguments (idle#149).
+
+command Rose.Core.Case (Some) is
+   Digits : Natural;
+   Count  : Natural;
+end Rose.Core.Case;

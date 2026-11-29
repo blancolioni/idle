@@ -1,0 +1,26 @@
+--  Ada reserved words that IDL doesn't reserve, where an interface
+--  declares a name (idle#149). Each becomes an Ada identifier, so each is
+--  refused, in any case.
+
+interface Reserved.Task is
+
+   type Delay is range 0 .. 10;
+
+   type Colour is (Red, Select, Blue);
+
+   Abort : constant := 4;
+
+   type Stamp is record
+      At   : Natural;
+      Name : String;
+   end record;
+
+   view Body of Stamp as Stamp is
+      others => <>;
+   end view;
+
+   procedure Loop;
+
+   procedure Wait (Until : Natural);
+
+end Reserved.Task;

@@ -27,6 +27,28 @@ package body Idle.Parser is
    function Parse_Name (What : String) return Unbounded_String;
    --  An identifier, or report What as missing.
 
+   function Parse_Defining_Name
+     (What   : String;
+      Use_As : String)
+      return Unbounded_String;
+   --  Parse_Name for a name that is declared, and so becomes an Ada
+   --  identifier: an Ada reserved word is refused, with "X is an Ada
+   --  reserved word, so it can't " & Use_As (idle#149).
+
+   function Parse_Defining_Qualified_Name
+     (What : String;
+      Unit : String)
+      return Unbounded_String;
+   --  Parse_Qualified_Name for the name of a unit, refusing a part that is
+   --  an Ada reserved word, as "part of " & Unit & " name".
+
+   procedure Check_Not_Reserved
+     (Name   : String;
+      Line   : Natural;
+      Column : Natural;
+      Use_As : String);
+   --  Refuse Name, found at Line and Column, if it is an Ada reserved word.
+
    function Parse_Type_Reference return Type_Reference;
 
    procedure Parse_Constant (Item : in out Interface_Declaration);
@@ -88,6 +110,24 @@ package body Idle.Parser is
    is (Ada.Characters.Handling.To_Lower (Left)
        = Ada.Characters.Handling.To_Lower (Right));
 
+   ------------------------
+   -- Check_Not_Reserved --
+   ------------------------
+
+   procedure Check_Not_Reserved
+     (Name   : String;
+      Line   : Natural;
+      Column : Natural;
+      Use_As : String)
+   is
+   begin
+      if Idle.Names.Is_Ada_Reserved (Name) then
+         Idle.Diagnostics.Error
+           (File_Name, Line, Column,
+            Name & " is an Ada reserved word, so it can't " & Use_As);
+      end if;
+   end Check_Not_Reserved;
+
    --------------------
    -- Parse_Argument --
    --------------------
@@ -96,7 +136,8 @@ package body Idle.Parser is
       Result : Argument;
    begin
       Result.Position := Current_Position;
-      Result.Name := Parse_Name ("argument name");
+      Result.Name :=
+        Parse_Defining_Name ("argument name", "name an argument");
       Expect (Tok_Colon, [Tok_Identifier, Tok_Semicolon]);
 
       if Tok = Tok_In then
@@ -259,13 +300,15 @@ package body Idle.Parser is
    begin
       Expect (Tok_Command, [Tok_Identifier]);
       Item.Kind := Command_Unit;
-      Item.Name := Parse_Qualified_Name ("command name");
+      Item.Name :=
+        Parse_Defining_Qualified_Name ("command name", "a command");
 
       --  A type parameter, with a bound if it has one (idle#142).
 
       if Tok = Tok_Left_Paren then
          Scan;
-         Item.Type_Parameter := Parse_Name ("type parameter");
+         Item.Type_Parameter :=
+           Parse_Defining_Name ("type parameter", "name a type parameter");
          if Tok = Tok_As then
             Scan;
             Item.Bound := Parse_Qualified_Name ("bound");
@@ -300,7 +343,8 @@ package body Idle.Parser is
       Result : Constant_Declaration;
    begin
       Result.Position := Current_Position;
-      Result.Name := Parse_Name ("constant name");
+      Result.Name :=
+        Parse_Defining_Name ("constant name", "name a constant");
       Expect (Tok_Colon, Declaration_Start);
       Expect (Tok_Constant, Declaration_Start);
       Expect (Tok_Becomes, Declaration_Start);
@@ -342,6 +386,43 @@ package body Idle.Parser is
          end case;
       end loop;
    end Parse_Declarations;
+
+   -------------------------
+   -- Parse_Defining_Name --
+   -------------------------
+
+   function Parse_Defining_Name
+     (What   : String;
+      Use_As : String)
+      return Unbounded_String
+   is
+      Line   : constant Natural := Tok_Line;
+      Column : constant Natural := Tok_Column;
+      Result : constant Unbounded_String := Parse_Name (What);
+   begin
+      Check_Not_Reserved (To_String (Result), Line, Column, Use_As);
+      return Result;
+   end Parse_Defining_Name;
+
+   -----------------------------------
+   -- Parse_Defining_Qualified_Name --
+   -----------------------------------
+
+   function Parse_Defining_Qualified_Name
+     (What : String;
+      Unit : String)
+      return Unbounded_String
+   is
+      Use_As : constant String := "be part of " & Unit & " name";
+      Result : Unbounded_String := Parse_Defining_Name (What, Use_As);
+   begin
+      while Tok = Tok_Dot loop
+         Scan;
+         Append (Result,
+                 "." & To_String (Parse_Defining_Name (What, Use_As)));
+      end loop;
+      return Result;
+   end Parse_Defining_Qualified_Name;
 
    --------------------
    -- Parse_End_Name --
@@ -410,7 +491,8 @@ package body Idle.Parser is
    procedure Parse_Interface (Item : in out Interface_Declaration) is
    begin
       Expect (Tok_Interface, [Tok_Identifier]);
-      Item.Name := Parse_Qualified_Name ("interface name");
+      Item.Name :=
+        Parse_Defining_Qualified_Name ("interface name", "an interface");
       Parse_Parents (Item);
       Parse_Aspects (Item.Pinned_Id, On_Interface => True);
       Expect (Tok_Is, Declaration_Start);
@@ -445,7 +527,8 @@ package body Idle.Parser is
    begin
       Expect (Tok_Package, [Tok_Identifier]);
       Item.Kind := Package_Unit;
-      Item.Name := Parse_Qualified_Name ("package name");
+      Item.Name :=
+        Parse_Defining_Qualified_Name ("package name", "a package");
       Parse_Aspect_List (Item.Aspects);
       Expect (Tok_Is, [Tok_End]);
 
@@ -470,7 +553,8 @@ package body Idle.Parser is
             Item : Parameter;
          begin
             Item.Position := Current_Position;
-            Item.Name := Parse_Name ("parameter name");
+            Item.Name :=
+              Parse_Defining_Name ("parameter name", "name a parameter");
             Expect (Tok_Colon, [Tok_Identifier, Tok_Semicolon]);
 
             if Tok = Tok_In then
@@ -552,7 +636,8 @@ package body Idle.Parser is
             Component : Field;
          begin
             Component.Position := Current_Position;
-            Component.Name := Parse_Name ("field name");
+            Component.Name :=
+              Parse_Defining_Name ("field name", "name a field");
             Expect (Tok_Colon, [Tok_Semicolon]);
             Component.Of_Type := Parse_Type_Reference;
             if Tok = Tok_Becomes then
@@ -588,7 +673,8 @@ package body Idle.Parser is
    begin
       Expect (Tok_Role, [Tok_Identifier]);
       Item.Kind := Role_Unit;
-      Item.Name := Parse_Qualified_Name ("role name");
+      Item.Name :=
+        Parse_Defining_Qualified_Name ("role name", "a role");
       Parse_Parents (Item);
       Parse_Aspect_List (Item.Aspects);
 
@@ -620,7 +706,8 @@ package body Idle.Parser is
             Member : Argument;
          begin
             Member.Position := Current_Position;
-            Member.Name := Parse_Name ("member name");
+            Member.Name :=
+              Parse_Defining_Name ("member name", "name a role member");
             Expect (Tok_Colon, [Tok_Identifier, Tok_Semicolon]);
 
             if Tok in Tok_In | Tok_Out then
@@ -664,7 +751,8 @@ package body Idle.Parser is
       Result.Is_Function := Tok = Tok_Function;
       Result.Position := Current_Position;
       Scan;
-      Result.Name := Parse_Name ("subprogram name");
+      Result.Name :=
+        Parse_Defining_Name ("subprogram name", "name a subprogram");
 
       if Tok = Tok_Left_Paren then
          Parse_Parameters (Result);
@@ -694,7 +782,7 @@ package body Idle.Parser is
    begin
       Result.Position := Current_Position;
       Scan;
-      Result.Name := Parse_Name ("type name");
+      Result.Name := Parse_Defining_Name ("type name", "name a type");
       Expect (Tok_Is, Declaration_Start);
 
       case Tok is
@@ -729,7 +817,10 @@ package body Idle.Parser is
             Scan;
             Result.Kind := Enumeration_Type;
             loop
-               Result.Literals.Append (To_String (Parse_Name ("literal")));
+               Result.Literals.Append
+                 (To_String
+                    (Parse_Defining_Name
+                       ("literal", "name an enumeration literal")));
                exit when Tok /= Tok_Comma;
                Scan;
             end loop;
@@ -826,11 +917,15 @@ package body Idle.Parser is
    ----------------
 
    procedure Parse_View (Item : in out Interface_Declaration) is
-      Result : View_Declaration;
-      First  : Type_Reference;
+      Result       : View_Declaration;
+      First        : Type_Reference;
+      First_Line   : Natural;
+      First_Column : Natural;
    begin
       Result.Position := Current_Position;
       Expect (Tok_View, [Tok_Identifier]);
+      First_Line := Tok_Line;
+      First_Column := Tok_Column;
       First := Parse_Type_Reference;
 
       --  view Created of Files.File_Info as Dated: a named view.
@@ -840,6 +935,9 @@ package body Idle.Parser is
          if Ada.Strings.Fixed.Index (To_String (First.Name), ".") > 0 then
             Error ("the name of a view is a simple name");
          end if;
+         Check_Not_Reserved
+           (To_String (First.Name), First_Line, First_Column,
+            "name a view");
          Result.Name := First.Name;
          Result.Source := Parse_Type_Reference;
       else

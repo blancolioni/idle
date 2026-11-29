@@ -16,6 +16,11 @@ package Idle.Names is
    --  The part of a dotted name before its last dot, as an Ada name:
    --  Storage.Bank gives Storage, and a name without a dot gives "".
 
+   function Is_Ada_Reserved (Name : String) return Boolean;
+   --  True if Name is one of Ada 2022's reserved words, in any case. Such
+   --  a name can't become an Ada identifier, so idle refuses it wherever
+   --  one is declared (idle#149).
+
    function Key (Name : String) return String;
    --  Name in lower case, for comparing names, which IDL does without
    --  regard to case.

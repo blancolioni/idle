@@ -1,0 +1,2 @@
+errors/reserved_role.idl:3:17: error: Protected is an Ada reserved word, so it can't be part of a role name
+errors/reserved_role.idl:4:4: error: Entry is an Ada reserved word, so it can't name a role member
