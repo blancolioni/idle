@@ -918,9 +918,12 @@ package body Idle.Targets.Kernel.Commands is
               (F.New_Raw
                  ("package " & Bound_View & " is" & LF
                   & "  new Rose.Lists.Any.Views" & LF
-                  & "    (Target => " & Target & "," & LF
-                  & "     Fields => " & Target & "_Fields," & LF
-                  & "     Decode => " & Codecs & ".Decode);"));
+                  & "    (Target         => " & Target & "," & LF
+                  & "     Fields         => " & Target & "_Fields," & LF
+                  & "     Encoded_Length => " & Codecs
+                  & ".Encoded_Length," & LF
+                  & "     Encode         => " & Codecs & ".Encode," & LF
+                  & "     Decode         => " & Codecs & ".Decode);"));
             Instances.Append
               (F.New_Raw
                  ("function To_" & To_String (Found.Name) & LF
