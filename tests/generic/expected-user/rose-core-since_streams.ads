@@ -8,9 +8,11 @@ package Rose.Core.Since_Streams is
 
    package Dated_View is
      new Rose.Lists.Any.Views
-       (Target => Rose.Interfaces.Stamps.Dated,
-        Fields => Rose.Interfaces.Stamps.Dated_Fields,
-        Decode => Rose.Interfaces.Stamps.Decode);
+       (Target         => Rose.Interfaces.Stamps.Dated,
+        Fields         => Rose.Interfaces.Stamps.Dated_Fields,
+        Encoded_Length => Rose.Interfaces.Stamps.Encoded_Length,
+        Encode         => Rose.Interfaces.Stamps.Encode,
+        Decode         => Rose.Interfaces.Stamps.Decode);
 
    function To_Dated
      (Position : T.Cursor)
