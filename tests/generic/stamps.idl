@@ -1,0 +1,9 @@
+--  A record that since is bounded by (idle#142).
+
+interface Stamps is
+
+   type Dated is record
+      Stamp : Natural := 0;
+   end record;
+
+end Stamps;

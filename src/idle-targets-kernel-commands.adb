@@ -90,6 +90,12 @@ package body Idle.Targets.Kernel.Commands is
                 "a replaceable command can't be built for the host target");
       end if;
 
+      if Item.Bound /= Null_Unbounded_String then
+         Error (Item.Position,
+                "a bounded type parameter can't be built for the host"
+                & " target, which has no shell to pass its view");
+      end if;
+
       for Placed of Signature loop
          declare
             Argument  : Idle.Syntax.Argument renames Placed.Argument;
@@ -530,6 +536,21 @@ package body Idle.Targets.Kernel.Commands is
       --  package Streams_Name.
       Streams_Name  : constant String := Name & "_Streams";
       Streams_Context : Context_List;
+      Starts        : Node_List;
+      --  The calls that start each input stream that carries records,
+      --  which reads its list's header.
+      Bindings      : Node_List;
+      --  After those, the calls that need a header: finding each field of
+      --  T, starting an output stream of T like its input, and setting a
+      --  bound's view (idle#142).
+      Type_Parameter : constant String := To_String (Item.Type_Parameter);
+      Generic_Input  : constant String :=
+        Idle.Commands.Standard_Input_Of (Item);
+      --  The input stream that carries Type_Parameter.
+      Bound_View     : constant String :=
+        (if Item.Bound = Null_Unbounded_String then ""
+         else Idle.Names.Simple_Name (To_String (Item.Bound)) & "_View");
+      --  The instance of Rose.Lists.Any.Views for the bound.
       Serve         : Node_List;
       --  For a server, the call that serves after the reply.
       Named_Adds    : Node_List;
@@ -784,6 +805,8 @@ package body Idle.Targets.Kernel.Commands is
                              [Call_Node,
                               F.New_Name (Metadata_Name & ".Text")]))]
                       & Statements.To_Array
+                      & Starts.To_Array
+                      & Bindings.To_Array
                       & [F.New_Call_Statement
                            (if Arguments.To_Array'Length = 0
                             then F.New_Name (Name)
@@ -843,6 +866,70 @@ package body Idle.Targets.Kernel.Commands is
          Line ("role", Parent);
       end loop;
 
+      --  The type parameter, and its bound named by its interface, so
+      --  that the shell can find the view to pass (idle#142).
+
+      if Type_Parameter /= "" then
+         declare
+            Declaring : Idle.Syntax.Interface_Declaration;
+            Found     : Idle.Syntax.Type_Declaration;
+         begin
+            Line ("parameter",
+                  Type_Parameter
+                  & (if Item.Bound /= Null_Unbounded_String
+                       and then Idle.Commands.Find_Record
+                                  (Item, To_String (Item.Bound),
+                                   Declaring, Found)
+                     then " " & To_String (Declaring.Name) & "."
+                          & To_String (Found.Name)
+                     else ""));
+         end;
+      end if;
+
+      --  A type parameter is Rose.Lists.Any, which reads any record
+      --  through its list's field table, and a bound adds the function
+      --  that reads one through its view (idle#142).
+
+      if Type_Parameter /= "" then
+         Streams_Context.Add ("Rose.Lists.Any");
+         Instances.Append
+           (F.New_Raw
+              ("package " & Type_Parameter & " renames Rose.Lists.Any;"));
+      end if;
+
+      if Bound_View /= "" then
+         declare
+            LF        : constant Character := Ada.Characters.Latin_1.LF;
+            Declaring : Idle.Syntax.Interface_Declaration;
+            Found     : Idle.Syntax.Type_Declaration;
+            Is_Record : constant Boolean :=
+              Idle.Commands.Find_Record
+                (Item, To_String (Item.Bound), Declaring, Found);
+            Codecs    : constant String :=
+              "Rose.Interfaces."
+              & Idle.Names.Ada_Name (To_String (Declaring.Name));
+            Target    : constant String :=
+              Codecs & "." & To_String (Found.Name);
+         begin
+            pragma Assert (Is_Record);
+            Streams_Context.Add ("Rose.Lists.Any.Views");
+            Streams_Context.Add (Codecs);
+            Instances.Append
+              (F.New_Raw
+                 ("package " & Bound_View & " is" & LF
+                  & "  new Rose.Lists.Any.Views" & LF
+                  & "    (Target => " & Target & "," & LF
+                  & "     Fields => " & Target & "_Fields," & LF
+                  & "     Decode => " & Codecs & ".Decode);"));
+            Instances.Append
+              (F.New_Raw
+                 ("function To_" & To_String (Found.Name) & LF
+                  & "  (Position : " & Type_Parameter & ".Cursor)" & LF
+                  & "   return " & Target & LF
+                  & "   renames " & Bound_View & ".To_Target;"));
+         end;
+      end if;
+
       for Placed of Signature loop
          declare
             use all type Idle.Syntax.Parameter_Mode;
@@ -852,23 +939,45 @@ package body Idle.Targets.Kernel.Commands is
             Answer        : Idle.Commands.Place renames Placed.Result;
             Type_Name     : constant String :=
               To_String (Argument.Of_Type.Name);
+            Carried          : constant String :=
+              (if Placed.Stream /= No_Stream
+               then To_String (Placed.Record_Name)
+               elsif Placed.Kind = Interface_Argument
+               then To_String (Argument.Carries)
+               else "");
+            --  What a stream carries: a record, or the type parameter
+            --  (Rose #1216, idle#142).
+            Is_Generic       : constant Boolean :=
+              Carried /= ""
+              and then Type_Parameter /= ""
+              and then Idle.Names.Key (Carried)
+                         = Idle.Names.Key (Type_Parameter);
             Record_Interface : Idle.Syntax.Interface_Declaration;
             Record_Type      : Idle.Syntax.Type_Declaration;
             Typed            : constant Boolean :=
-              Placed.Stream /= No_Stream
-              and then Placed.Record_Name /= Null_Unbounded_String
-              and then Idle.Commands.Find_Record
-                (Item, To_String (Placed.Record_Name),
-                 Record_Interface, Record_Type);
-            --  A stream that carries records (Rose #1216).
+              Carried /= ""
+              and then (Is_Generic
+                        or else Idle.Commands.Find_Record
+                                  (Item, Carried,
+                                   Record_Interface, Record_Type));
+            Is_Input         : constant Boolean :=
+              (if Placed.Stream /= No_Stream
+               then Placed.Stream = Input_Stream
+               else Idle.Commands.Defaults_To_Standard_Input (Argument));
 
-            function Record_Line return String
-            is (if Typed
-                then " " & To_String (Placed.Record_Name) & " "
+            function Carried_Text return String
+            is (if Is_Generic then Type_Parameter
+                else To_String (Record_Interface.Name) & "."
+                     & To_String (Record_Type.Name) & " "
                      & Idle.Endpoints.Image
                          (Idle.Endpoints.Record_Id
-                            (Record_Interface, Record_Type))
-                else "");
+                            (Record_Interface, Record_Type)));
+            --  What a stream carries, for the metadata: the type
+            --  parameter, or the record's name and type id, so that the
+            --  shell can check a pipeline before it runs.
+
+            function Record_Line return String
+            is (if Typed then " " & Carried_Text else "");
             --  For a stream that carries records, the record's name and
             --  type id after the stream in the metadata, so that the
             --  shell can check a pipeline before it runs (Rose #1216).
@@ -926,6 +1035,16 @@ package body Idle.Targets.Kernel.Commands is
             --  For the host target, pass the argument or role member to
             --  the command as an object of its interface's host backing,
             --  opened with the text the user gave for it, or "".
+
+            procedure Use_Field;
+            --  Pass a field of T to the command, found by the name given
+            --  in the header of the input stream that carries T. A name
+            --  that isn't there fails the command before it runs.
+
+            procedure Use_View;
+            --  Give the bound's view, which the shell passes as a string
+            --  of field names, to the input stream that carries T, whose
+            --  header it is resolved against.
 
             procedure Use_Typed_Stream;
             --  Pass the stream that carries records to the command as a
@@ -1018,17 +1137,17 @@ package body Idle.Targets.Kernel.Commands is
                  (F.New_Call_Statement
                     (F.New_Call
                        (Client_Unit
-                        & (if Idle.Commands.Defaults_To_Standard_Input
+                        & (if Idle.Commands.Defaults_To_Standard_Stream
                                 (Argument)
                            then ".Open_Cap_Set" else ".Open"),
                         [F.New_Name (Argument_Name),
-                         (if Idle.Commands.Defaults_To_Standard_Input
+                         (if Idle.Commands.Defaults_To_Standard_Stream
                                (Argument)
                           then Cap_Argument
                           else Named_Cap (Argument_Name))])));
                Arguments.Append
                  (F.New_Named (Argument_Name, F.New_Name (Argument_Name)));
-               if not Idle.Commands.Defaults_To_Standard_Input (Argument)
+               if not Idle.Commands.Defaults_To_Standard_Stream (Argument)
                then
                   Named_Adds.Append
                     (F.New_Call_Statement
@@ -1117,7 +1236,7 @@ package body Idle.Targets.Kernel.Commands is
                        & Idle.Names.Simple_Name (Each_Name);
                      From_Set  : constant Boolean :=
                        Index = Names.First_Index
-                       and then Idle.Commands.Defaults_To_Standard_Input
+                       and then Idle.Commands.Defaults_To_Standard_Stream
                                   (Argument);
                      --  Standard_Input, as the first interface, is passed
                      --  the cap of its stream's subprogram (idle#52).
@@ -1149,7 +1268,7 @@ package body Idle.Targets.Kernel.Commands is
                Arguments.Append
                  (F.New_Named
                     (Argument_Name, F.New_Name (Argument_Name & ".all")));
-               if not Idle.Commands.Defaults_To_Standard_Input (Argument)
+               if not Idle.Commands.Defaults_To_Standard_Stream (Argument)
                then
                   Named_Adds.Append
                     (F.New_Call_Statement
@@ -1163,40 +1282,76 @@ package body Idle.Targets.Kernel.Commands is
                     (Argument_Name, Object_Class, Syn.In_Out_Mode));
             end Use_Client_List;
 
+            ---------------
+            -- Use_Field --
+            ---------------
+
+            procedure Use_Field is
+               Field_Type : constant String :=
+                 Streams_Name & "." & Type_Parameter & ".Field";
+            begin
+               Spec_Context.Add (Streams_Name);
+               Main_Context.Add (Streams_Name);
+               Declarations.Append
+                 (F.New_Object (Argument_Name, F.New_Name (Field_Type)));
+               Bindings.Append
+                 (F.New_Assignment
+                    (F.New_Name (Argument_Name),
+                     F.New_Call
+                       (Streams_Name & "." & Type_Parameter & ".Find",
+                        [F.New_Name (Generic_Input),
+                         F.New_Call
+                           (Launch & "String_Argument",
+                            [Call_Node, Literal (Where.Index)])])));
+               Arguments.Append
+                 (F.New_Named (Argument_Name, F.New_Name (Argument_Name)));
+               Parameters.Append
+                 (F.New_Parameter (Argument_Name, F.New_Name (Field_Type)));
+            end Use_Field;
+
             ----------------------
             -- Use_Typed_Stream --
             ----------------------
 
             procedure Use_Typed_Stream is
                LF          : constant Character := Ada.Characters.Latin_1.LF;
-               Is_Input    : constant Boolean := Placed.Stream = Input_Stream;
+               Is_Role     : constant Boolean := Placed.Stream /= No_Stream;
                Client_Name : constant String := Argument_Name & "_Client";
                Instance    : constant String :=
-                 Streams_Name & "." & Argument_Name;
+                 Streams_Name & "."
+                 & (if Is_Generic then Type_Parameter else Argument_Name);
                Stream_Type : constant String :=
-                 Instance & (if Is_Input then ".Reader" else ".Writer");
-               Codecs      : constant String :=
-                 "Rose.Interfaces."
-                 & Idle.Names.Ada_Name (To_String (Record_Interface.Name));
-               Element     : constant String :=
-                 Codecs & "." & To_String (Record_Type.Name);
+                 Instance & (if Is_Input then ".Cursor" else ".Writer");
             begin
-               Streams_Context.Add ("Rose.Typed_Streams");
-               Streams_Context.Add (Codecs);
-               Instances.Append
-                 (F.New_Raw
-                    ("package " & Argument_Name & " is" & LF
-                     & "  new Rose.Typed_Streams" & LF
-                     & "    (Element        => " & Element & "," & LF
-                     & "     Type_Id        => " & Element & "_Type_Id,"
-                     & LF
-                     & "     Fields         => " & Element & "_Fields,"
-                     & LF
-                     & "     Encoded_Length => " & Codecs
-                     & ".Encoded_Length," & LF
-                     & "     Encode         => " & Codecs & ".Encode,"
-                     & LF
-                     & "     Decode         => " & Codecs & ".Decode);"));
+               if not Is_Generic then
+                  declare
+                     Codecs  : constant String :=
+                       "Rose.Interfaces."
+                       & Idle.Names.Ada_Name
+                           (To_String (Record_Interface.Name));
+                     Element : constant String :=
+                       Codecs & "." & To_String (Record_Type.Name);
+                  begin
+                     Streams_Context.Add ("Rose.Lists.Typed");
+                     Streams_Context.Add (Codecs);
+                     Instances.Append
+                       (F.New_Raw
+                          ("package " & Argument_Name & " is" & LF
+                           & "  new Rose.Lists.Typed" & LF
+                           & "    (Element_Type   => " & Element & ","
+                           & LF
+                           & "     Type_Id        => " & Element
+                           & "_Type_Id," & LF
+                           & "     Fields         => " & Element
+                           & "_Fields," & LF
+                           & "     Encoded_Length => " & Codecs
+                           & ".Encoded_Length," & LF
+                           & "     Encode         => " & Codecs
+                           & ".Encode," & LF
+                           & "     Decode         => " & Codecs
+                           & ".Decode);"));
+                  end;
+               end if;
 
                Spec_Context.Add (Streams_Name);
                Main_Context.Add (Streams_Name);
@@ -1218,7 +1373,11 @@ package body Idle.Targets.Kernel.Commands is
                           (F.New_Call
                              (Unit & ".Open",
                               [F.New_Name (Client_Name),
-                               F.New_String_Literal ("")])));
+                               (if Is_Role then F.New_String_Literal ("")
+                                else F.New_Call
+                                       (Launch & "Interface_Argument",
+                                        [Call_Node,
+                                         Literal (Where.Index)]))])));
                   end;
                else
                   Main_Context.Add (Client_Unit);
@@ -1246,12 +1405,42 @@ package body Idle.Targets.Kernel.Commands is
                  (F.New_Parameter
                     (Argument_Name, F.New_Name (Stream_Type),
                      Syn.In_Out_Mode));
-               if not Is_Input then
+
+               if Is_Input then
+                  Starts.Append
+                    (F.New_Call_Statement
+                       (F.New_Name (Argument_Name & ".Start")));
+               else
+                  if Is_Generic then
+                     Bindings.Append
+                       (F.New_Call_Statement
+                          (F.New_Call
+                             (Argument_Name & ".Start",
+                              [F.New_Named
+                                 ("Like", F.New_Name (Generic_Input))])));
+                  end if;
                   Flushes.Append
                     (F.New_Call_Statement
                        (F.New_Name (Argument_Name & ".Flush")));
                end if;
             end Use_Typed_Stream;
+
+            --------------
+            -- Use_View --
+            --------------
+
+            procedure Use_View is
+            begin
+               Main_Context.Add (Streams_Name);
+               Bindings.Append
+                 (F.New_Call_Statement
+                    (F.New_Call
+                       (Streams_Name & "." & Bound_View & ".Set",
+                        [F.New_Name (Generic_Input),
+                         F.New_Call
+                           (Launch & "String_Argument",
+                            [Call_Node, Literal (Where.Index)])])));
+            end Use_View;
 
          begin
             if Placed.Stream /= No_Stream then
@@ -1316,9 +1505,16 @@ package body Idle.Targets.Kernel.Commands is
             else
                Line ("argument", Argument_Name);
                Line ("type",
-                     (if Placed.Kind = Interface_Argument
+                     (if Argument.Field_Of /= Null_Unbounded_String
+                      then "String"
+                      elsif Placed.Kind = Interface_Argument
                       then "interface " & Type_Name
                       else Type_Name));
+               if Typed then
+                  Line ("carries", Carried_Text);
+               end if;
+               Line ("field", To_String (Argument.Field_Of));
+               Line ("view", To_String (Argument.View_Of));
                if Argument.Mode = Out_Mode then
                   Line ("mode", "out");
                elsif Placed.Kind = Interface_Argument then
@@ -1392,6 +1588,12 @@ package body Idle.Targets.Kernel.Commands is
                   --  An in interface with a list: the command takes a
                   --  client of the one the shell chose.
                   Use_Client_List;
+               elsif Typed then
+                  Use_Typed_Stream;
+               elsif Argument.Field_Of /= Null_Unbounded_String then
+                  Use_Field;
+               elsif Argument.View_Of /= Null_Unbounded_String then
+                  Use_View;
                elsif Placed.Kind = Interface_Argument then
                   --  An in interface: the command takes a client, and
                   --  what it can do is the client's interface.
@@ -1620,6 +1822,8 @@ package body Idle.Targets.Kernel.Commands is
                          (Launch & "Receive", [Call_Node]))]
                    & Prelude.To_Array
                    & Statements.To_Array
+                   & Starts.To_Array
+                   & Bindings.To_Array
                    & [F.New_Call_Statement
                         (F.New_Call
                            (Launch & "Set_Command_Line",

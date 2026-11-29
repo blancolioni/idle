@@ -1,0 +1,6 @@
+view Search.Grep_Match as Editor.Location Path => Where.File; Line => Where.Line; Opened := Writable
+view Finder.File_Info as Editor.Location Path => Name
+view Finder.File_Info as Editor.Dated Moment => Modified
+view Created of Finder.File_Info as Editor.Dated Moment => Created
+view Search.Grep_Match as Editor.Dated Moment := 0
+view Editor.Note as Editor.Location Path => Path; Line => Line

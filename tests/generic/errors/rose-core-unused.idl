@@ -1,0 +1,8 @@
+--  A type parameter that no input carries.
+
+command Rose.Core.Unused (T)
+  with Summary => "Unused."
+is
+   Output : in Stream_Writer (T) := Standard_Output
+     with Help => "where to write";
+end Rose.Core.Unused;

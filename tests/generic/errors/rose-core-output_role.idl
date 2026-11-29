@@ -1,0 +1,11 @@
+--  An argument that defaults to Standard_Output, and the role too; and one
+--  of the wrong type.
+
+command Rose.Core.Output_Role : Standard_Output
+  with Summary => "Both."
+is
+   Output : in Stream_Writer := Standard_Output
+     with Help => "where to write";
+   Wrong : in Stream_Reader := Standard_Output
+     with Help => "a reader can't";
+end Rose.Core.Output_Role;

@@ -143,6 +143,14 @@ package Idle.Syntax is
       Has_Default : Boolean := False;
       Default     : Aspect_Value;
       Aspects     : Aspect_Vectors.Vector;
+      Carries     : Unbounded_String;
+      --  For a stream, what it carries, as in Streams.Reader (T): the
+      --  command's type parameter or a record, or "" for text (idle#142).
+      Field_Of    : Unbounded_String;
+      --  For "field of T", the type parameter T (idle#142).
+      View_Of     : Unbounded_String;
+      --  For the argument that the shell passes a bound's view in, which
+      --  Idle.Commands.Signature adds, the type parameter (idle#142).
       Position    : Source_Position;
    end record;
    --  An argument of a command, or a member of a role, which has no mode,
@@ -195,6 +203,11 @@ package Idle.Syntax is
       File_Name   : Unbounded_String;
       Parents     : String_Vectors.Vector;
       Parent_Records : String_Vectors.Vector;
+      Type_Parameter : Unbounded_String;
+      Bound          : Unbounded_String;
+      --  A command's type parameter and its bound, as written, as in
+      --  "command Rose.Core.Since (T as Core.Units.Dated)", or "" if it
+      --  has none or no bound (idle#142).
       --  For each of Parents, the record named after it, as in
       --  Streams.Standard_Output (Core.Files.File_Info), or "" if there
       --  is none. Only a command's stream roles take one (Rose #1216).

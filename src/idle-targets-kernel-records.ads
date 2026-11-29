@@ -118,6 +118,19 @@ private package Idle.Targets.Kernel.Records is
    is (not Item.Views.Is_Empty);
    --  True if Item declares a view (idle#117).
 
+   function View_Lines
+     (Owner : Idle.Syntax.Interface_Declaration)
+      return Idle.Syntax.String_Vectors.Vector;
+   --  Each view that Owner declares, as a line for Rose's views.txt
+   --  (idle#142): "view", its name and "of" for a named view, its source
+   --  and "as" its target, by their qualified names, and then each field
+   --  of the target that the view gives, separated by "; ", as
+   --  "Target => Path" for a field or path of the source and
+   --  "Target := Literal" for a constant. "others => <>" is given as the
+   --  fields it takes; a field given by nothing isn't listed, and keeps
+   --  its default. The views are checked first, and none is listed if
+   --  there is an error.
+
    function View_Function_Name
      (Item : Idle.Syntax.View_Declaration)
       return String;

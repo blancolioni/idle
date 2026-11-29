@@ -1,0 +1,8 @@
+--  A bound that isn't a record.
+
+command Rose.Core.Bad_Bound (T as Catalogue.Count)
+  with Summary => "Bad bound."
+is
+   Input : in Stream_Reader (T) := Standard_Input
+     with Help => "the list";
+end Rose.Core.Bad_Bound;
