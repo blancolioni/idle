@@ -1,0 +1,15 @@
+generic/errors/rose-core-bad_bound.idl:3:1: error: Catalogue.Count is not a record
+generic/errors/rose-core-bad_field.idl:8:4: error: U is not the command's type parameter
+generic/errors/rose-core-bad_field.idl:10:4: error: a field of T is always in
+generic/errors/rose-core-bad_field.idl:12:26: error: a field of T has no default
+generic/errors/rose-core-carries.idl:3:1: error: a role names a record, not T: a type parameter is carried by stream arguments
+generic/errors/rose-core-carries.idl:9:4: error: Log carries records, so it defaults to Standard_Input or Standard_Output
+generic/errors/rose-core-carries.idl:11:4: error: unknown record Catalogue.Missing
+generic/errors/rose-core-output_role.idl:9:32: error: only an argument of type Stream_Writer can default to Standard_Output
+generic/errors/rose-core-output_role.idl:9:32: error: only one argument can default to Standard_Output
+generic/errors/rose-core-output_role.idl:4:1: error: an argument defaults to Standard_Output, so the command has no Standard_Output role
+generic/errors/rose-core-two_streams.idl:8:32: error: only one argument can default to Standard_Input
+generic/errors/rose-core-two_streams.idl:12:32: error: only one argument can default to Standard_Output
+generic/errors/rose-core-unused.idl:3:1: error: no argument that defaults to Standard_Input carries T, so its records are never known
+generic/rose-core-since.idl:4:1: error: a bounded type parameter can't be built for the host target, which has no shell to pass its view
+generic/rose-core-sort.idl:3:1: error: a stream that carries records needs the user or host target

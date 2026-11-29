@@ -1,0 +1,14 @@
+--  Fields of something other than the type parameter, out, or defaulted.
+
+command Rose.Core.Bad_Field (T)
+  with Summary => "Bad fields."
+is
+   Input : in Stream_Reader (T) := Standard_Input
+     with Help => "the list";
+   Other : field of U
+     with Help => "not T";
+   Given : out field of T
+     with Help => "out";
+   Fixed : field of T := "size"
+     with Help => "defaulted";
+end Rose.Core.Bad_Field;

@@ -1137,6 +1137,107 @@ package body Idle.Targets.Kernel.Records is
    end View_Function_Name;
 
    ----------------
+   -- View_Lines --
+   ----------------
+
+   function View_Lines
+     (Owner : Idle.Syntax.Interface_Declaration)
+      return Idle.Syntax.String_Vectors.Vector
+   is
+      use type Idle.Syntax.Value_Kind;
+      Result : Idle.Syntax.String_Vectors.Vector;
+      OK     : Boolean := True;
+   begin
+      Check_Views (Owner, Is_Kernel => False, OK => OK);
+      if not OK then
+         return Result;
+      end if;
+
+      for Item of Owner.Views loop
+         declare
+            Source_Owner : Idle.Syntax.Interface_Declaration;
+            Target_Owner : Idle.Syntax.Interface_Declaration;
+            Source       : Idle.Syntax.Type_Declaration;
+            Target       : Idle.Syntax.Type_Declaration;
+            Line         : Unbounded_String;
+            Fields       : Unbounded_String;
+         begin
+            if not Idle.Hierarchy.Find_Type
+                     (Owner, To_String (Item.Source.Name), Source_Owner,
+                      Source)
+              or else not Idle.Hierarchy.Find_Type
+                            (Owner, To_String (Item.Target.Name),
+                             Target_Owner, Target)
+            then
+               raise Program_Error;
+            end if;
+
+            Line := To_Unbounded_String ("view ");
+            if Item.Name /= Null_Unbounded_String then
+               Append (Line, Item.Name & " of ");
+            end if;
+            Append (Line,
+                    Source_Owner.Name & "." & Source.Name & " as "
+                    & Target_Owner.Name & "." & Target.Name);
+
+            for Target_Field of Target.Fields loop
+               declare
+                  Key        : constant String :=
+                    Idle.Names.Key (To_String (Target_Field.Name));
+                  Given      : Unbounded_String;
+                  Path_Owner : Idle.Syntax.Interface_Declaration;
+                  Path_Field : Idle.Syntax.Field;
+               begin
+                  for Each of Item.Fields loop
+                     if Idle.Names.Key (To_String (Each.Target)) = Key then
+                        if Each.Value.Kind = Idle.Syntax.Name_Value
+                          and then Resolve_Path
+                                     (Source_Owner, Source,
+                                      To_String (Each.Value.Text),
+                                      Path_Owner, Path_Field)
+                        then
+                           Given := Target_Field.Name & " => "
+                             & Each.Value.Text;
+                        elsif Each.Value.Kind = Idle.Syntax.String_Value
+                        then
+                           Given := Target_Field.Name & " := """
+                             & Each.Value.Text & """";
+                        else
+                           Given := Target_Field.Name & " := "
+                             & Each.Value.Text;
+                        end if;
+                     end if;
+                  end loop;
+
+                  if Given = Null_Unbounded_String
+                    and then Item.Others_Box
+                    and then Resolve_Path
+                               (Source_Owner, Source,
+                                To_String (Target_Field.Name),
+                                Path_Owner, Path_Field)
+                  then
+                     Given := Target_Field.Name & " => " & Target_Field.Name;
+                  end if;
+
+                  if Given /= Null_Unbounded_String then
+                     if Fields /= Null_Unbounded_String then
+                        Append (Fields, "; ");
+                     end if;
+                     Append (Fields, Given);
+                  end if;
+               end;
+            end loop;
+
+            if Fields /= Null_Unbounded_String then
+               Append (Line, " " & Fields);
+            end if;
+            Result.Append (To_String (Line));
+         end;
+      end loop;
+      return Result;
+   end View_Lines;
+
+   ----------------
    -- Write_Body --
    ----------------
 

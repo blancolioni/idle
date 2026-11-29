@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with Ada.Strings.Unbounded;
 
 with Syn;
@@ -1268,6 +1269,17 @@ package body Idle.Targets.Kernel is
           (Find_Constant (Owner, Value, Item.Position, Next_Owner, Next)
            and then Is_Integer_Constant (Next_Owner, Next));
    end Is_Integer_Constant;
+
+   ----------------
+   -- List_Views --
+   ----------------
+
+   procedure List_Views (Item : Idle.Syntax.Interface_Declaration) is
+   begin
+      for Line of Records.View_Lines (Item) loop
+         Ada.Text_IO.Put_Line (Line);
+      end loop;
+   end List_Views;
 
    ---------------------
    -- Warn_Unreleased --

@@ -112,6 +112,22 @@ package body Idle.Parser is
 
       Result.Of_Type := Parse_Type_Reference;
 
+      --  field of T, and a stream that carries records, as in
+      --  Streams.Reader (T) (idle#142).
+
+      if not Result.Of_Type.Is_Interface
+        and then Same_Name (To_String (Result.Of_Type.Name), "field")
+        and then Tok = Tok_Identifier
+        and then Same_Name (Tok_Text, "of")
+      then
+         Scan;
+         Result.Field_Of := Parse_Name ("type parameter");
+      elsif Tok = Tok_Left_Paren then
+         Scan;
+         Result.Carries := Parse_Qualified_Name ("record name");
+         Expect (Tok_Right_Paren, [Tok_Becomes, Tok_With, Tok_Semicolon]);
+      end if;
+
       --  A list of interfaces (Rose ADR 0012, section 6), which
       --  Idle.Commands.Check checks.
 
@@ -244,6 +260,19 @@ package body Idle.Parser is
       Expect (Tok_Command, [Tok_Identifier]);
       Item.Kind := Command_Unit;
       Item.Name := Parse_Qualified_Name ("command name");
+
+      --  A type parameter, with a bound if it has one (idle#142).
+
+      if Tok = Tok_Left_Paren then
+         Scan;
+         Item.Type_Parameter := Parse_Name ("type parameter");
+         if Tok = Tok_As then
+            Scan;
+            Item.Bound := Parse_Qualified_Name ("bound");
+         end if;
+         Expect (Tok_Right_Paren, [Tok_Colon, Tok_With, Tok_Is]);
+      end if;
+
       Parse_Parents (Item);
       Parse_Aspect_List (Item.Aspects);
       Expect (Tok_Is, [Tok_Identifier, Tok_End]);

@@ -1,0 +1,13 @@
+--  A command generic over any record with a view to Stamps.Dated
+--  (idle#142).
+
+command Rose.Core.Since (T as Stamps.Dated)
+  with Summary => "Keep the records stamped after a time."
+is
+   Least : Natural
+     with Help => "the earliest stamp kept";
+   Input : in Stream_Reader (T) := Standard_Input
+     with Help => "the list to filter, or standard input";
+   Output : in Stream_Writer (T) := Standard_Output
+     with Help => "the file to write, or standard output";
+end Rose.Core.Since;

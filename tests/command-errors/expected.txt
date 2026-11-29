@@ -31,7 +31,7 @@ command-errors/rose-core-modes.idl:3:21: error: the value of Transient is True o
 command-errors/rose-core-modes.idl:4:8: error: the aspect Server needs a value
 command-errors/rose-core-modes.idl:6:27: error: an out argument has no default
 command-errors/rose-core-modes.idl:7:4: error: a String_List argument is always in
-command-errors/rose-core-modes.idl:8:20: error: an interface argument has no default, other than Standard_Input
+command-errors/rose-core-modes.idl:8:20: error: an interface argument has no default, other than Standard_Input or Standard_Output
 command-errors/rose-core-modes.idl:9:4: error: a command argument is in or out, not in out: a value the command changes is an in and an out, and an object it changes is an in of a type that can change it
 command-errors/rose-core-modes.idl:10:4: error: a command argument is in or out, not in out: a value the command changes is an in and an out, and an object it changes is an in of a type that can change it
 command-errors/rose-core-modes.idl:10:4: error: a positional argument cannot follow the String_List argument, which takes the remaining words

@@ -14,7 +14,8 @@ with Idle.Targets.Kernel;
 
 procedure Idle.Main is
 
-   --  idle [--syntax-only | --check | --list-endpoints | --list-fields]
+   --  idle [--syntax-only | --check | --list-endpoints | --list-fields
+   --        | --list-views]
    --       [--target TARGET]
    --       [--command-client] [--host-backings FILE]
    --       [-I DIRECTORY]... [-o DIRECTORY] FILE.idl...
@@ -37,6 +38,8 @@ procedure Idle.Main is
    --  output (see Idle.Endpoints). --list-fields writes the fields of each
    --  record, one to a line, for Rose's check that a record only gains
    --  fields with defaults within a series (idle#114, Rose ADR 0048).
+   --  --list-views writes each view, one to a line, for Rose's views.txt,
+   --  which the shell reads to pass a bound's view (idle#142).
    --
    --  Endpoint ids come from the source, so --endpoints FILE, which named
    --  a table of them, is accepted and ignored, with a warning.
@@ -55,6 +58,7 @@ procedure Idle.Main is
    Check_Only       : Boolean := False;
    List_Only        : Boolean := False;
    List_Fields      : Boolean := False;
+   List_Views       : Boolean := False;
    Command_Clients  : Boolean := False;
    Host_Backings    : Unbounded_String;
    Arguments_OK     : Boolean := True;
@@ -69,7 +73,7 @@ procedure Idle.Main is
       Ada.Text_IO.Put_Line
         (Ada.Text_IO.Standard_Error,
          "usage: idle [--syntax-only | --check | --list-endpoints"
-         & " | --list-fields]"
+         & " | --list-fields | --list-views]"
          & " [--target TARGET] [--command-client] [--host-backings FILE]"
          & " [-I DIRECTORY]... [-o DIRECTORY]"
          & " FILE.idl...");
@@ -93,6 +97,8 @@ begin
             List_Only := True;
          elsif Argument = "--list-fields" then
             List_Fields := True;
+         elsif Argument = "--list-views" then
+            List_Views := True;
          elsif Argument = "--command-client" then
             Command_Clients := True;
          elsif Argument = "--endpoints" or else Argument = "-o"
@@ -146,7 +152,8 @@ begin
 
    if Files.Is_Empty
      or else Boolean'Pos (Syntax_Only) + Boolean'Pos (Check_Only)
-             + Boolean'Pos (List_Only) + Boolean'Pos (List_Fields) > 1
+             + Boolean'Pos (List_Only) + Boolean'Pos (List_Fields)
+             + Boolean'Pos (List_Views) > 1
    then
       Arguments_OK := False;
    end if;
@@ -261,6 +268,10 @@ begin
                elsif List_Fields then
                   if Item.Kind in Idle.Syntax.Interface_Unit then
                      List_Record_Fields (Item);
+                  end if;
+               elsif List_Views then
+                  if Item.Kind in Idle.Syntax.Interface_Unit then
+                     Idle.Targets.Kernel.List_Views (Item);
                   end if;
                else
                   Idle.Targets.Kernel.Generate

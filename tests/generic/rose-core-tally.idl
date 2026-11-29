@@ -1,0 +1,11 @@
+--  A stream argument of a fixed record, and text written to an argument
+--  that defaults to Standard_Output (idle#142).
+
+command Rose.Core.Tally
+  with Summary => "Count the items of a catalogue."
+is
+   Input : in Stream_Reader (Catalogue.Item_Info) := Standard_Input
+     with Help => "the catalogue, or standard input";
+   Output : in Stream_Writer := Standard_Output
+     with Help => "where to write the count, or standard output";
+end Rose.Core.Tally;

@@ -1,0 +1,14 @@
+--  Two arguments for each standard stream.
+
+command Rose.Core.Two_Streams
+  with Summary => "Two of each."
+is
+   Left : in Stream_Reader := Standard_Input
+     with Help => "one";
+   Right : in Stream_Reader := Standard_Input
+     with Help => "two";
+   Out_1 : in Stream_Writer := Standard_Output
+     with Help => "one";
+   Out_2 : in Stream_Writer := Standard_Output
+     with Help => "two";
+end Rose.Core.Two_Streams;

@@ -582,6 +582,85 @@ else
   fail "typed roles refused"
 fi
 
+# Generic commands (idle#142): sort, with a type parameter, since, with a
+# bound, and tally, with a stream of a fixed record and text written to an
+# argument that defaults to Standard_Output, for the user and host targets
+# (the host target refuses since); what is refused; and --list-views.
+
+generic_user="rose-core-sort.ads rose-core-sort_main.adb
+rose-core-sort_metadata.ads rose-core-sort_streams.ads
+rose-core-sort_client.ads rose-core-sort_client.adb rose-core-since.ads
+rose-core-since_main.adb rose-core-since_metadata.ads
+rose-core-since_streams.ads rose-core-since_client.ads
+rose-core-since_client.adb rose-core-tally.ads rose-core-tally_main.adb
+rose-core-tally_metadata.ads rose-core-tally_streams.ads
+rose-core-tally_client.ads rose-core-tally_client.adb"
+generic_host="rose-core-sort.ads rose-core-sort_main.adb
+rose-core-sort_metadata.ads rose-core-sort_streams.ads rose-core-tally.ads
+rose-core-tally_main.adb rose-core-tally_metadata.ads
+rose-core-tally_streams.ads"
+for target in user host; do
+  rm -rf "output/generic-$target" && mkdir -p "output/generic-$target"
+  if [ $target = user ]; then
+    files=$generic_user; extra=""; since=generic/rose-core-since.idl
+  else
+    files=$generic_host; extra="--host-backings host-backings.txt"; since=""
+  fi
+  # shellcheck disable=SC2086
+  if $idle --target $target $extra -I commands -I rose -I typed-roles \
+       -I generic -o "output/generic-$target" generic/rose-core-sort.idl \
+       $since generic/rose-core-tally.idl; then
+    for file in $files; do
+      if diff -u "generic/expected-$target/$file" \
+           "output/generic-$target/$file"; then
+        pass "generic $target $file"
+      else
+        fail "generic $target $file"
+      fi
+    done
+    if [ "$(ls "output/generic-$target")" = \
+         "$(ls "generic/expected-$target")" ]; then
+      pass "files generated for generic commands, $target target"
+    else
+      fail "files generated for generic commands, $target target"
+    fi
+  else
+    fail "generic commands, $target target"
+  fi
+done
+
+{
+  $idle --target user -I commands -I rose -I typed-roles -I generic \
+    -o output/generic-user generic/errors/*.idl
+  $idle --target host --host-backings host-backings.txt -I commands -I rose \
+    -I typed-roles -I generic -o output/generic-host \
+    generic/rose-core-since.idl
+  $idle --target kernel -I commands -I rose -I typed-roles -I generic \
+    -o output/generic-host generic/rose-core-sort.idl
+} 2> output/diagnostics.txt
+if diff -u generic/errors/expected.txt output/diagnostics.txt; then
+  pass "generic commands refused"
+else
+  fail "generic commands refused"
+fi
+
+if $idle --list-views views/finder.idl views/search.idl views/editor.idl \
+     > output/views.txt \
+   && diff -u generic/views.txt output/views.txt; then
+  pass "--list-views"
+else
+  fail "--list-views"
+fi
+
+if $idle --list-views views/rules.idl > output/views.txt \
+     2> output/diagnostics.txt; then
+  fail "--list-views of views with errors (expected errors)"
+elif [ -s output/views.txt ]; then
+  fail "--list-views of views with errors lists nothing"
+else
+  pass "--list-views of views with errors"
+fi
+
 # 3. Diagnostics
 
 for file in errors/*.idl; do
@@ -690,7 +769,7 @@ work=$(mktemp -d) || exit 1
 trap 'rm -rf "$work"' EXIT
 for file in expected/*.ad[sb] expected-user/*.ad[sb] expected-host/*.ad[sb] \
             expected-groups/*/*.ad[sb] expected-shared/*/*.ad[sb] \
-            typed-roles/expected-*/*.ad[sb]; do
+            typed-roles/expected-*/*.ad[sb] generic/expected-*/*.ad[sb]; do
   if (cd "$work" && gcc -c -gnats -gnat2022 -gnatyabcefhiklmnoprst -gnaty3 \
         -gnatwe "$OLDPWD/$file"); then
     pass "style of $file"

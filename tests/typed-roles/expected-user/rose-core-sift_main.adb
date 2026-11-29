@@ -10,7 +10,7 @@ procedure Rose.Core.Sift_Main is
    Call                   : Rose.Command_Line.Launch.Launch_Call;
    Standard_Input_Client  : aliased Rose.Interfaces.Stream_Reader.Client
      .Stream_Reader_Client;
-   Standard_Input         : Rose.Core.Sift_Streams.Standard_Input.Reader
+   Standard_Input         : Rose.Core.Sift_Streams.Standard_Input.Cursor
      (Standard_Input_Client'Access,
       Rose.Core.Sift_Streams.Standard_Input.Default_Capacity);
    Standard_Output_Client : aliased Rose.Interfaces.Stream_Writer.Client
@@ -27,6 +27,7 @@ begin
      (Standard_Output_Client,
       Rose.Command_Line.Launch.Cap_Argument (Call, 1));
    Rose.Command_Line.Launch.Use_Standard_Error (Call, 2);
+   Standard_Input.Start;
    Rose.Command_Line.Launch.Set_Command_Line ("Rose.Core.Sift");
    Rose.Core.Sift
      (Standard_Input => Standard_Input,

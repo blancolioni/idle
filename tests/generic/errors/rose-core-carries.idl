@@ -1,0 +1,13 @@
+--  Streams that carry records wrongly.
+
+command Rose.Core.Carries (T)
+  : Standard_Error (T)
+  with Summary => "Carries."
+is
+   Input : in Stream_Reader (T) := Standard_Input
+     with Help => "the list";
+   Log : in Stream_Writer (T)
+     with Help => "no default";
+   Missing : in Stream_Writer (Catalogue.Missing) := Standard_Output
+     with Help => "no such record";
+end Rose.Core.Carries;

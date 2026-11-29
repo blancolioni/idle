@@ -69,6 +69,16 @@ package Idle.Commands is
    --  Transactional or inherits from it: the shell gives the command a
    --  version, which the command commits itself (Rose ADR 0026).
 
+   function Defaults_To_Standard_Output
+     (Item : Idle.Syntax.Argument)
+      return Boolean;
+   --  True if the default of the argument Item is the name
+   --  Standard_Output (idle#142): an in argument of the type of the
+   --  Standard_Output role's member, such as Output : in Writer :=
+   --  Standard_Output. As for Standard_Input, the shell passes the job's
+   --  standard output if it is not given, and opens the file named if it
+   --  is, and the command is passed the cap of the stream's subprogram.
+
    function Defaults_To_Standard_Input
      (Item : Idle.Syntax.Argument)
       return Boolean;
@@ -79,6 +89,12 @@ package Idle.Commands is
    --  stream that the shell opens. Either way the command is passed the
    --  cap of the stream's one subprogram, as for the role, and not an
    --  interface cap.
+
+   function Defaults_To_Standard_Stream
+     (Item : Idle.Syntax.Argument)
+      return Boolean
+   is (Defaults_To_Standard_Input (Item)
+       or else Defaults_To_Standard_Output (Item));
 
    function Is_Transient
      (Item : Idle.Syntax.Interface_Declaration)
@@ -143,8 +159,26 @@ package Idle.Commands is
    function Is_Typed
      (Item : Idle.Syntax.Interface_Declaration)
       return Boolean
-   is (for some Name of Item.Parent_Records => Name /= "");
-   --  True if the command Item names a record for one of its roles.
+   is ((for some Name of Item.Parent_Records => Name /= "")
+       or else Item.Type_Parameter /= Null_Unbounded_String
+       or else (for some Argument of Item.Arguments =>
+                  Argument.Carries /= Null_Unbounded_String
+                  or else Argument.Field_Of /= Null_Unbounded_String));
+   --  True if the command Item names a record for one of its roles or
+   --  arguments, or has a type parameter (idle#142).
+
+   function View_Argument_Name
+     (Item : Idle.Syntax.Interface_Declaration)
+      return String
+   is (To_String (Item.Type_Parameter) & "_View");
+   --  The argument that the shell passes a bound's view in (idle#142).
+
+   function Standard_Input_Of
+     (Item : Idle.Syntax.Interface_Declaration)
+      return String;
+   --  The argument of the command Item that defaults to Standard_Input
+   --  and carries its type parameter, or "" if there is none. Its list's
+   --  header tells the command what its type parameter is (idle#142).
    --  The arguments of the command Item, the members of its roles first,
    --  each with its place in the launch invocation.
 

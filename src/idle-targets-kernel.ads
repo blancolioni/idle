@@ -2,6 +2,10 @@ with Idle.Syntax;
 
 package Idle.Targets.Kernel is
 
+   procedure List_Views (Item : Idle.Syntax.Interface_Declaration);
+   --  Write each view that Item declares to standard output, one to a
+   --  line, for Rose's views.txt (idle#142; see Records.View_Lines).
+
    procedure Generate
      (Item             : Idle.Syntax.Interface_Declaration;
       Output_Directory : String;

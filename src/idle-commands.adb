@@ -65,6 +65,10 @@ package body Idle.Commands is
       --  command".
 
       procedure Check_Arguments;
+      procedure Check_Generic;
+      --  Report what is wrong with a type parameter, a stream argument
+      --  that carries records, a field of T, and the defaults
+      --  Standard_Input and Standard_Output (idle#142).
       procedure Check_Records;
       --  Report a record named after a role that isn't a stream role, a
       --  record that doesn't exist, and an argument that defaults to a
@@ -86,10 +90,10 @@ package body Idle.Commands is
 
       procedure Check_Roles;
 
-      procedure Check_Standard_Input (Argument : Idle.Syntax.Argument);
-      --  Report the default Standard_Input of Argument unless Argument is
-      --  in, and its type is that of the Standard_Input role's member
-      --  (idle#52).
+      procedure Check_Standard_Stream (Argument : Idle.Syntax.Argument);
+      --  Report the default Standard_Input or Standard_Output of Argument
+      --  unless Argument is in, and its type is that of the role's member
+      --  (idle#52, idle#142).
 
       ---------------------
       -- Check_Arguments --
@@ -210,12 +214,13 @@ package body Idle.Commands is
                             & " Positive, String, String_List or"
                             & " interface");
                   when Interface_Argument =>
-                     if Defaults_To_Standard_Input (Argument) then
-                        Check_Standard_Input (Argument);
+                     if Defaults_To_Standard_Stream (Argument) then
+                        Check_Standard_Stream (Argument);
                      elsif Argument.Has_Default then
                         Error (Argument.Default.Position,
                                "an interface argument has no default,"
-                               & " other than Standard_Input");
+                               & " other than Standard_Input or"
+                               & " Standard_Output");
                      end if;
                   when String_List_Argument =>
                      if Argument.Mode = Out_Mode then
@@ -441,6 +446,132 @@ package body Idle.Commands is
       end Check_Category;
 
       -------------------
+      -- Check_Generic --
+      -------------------
+
+      procedure Check_Generic is
+         use all type Idle.Syntax.Parameter_Mode;
+         use type Idle.Syntax.Type_Kind;
+         Parameter    : constant String := To_String (Item.Type_Parameter);
+         Inputs       : Natural := 0;
+         Outputs      : Natural := 0;
+         Carrying_In  : Natural := 0;
+         Declaring    : Idle.Syntax.Interface_Declaration;
+         Found        : Idle.Syntax.Type_Declaration;
+
+         function Is_Parameter (Name : String) return Boolean
+         is (Parameter /= "" and then Same (Name, Parameter));
+
+         procedure Check_Record
+           (Position : Idle.Syntax.Source_Position;
+            Name     : String);
+         --  Report Name unless it is a record.
+
+         ------------------
+         -- Check_Record --
+         ------------------
+
+         procedure Check_Record
+           (Position : Idle.Syntax.Source_Position;
+            Name     : String)
+         is
+         begin
+            if not Idle.Hierarchy.Find_Type (Item, Name, Declaring, Found)
+            then
+               Error (Position, "unknown record " & Name);
+            elsif Found.Kind /= Idle.Syntax.Record_Type then
+               Error (Position, Name & " is not a record");
+            end if;
+         end Check_Record;
+
+      begin
+         if Item.Bound /= Null_Unbounded_String then
+            Check_Record (Item.Position, To_String (Item.Bound));
+         end if;
+
+         for Name of Item.Parent_Records loop
+            if Is_Parameter (Name) then
+               Error (Item.Position,
+                      "a role names a record, not " & Parameter
+                      & ": a type parameter is carried by stream"
+                      & " arguments");
+            end if;
+         end loop;
+
+         for Argument of Item.Arguments loop
+            declare
+               Name     : constant String := To_String (Argument.Name);
+               Carries  : constant String := To_String (Argument.Carries);
+               Field_Of : constant String := To_String (Argument.Field_Of);
+               Is_In    : constant Boolean :=
+                 Defaults_To_Standard_Input (Argument);
+               Is_Out   : constant Boolean :=
+                 Defaults_To_Standard_Output (Argument);
+            begin
+               if Is_In then
+                  Inputs := Inputs + 1;
+                  if Inputs = 2 then
+                     Error (Argument.Default.Position,
+                            "only one argument can default to"
+                            & " Standard_Input");
+                  end if;
+               elsif Is_Out then
+                  Outputs := Outputs + 1;
+                  if Outputs = 2 then
+                     Error (Argument.Default.Position,
+                            "only one argument can default to"
+                            & " Standard_Output");
+                  end if;
+               end if;
+
+               if Carries = "" then
+                  null;
+               elsif not Is_In and then not Is_Out then
+                  Error (Argument.Position,
+                         Name & " carries records, so it defaults to"
+                         & " Standard_Input or Standard_Output");
+               elsif Is_Parameter (Carries) then
+                  if Is_In then
+                     Carrying_In := Carrying_In + 1;
+                  end if;
+               else
+                  Check_Record (Argument.Position, Carries);
+               end if;
+
+               if Field_Of = "" then
+                  null;
+               elsif not Is_Parameter (Field_Of) then
+                  Error (Argument.Position,
+                         Field_Of & " is not the command's type"
+                         & " parameter");
+               elsif Argument.Mode /= In_Mode then
+                  Error (Argument.Position, "a field of " & Field_Of
+                         & " is always in");
+               elsif Argument.Has_Default then
+                  Error (Argument.Default.Position,
+                         "a field of " & Field_Of & " has no default");
+               end if;
+            end;
+         end loop;
+
+         if Parameter /= "" and then Carrying_In = 0 then
+            Error (Item.Position,
+                   "no argument that defaults to Standard_Input carries "
+                   & Parameter & ", so its records are never known");
+         end if;
+
+         if Outputs > 0
+           and then (for some Ancestor of Idle.Hierarchy.Ancestors (Item) =>
+                       (for some Member of Ancestor.Arguments =>
+                          Same (To_String (Member.Name), "Standard_Output")))
+         then
+            Error (Item.Position,
+                   "an argument defaults to Standard_Output, so the"
+                   & " command has no Standard_Output role");
+         end if;
+      end Check_Generic;
+
+      -------------------
       -- Check_Members --
       -------------------
 
@@ -509,8 +640,12 @@ package body Idle.Commands is
                Declaring   : Idle.Syntax.Interface_Declaration;
                Found       : Idle.Syntax.Type_Declaration;
             begin
-               if Record_Name = "" then
-                  null;
+               if Record_Name = ""
+                 or else (Item.Type_Parameter /= Null_Unbounded_String
+                          and then Same (Record_Name,
+                                         To_String (Item.Type_Parameter)))
+               then
+                  null;  --  Check_Generic reports a type parameter.
                elsif not Idle.Hierarchy.Find (Item, Role_Name, Role)
                  or else Role.Kind /= Role_Unit
                then
@@ -609,13 +744,16 @@ package body Idle.Commands is
 
       end Check_Roles;
 
-      --------------------------
-      -- Check_Standard_Input --
-      --------------------------
+      ---------------------------
+      -- Check_Standard_Stream --
+      ---------------------------
 
-      procedure Check_Standard_Input (Argument : Idle.Syntax.Argument) is
+      procedure Check_Standard_Stream (Argument : Idle.Syntax.Argument) is
          use all type Idle.Syntax.Parameter_Mode;
          Role : Idle.Syntax.Interface_Declaration;
+         Name : constant String :=
+           (if Defaults_To_Standard_Input (Argument) then "Standard_Input"
+            else "Standard_Output");
       begin
          --  An out argument has no default, which is reported already.
 
@@ -636,9 +774,9 @@ package body Idle.Commands is
             Error (Argument.Default.Position,
                    "only an argument of type "
                    & To_String (Role.Arguments.First_Element.Of_Type.Name)
-                   & " can default to Standard_Input");
+                   & " can default to " & Name);
          end if;
-      end Check_Standard_Input;
+      end Check_Standard_Stream;
 
       -----------
       -- Error --
@@ -663,6 +801,7 @@ package body Idle.Commands is
                "Summary Description Name Authors Version Copyright",
                "Server Replaceable", "Transient", "a command");
             Check_Arguments;
+            Check_Generic;
             Check_Records;
             Check_Replaceable;
          when Package_Unit =>
@@ -692,6 +831,18 @@ package body Idle.Commands is
        and then Item.Default.Kind = Idle.Syntax.Name_Value
        and then Same (Simple_Name (To_String (Item.Default.Text)),
                       "Standard_Input"));
+
+   ---------------------------------
+   -- Defaults_To_Standard_Output --
+   ---------------------------------
+
+   function Defaults_To_Standard_Output
+     (Item : Idle.Syntax.Argument)
+      return Boolean
+   is (Item.Has_Default
+       and then Item.Default.Kind = Idle.Syntax.Name_Value
+       and then Same (Simple_Name (To_String (Item.Default.Text)),
+                      "Standard_Output"));
 
    ------------
    -- Detail --
@@ -861,6 +1012,10 @@ package body Idle.Commands is
       Next_Result_Word : Positive := 1;
       Next_Result_Item : Positive := 1;
       Next_Result_Cap  : Natural := 0;
+      Arguments        : Idle.Syntax.Argument_Vectors.Vector :=
+        Item.Arguments;
+      --  The declared arguments, and for a bound the one that the shell
+      --  passes its view in, last (idle#142).
 
       function Record_Of (Role_Name : String) return String;
       --  The record named after the role Role_Name, named by its
@@ -886,6 +1041,18 @@ package body Idle.Commands is
       end Record_Of;
 
    begin
+      if Item.Bound /= Null_Unbounded_String then
+         Arguments.Append
+           (Idle.Syntax.Argument'
+              (Name     => To_Unbounded_String (View_Argument_Name (Item)),
+               Of_Type  =>
+                 (Name         => To_Unbounded_String ("String"),
+                  Is_Interface => False),
+               View_Of  => Item.Type_Parameter,
+               Position => Item.Position,
+               others   => <>));
+      end if;
+
       for Role of Idle.Hierarchy.Ancestors (Item) loop
          for Member of Role.Arguments loop
             declare
@@ -926,7 +1093,7 @@ package body Idle.Commands is
          end loop;
       end loop;
 
-      for Argument of Item.Arguments loop
+      for Argument of Arguments loop
          if Type_Of (Item, Argument) = String_Argument
            and then Argument.Mode /= Out_Mode
          then
@@ -934,7 +1101,7 @@ package body Idle.Commands is
          end if;
       end loop;
 
-      for Argument of Item.Arguments loop
+      for Argument of Arguments loop
          declare
             Kind     : constant Argument_Type := Type_Of (Item, Argument);
             Where    : Place := (Kind => No_Place, others => <>);
@@ -1011,6 +1178,29 @@ package body Idle.Commands is
       return (if Dot = 0 then Name else Name (Dot + 1 .. Name'Last));
    end Simple_Name;
 
+   -----------------------
+   -- Standard_Input_Of --
+   -----------------------
+
+   function Standard_Input_Of
+     (Item : Idle.Syntax.Interface_Declaration)
+      return String
+   is
+   begin
+      if Item.Type_Parameter = Null_Unbounded_String then
+         return "";
+      end if;
+      for Argument of Item.Arguments loop
+         if Defaults_To_Standard_Input (Argument)
+           and then Same (To_String (Argument.Carries),
+                          To_String (Item.Type_Parameter))
+         then
+            return To_String (Argument.Name);
+         end if;
+      end loop;
+      return "";
+   end Standard_Input_Of;
+
    -------------------
    -- Stream_Record --
    -------------------
@@ -1043,7 +1233,9 @@ package body Idle.Commands is
       Name  : constant String := To_String (Item.Of_Type.Name);
       Found : Idle.Syntax.Interface_Declaration;
    begin
-      if Item.Of_Type.Is_Interface then
+      if Item.Field_Of /= Null_Unbounded_String then
+         return String_Argument;
+      elsif Item.Of_Type.Is_Interface then
          return Interface_Argument;
       elsif Same (Name, "Boolean") then
          return Boolean_Argument;
