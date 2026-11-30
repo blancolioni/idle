@@ -28,6 +28,7 @@ modes/flags
 modes/signed
 modes/toggle
 modes/boolean_result
+modes/endpoints
 modes/boolean_in
 modes/boolean_out
 rose/writable_file

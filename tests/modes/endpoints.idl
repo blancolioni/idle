@@ -1,0 +1,11 @@
+--  Endpoint arguments that are only passed in (rose#1155): the client
+--  converts each to a Word_64 to send it, and the server only decodes it,
+--  so the server's body names no Rose.Words.
+
+interface Endpoints is
+
+   function Find (Kind : Endpoint) return Natural;
+
+   procedure Forget (Kind : Endpoint);
+
+end Endpoints;
