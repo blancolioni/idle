@@ -290,6 +290,7 @@ package body Rose.Interfaces.Meter.Server is
       Identifier : constant Rose.Objects.Capability_Identifier :=
         Parameters.Identifier;
       Table      : constant Table_Access := Table_Of (Server_Context);
+      Object     : constant Object_Access := Find (Server_Context, Identifier);
       Ancestor   : Natural := 0;
       First      : Natural := 0;
       Page       : Natural := Rose.Invocation.Max_Capabilities;
@@ -372,23 +373,7 @@ package body Rose.Interfaces.Meter.Server is
          end if;
       else
          if Ancestor = 1 then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Named_Interface,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Named_Interface,
-                  Identifier,
-                  Rose.Server.Create_Endpoint (Named_Interface, Identifier));
-            end if;
-            Rose.System_Calls.Send_Cap
-              (Parameters,
-               Rose.Server.Get_Instance_Cap
-                 (Table.Server_Instance,
-                  Named_Interface,
-                  Identifier));
+            Rose.System_Calls.Send_Cap (Parameters, Object.Named_Cap);
          else
             Rose.System_Calls.Send_Error
               (Parameters,
@@ -409,6 +394,7 @@ package body Rose.Interfaces.Meter.Server is
       Identifier : constant Rose.Objects.Capability_Identifier :=
         Parameters.Identifier;
       Table      : constant Table_Access := Table_Of (Server_Context);
+      Object     : constant Object_Access := Find (Server_Context, Identifier);
       Ancestor   : Natural := 0;
       First      : Natural := 0;
       Page       : Natural := Rose.Invocation.Max_Capabilities;
@@ -510,44 +496,10 @@ package body Rose.Interfaces.Meter.Server is
          end if;
       else
          if Ancestor = 1 then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Named_Interface,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Named_Interface,
-                  Identifier,
-                  Rose.Server.Create_Endpoint (Named_Interface, Identifier));
-            end if;
-            Rose.System_Calls.Send_Cap
-              (Parameters,
-               Rose.Server.Get_Instance_Cap
-                 (Table.Server_Instance,
-                  Named_Interface,
-                  Identifier));
+            Rose.System_Calls.Send_Cap (Parameters, Object.Named_Cap);
          else
             if Ancestor = 2 then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Counter_Interface,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Counter_Interface,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Counter_Interface,
-                        Identifier));
-               end if;
-               Rose.System_Calls.Send_Cap
-                 (Parameters,
-                  Rose.Server.Get_Instance_Cap
-                    (Table.Server_Instance,
-                     Counter_Interface,
-                     Identifier));
+               Rose.System_Calls.Send_Cap (Parameters, Object.Counter_Cap);
             else
                Rose.System_Calls.Send_Error
                  (Parameters,

@@ -780,7 +780,10 @@ package body Idle.Targets.Kernel.Server is
       --  cap of the Nth of Idle.Hierarchy.Ancestors (For_Interface). That
       --  cap gives only the ancestor's subprograms, so a client narrowed
       --  to the ancestor (see the client's conversions) can be sent to
-      --  another process.
+      --  another process. The user target asks the object for it, with
+      --  the ancestor's X_Cap function, so that a server can give a more
+      --  capable interface whose caps start with the ancestor's, as Rose's
+      --  file command gives Text.Lines for File (Rose ADR 0047, #1156).
 
       procedure Add_Get_Interface
         (For_Interface : Idle.Syntax.Interface_Declaration)
@@ -813,6 +816,16 @@ package body Idle.Targets.Kernel.Server is
                F.New_Name (Interface_Name (Ancestor)),
                F.New_Name ("Identifier")];
          begin
+            if User then
+               return
+                 [Call (System_Calls & "Send_Cap",
+                        [F.New_Name ("Parameters"),
+                         F.New_Name
+                           ("Object."
+                            & Support.Cap_Function
+                                (To_String (Ancestor.Name)))])];
+            end if;
+
             return
               [F.New_If
                  (Condition =>
@@ -910,7 +923,7 @@ package body Idle.Targets.Kernel.Server is
                   F.New_Name ("Rose.Objects.Capability_Identifier"),
                   F.New_Name ("Parameters.Identifier"),
                   Is_Constant => True));
-            if User then
+            if User and then not Sent.Is_Empty then
                --  The instance caps are in the context's table, which
                --  has the object, since Owns found it.
                Declarations.Append
@@ -924,6 +937,19 @@ package body Idle.Targets.Kernel.Server is
             Declarations.Append
               (F.New_Raw
                  ("pragma Unreferenced (" & Context_Parameter_Name & ");"));
+         end if;
+
+         if User and then not Ancestors.Is_Empty then
+            --  The object, which an ancestor's cap is asked of. Owns
+            --  found it, so Find does.
+            Declarations.Append
+              (F.New_Object
+                 ("Object", F.New_Name ("Object_Access"),
+                  F.New_Call
+                    ("Find",
+                     [F.New_Name (Context_Parameter_Name),
+                      F.New_Name ("Identifier")]),
+                  Is_Constant => True));
          end if;
 
          if not Ancestors.Is_Empty then
