@@ -171,10 +171,13 @@ package body Idle.Targets.Kernel.Server is
       procedure Use_Type
         (Info      : Types.Type_Info;
          Is_Result : Boolean := False;
-         Decoded   : Boolean := False);
+         Decoded   : Boolean := False;
+         Sent      : Boolean := True);
       --  Add what the server needs to name values of type Info, or the
       --  function result if Is_Result. Decoded is True for a value that
       --  the server reads from the request: an in or in out parameter.
+      --  Sent is True for a value that the server puts in the reply: a
+      --  result, or an out or in out parameter (rose#1155).
       --  For the user target, an interface
       --  argument is a client of the interface, and an interface result
       --  is an object of it.
@@ -1835,7 +1838,9 @@ package body Idle.Targets.Kernel.Server is
                  Types.Resolve (Member.Owner, Parameter.Of_Type, User);
             begin
                Use_Type
-                 (Info, Decoded => Parameter.Mode /= Idle.Syntax.Out_Mode);
+                 (Info,
+                  Decoded => Parameter.Mode /= Idle.Syntax.Out_Mode,
+                  Sent    => Parameter.Mode /= Idle.Syntax.In_Mode);
                Parameters.Append
                  (F.New_Parameter
                     (Name (Parameter), F.New_Name (Server_Type_Of (Info)),
@@ -2400,7 +2405,8 @@ package body Idle.Targets.Kernel.Server is
       procedure Use_Type
         (Info      : Types.Type_Info;
          Is_Result : Boolean := False;
-         Decoded   : Boolean := False)
+         Decoded   : Boolean := False;
+         Sent      : Boolean := True)
       is
          Unit : constant String :=
            (if Info.Category not in Types.Interface_Value
@@ -2416,7 +2422,7 @@ package body Idle.Targets.Kernel.Server is
                Body_Context.Add (Unit);
             end if;
          end if;
-         if Types.Uses_Words_Unit (Info, Decoded) then
+         if Types.Uses_Words_Unit (Info, Decoded, Sent) then
             Uses_Words := True;
          end if;
          if Types.Compares_Words (Info, Decoded) then
@@ -2445,7 +2451,8 @@ package body Idle.Targets.Kernel.Server is
             for Parameter of Member.Subprogram.Parameters loop
                Use_Type
                  (Types.Resolve (Member.Owner, Parameter.Of_Type, User),
-                  Decoded => Parameter.Mode /= Idle.Syntax.Out_Mode);
+                  Decoded => Parameter.Mode /= Idle.Syntax.Out_Mode,
+                  Sent    => Parameter.Mode /= Idle.Syntax.In_Mode);
             end loop;
             if Member.Subprogram.Is_Function then
                Use_Type
