@@ -1,7 +1,6 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
-with System.Storage_Elements;
 
 package body Rose.Interfaces.Stream.Client is
 

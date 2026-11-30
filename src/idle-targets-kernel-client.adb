@@ -1589,6 +1589,13 @@ package body Idle.Targets.Kernel.Client is
          Body_Context.Add ("Rose.Words");
       end if;
 
+      --  A unit that the spec names, such as System.Storage_Elements for a
+      --  Storage_Count result, is visible in the body already, and naming
+      --  it again there is redundant, which -gnatwr rejects. The body adds
+      --  it for a Stream_Element_Array argument (rose#1157).
+
+      Body_Context.Exclude (Spec_Context);
+
       Syn.Units.Write
         (F.New_Compilation_Unit
            (Context => Spec_Context.To_Array (F),

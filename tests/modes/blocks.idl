@@ -1,0 +1,13 @@
+--  A Storage_Count result and a Stream_Element_Array argument (rose#1157):
+--  the client's spec names System.Storage_Elements for the result, and its
+--  body, which passes the array as a Storage_Array, doesn't name it again.
+
+interface Blocks is
+
+   function Size return Storage_Count;
+
+   procedure Put
+     (Index : Positive;
+      Data  : Stream_Element_Array);
+
+end Blocks;

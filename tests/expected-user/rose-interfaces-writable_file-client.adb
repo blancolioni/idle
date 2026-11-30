@@ -4,7 +4,6 @@ with Rose.Interfaces.Seekable_File_Reader.Client;
 with Rose.Interfaces.Transactional_Writable_File.Client;
 with Rose.Invocation;
 with Rose.System_Calls;
-with System.Storage_Elements;
 
 package body Rose.Interfaces.Writable_File.Client is
 
