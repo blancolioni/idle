@@ -86,12 +86,20 @@ package body Rose.Interfaces.Editor is
       Item.Path :=
         Ada.Strings.Unbounded.To_Unbounded_String (Get_String (Buffer, Last));
       if Count >= 2 then
-         Item.Line := Natural (Get_Word_32 (Buffer, Last));
+         declare
+            Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+         begin
+            Item.Line := Natural (Word);
+         end;
       else
          Item.Line := 0;
       end if;
       if Count >= 3 then
-         Item.Opened := Mode'Val (Get_Word_32 (Buffer, Last));
+         declare
+            Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+         begin
+            Item.Opened := Mode'Val (Word);
+         end;
       else
          Item.Opened := Read_Only;
       end if;
@@ -134,7 +142,11 @@ package body Rose.Interfaces.Editor is
       if Count < 1 or else (Finish < Last or else Finish > Buffer'Last) then
          raise Constraint_Error;
       end if;
-      Item.Moment := To_Integer_64 (Get_Word_64 (Buffer, Last));
+      declare
+         Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
+      begin
+         Item.Moment := To_Integer_64 (Word);
+      end;
       if Last > Finish then
          raise Constraint_Error;
       end if;
@@ -176,7 +188,11 @@ package body Rose.Interfaces.Editor is
       end if;
       Item.Path :=
         Ada.Strings.Unbounded.To_Unbounded_String (Get_String (Buffer, Last));
-      Item.Line := Natural (Get_Word_32 (Buffer, Last));
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Line := Natural (Word);
+      end;
       Item.Text :=
         Ada.Strings.Unbounded.To_Unbounded_String (Get_String (Buffer, Last));
       if Last > Finish then

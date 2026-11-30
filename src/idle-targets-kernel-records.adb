@@ -1375,28 +1375,43 @@ package body Idle.Targets.Kernel.Records is
                                  then Call (Unsigned & "'Mod", [Value])
                                  else Call (Unsigned, [Value])));
                         Got      : constant not null Syn.Node_Access :=
-                          Call ("Get_Word_" & Size, Buffer_Last);
+                          Name ("Word");
+                        --  The word, read into a constant first. GCC 15
+                        --  drops the copy back of Last when the call is
+                        --  the operand of a checked conversion or 'Val
+                        --  with validity checks on (-gnatVa), so the next
+                        --  field would be read from the same place
+                        --  (rose#1157).
                      begin
                         Fixed := Fixed + (if Is_32 then 4 else 8);
                         Encodes.Append
                           (Statement ("Put_Word_" & Size,
                                       Buffer_Last & [Word]));
                         Decodes.Append
-                          (F.New_Assignment
-                             (Value,
-                              (case Info.Encoding is
-                                  when Enumeration  =>
-                                    Call (Ada_Type & "'Val", [Got]),
-                                  when Boolean_Word =>
-                                    F.New_Binary (Got, "/=", Literal (0)),
-                                  when Signed       =>
-                                    Call ("To_Integer_" & Size, [Got]),
-                                  when others       =>
-                                    (if Info.Signed_Root
-                                     then Call
-                                       (Ada_Type,
-                                        [Call ("To_Integer_" & Size, [Got])])
-                                     else Call (Ada_Type, [Got])))));
+                          (F.New_Block
+                             (Declarations =>
+                                [F.New_Object
+                                   ("Word", Name (Unsigned),
+                                    Call ("Get_Word_" & Size, Buffer_Last),
+                                    Is_Constant => True)],
+                              Statements   =>
+                                [F.New_Assignment
+                                   (Value,
+                                    (case Info.Encoding is
+                                        when Enumeration  =>
+                                          Call (Ada_Type & "'Val", [Got]),
+                                        when Boolean_Word =>
+                                          F.New_Binary
+                                            (Got, "/=", Literal (0)),
+                                        when Signed       =>
+                                          Call ("To_Integer_" & Size, [Got]),
+                                        when others       =>
+                                          (if Info.Signed_Root
+                                           then Call
+                                             (Ada_Type,
+                                              [Call ("To_Integer_" & Size,
+                                                     [Got])])
+                                           else Call (Ada_Type, [Got]))))]));
                      end;
 
                   when String_Value =>
