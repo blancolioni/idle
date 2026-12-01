@@ -55,7 +55,11 @@ package body Rose.Interfaces.Search is
       end if;
       Item.File :=
         Ada.Strings.Unbounded.To_Unbounded_String (Get_String (Buffer, Last));
-      Item.Line := Natural (Get_Word_32 (Buffer, Last));
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Line := Natural (Word);
+      end;
       if Last > Finish then
          raise Constraint_Error;
       end if;

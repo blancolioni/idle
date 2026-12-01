@@ -98,6 +98,18 @@ package body Idle.Targets.Kernel.Support is
       return Name (Item) & "_Endpoint";
    end Endpoint_Name;
 
+   -------------
+   -- Exclude --
+   -------------
+
+   procedure Exclude
+     (List  : in out Context_List;
+      Other : Context_List)
+   is
+   begin
+      List.Units.Difference (Other.Units);
+   end Exclude;
+
    -------------------
    -- Find_Standard --
    -------------------

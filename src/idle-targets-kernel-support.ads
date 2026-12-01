@@ -129,6 +129,12 @@ private package Idle.Targets.Kernel.Support is
       Unit_Name : String)
       return Boolean;
 
+   procedure Exclude
+     (List  : in out Context_List;
+      Other : Context_List);
+   --  Remove from List the units that Other names in a with clause that
+   --  isn't limited, as a body leaves out a unit that its spec names.
+
    function To_Array
      (List    : Context_List;
       Factory : in out Syn.Factory.Factory)

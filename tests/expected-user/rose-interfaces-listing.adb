@@ -67,8 +67,16 @@ package body Rose.Interfaces.Listing is
       if Count < 2 or else (Finish < Last or else Finish > Buffer'Last) then
          raise Constraint_Error;
       end if;
-      Item.Seconds := To_Integer_64 (Get_Word_64 (Buffer, Last));
-      Item.Zone := To_Integer_32 (Get_Word_32 (Buffer, Last));
+      declare
+         Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
+      begin
+         Item.Seconds := To_Integer_64 (Word);
+      end;
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Zone := To_Integer_32 (Word);
+      end;
       if Last > Finish then
          raise Constraint_Error;
       end if;
@@ -110,12 +118,36 @@ package body Rose.Interfaces.Listing is
       end if;
       Item.Name :=
         Ada.Strings.Unbounded.To_Unbounded_String (Get_String (Buffer, Last));
-      Item.Size := Natural (Get_Word_32 (Buffer, Last));
-      Item.Blocks := Block_Count (Get_Word_32 (Buffer, Last));
-      Item.Of_Kind := Kind'Val (Get_Word_32 (Buffer, Last));
-      Item.Hidden := Get_Word_32 (Buffer, Last) /= 0;
-      Item.Raw := Rose.Words.Word (Get_Word_32 (Buffer, Last));
-      Item.Id := Rose.Objects.Object_Id (Get_Word_64 (Buffer, Last));
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Size := Natural (Word);
+      end;
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Blocks := Block_Count (Word);
+      end;
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Of_Kind := Kind'Val (Word);
+      end;
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Hidden := Word /= 0;
+      end;
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Raw := Rose.Words.Word (Word);
+      end;
+      declare
+         Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
+      begin
+         Item.Id := Rose.Objects.Object_Id (Word);
+      end;
       Decode (Buffer, Last, Item.Modified);
       Item.Target :=
         Ada.Strings.Unbounded.To_Unbounded_String (Get_String (Buffer, Last));

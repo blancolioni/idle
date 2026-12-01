@@ -66,9 +66,21 @@ package body Rose.Interfaces.Finder is
       end if;
       Item.Name :=
         Ada.Strings.Unbounded.To_Unbounded_String (Get_String (Buffer, Last));
-      Item.Size := Natural (Get_Word_32 (Buffer, Last));
-      Item.Created := To_Integer_64 (Get_Word_64 (Buffer, Last));
-      Item.Modified := To_Integer_64 (Get_Word_64 (Buffer, Last));
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Size := Natural (Word);
+      end;
+      declare
+         Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
+      begin
+         Item.Created := To_Integer_64 (Word);
+      end;
+      declare
+         Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
+      begin
+         Item.Modified := To_Integer_64 (Word);
+      end;
       if Last > Finish then
          raise Constraint_Error;
       end if;

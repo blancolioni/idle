@@ -68,12 +68,20 @@ package body Rose.Interfaces.Shelf is
          raise Constraint_Error;
       end if;
       if Count >= 1 then
-         Item.Seconds := To_Integer_64 (Get_Word_64 (Buffer, Last));
+         declare
+            Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
+         begin
+            Item.Seconds := To_Integer_64 (Word);
+         end;
       else
          Item.Seconds := 0;
       end if;
       if Count >= 2 then
-         Item.Zone := To_Integer_32 (Get_Word_32 (Buffer, Last));
+         declare
+            Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+         begin
+            Item.Zone := To_Integer_32 (Word);
+         end;
       else
          Item.Zone := 0;
       end if;
@@ -118,19 +126,35 @@ package body Rose.Interfaces.Shelf is
       end if;
       Item.Name :=
         Ada.Strings.Unbounded.To_Unbounded_String (Get_String (Buffer, Last));
-      Item.Size := Natural (Get_Word_32 (Buffer, Last));
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Size := Natural (Word);
+      end;
       if Count >= 3 then
-         Item.Blocks := Block_Count (Get_Word_32 (Buffer, Last));
+         declare
+            Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+         begin
+            Item.Blocks := Block_Count (Word);
+         end;
       else
          Item.Blocks := 256;
       end if;
       if Count >= 4 then
-         Item.Of_Kind := Kind'Val (Get_Word_32 (Buffer, Last));
+         declare
+            Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+         begin
+            Item.Of_Kind := Kind'Val (Word);
+         end;
       else
          Item.Of_Kind := Plain;
       end if;
       if Count >= 5 then
-         Item.Hidden := Get_Word_32 (Buffer, Last) /= 0;
+         declare
+            Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+         begin
+            Item.Hidden := Word /= 0;
+         end;
       else
          Item.Hidden := False;
       end if;

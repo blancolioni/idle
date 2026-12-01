@@ -68,16 +68,32 @@ package body Rose.Interfaces.Catalogue is
       end if;
       Item.Name :=
         Ada.Strings.Unbounded.To_Unbounded_String (Get_String (Buffer, Last));
-      Item.Size :=
-        Rose.Interfaces.Core.Units.Bytes (Get_Word_64 (Buffer, Last));
-      Item.Age :=
-        Rose.Interfaces.Core.Units.Duration
-          (To_Integer_64 (Get_Word_64 (Buffer, Last)));
-      Item.Of_Kind :=
-        Rose.Interfaces.Core.Units.Unit_Kind'Val (Get_Word_32 (Buffer, Last));
-      Item.Start := Offset (Get_Word_64 (Buffer, Last));
-      Item.Added :=
-        Rose.Interfaces.Core.Units.Time (Get_Word_64 (Buffer, Last));
+      declare
+         Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
+      begin
+         Item.Size := Rose.Interfaces.Core.Units.Bytes (Word);
+      end;
+      declare
+         Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
+      begin
+         Item.Age :=
+           Rose.Interfaces.Core.Units.Duration (To_Integer_64 (Word));
+      end;
+      declare
+         Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
+      begin
+         Item.Of_Kind := Rose.Interfaces.Core.Units.Unit_Kind'Val (Word);
+      end;
+      declare
+         Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
+      begin
+         Item.Start := Offset (Word);
+      end;
+      declare
+         Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
+      begin
+         Item.Added := Rose.Interfaces.Core.Units.Time (Word);
+      end;
       if Last > Finish then
          raise Constraint_Error;
       end if;
