@@ -20,15 +20,24 @@ package body Rose.Core.Show_Client is
       Rose.Command_Line.Launch_Client.Start (Launch_Call, Endpoint);
       Rose.Command_Line.Launch_Client.Cap_Argument
         (Launch_Call,
-         0,
+         "Standard_Output",
          Standard_Output);
-      Rose.Command_Line.Launch_Client.Cap_Argument (Launch_Call, 1, Logging);
       Rose.Command_Line.Launch_Client.Cap_Argument
         (Launch_Call,
-         2,
+         "Logging",
+         Logging);
+      Rose.Command_Line.Launch_Client.Cap_Argument
+        (Launch_Call,
+         "Delete_Cap",
          Delete_Cap);
-      Rose.Command_Line.Launch_Client.Cap_Argument (Launch_Call, 3, Source);
-      Rose.Command_Line.Launch_Client.Cap_Argument (Launch_Call, 4, Input);
+      Rose.Command_Line.Launch_Client.Cap_Argument
+        (Launch_Call,
+         "Source",
+         Source);
+      Rose.Command_Line.Launch_Client.Cap_Argument
+        (Launch_Call,
+         "Input",
+         Input);
       Rose.Command_Line.Launch_Client.Invoke (Launch_Call);
       Count := Rose.Command_Line.Launch_Client.Natural_Result (Launch_Call, 1);
    end Call;

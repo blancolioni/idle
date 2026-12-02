@@ -28,6 +28,18 @@ procedure Rose.Core.Copy_Main is
    Report      : String (1 .. Rose.Command_Line.Launch.Max_Result_Length);
    Report_Last : Natural;
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Error", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Logging", 1);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Create_Endpoint", 2);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Delete_Cap", 3);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Source", 4, True);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Target", 5, True);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Root", 6, True);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Batch", 7, True);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Draft", 8, True);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Ledger", 9, True);
+   Rose.Command_Line.Launch.Declare_Boolean (Call, "Verbose", 0, False);
+   Rose.Command_Line.Launch.Declare_String (Call, "Note", 1, "none");
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Command_Line.Launch.Use_Standard_Error (Call, 0);
    Rose.Interfaces.Stream_Writer.Client.Open

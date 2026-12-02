@@ -6,6 +6,9 @@ pragma Unreferenced (Rose.Core.Echo_Metadata);
 procedure Rose.Core.Echo_Main is
    Call : Rose.Command_Line.Launch.Launch_Call;
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Output", 0);
+   Rose.Command_Line.Launch.Declare_Boolean (Call, "New_Line", 0, True);
+   Rose.Command_Line.Launch.Declare_List (Call, "Arguments", 1, 1);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Command_Line.Launch.Use_Standard_Output (Call, 0);
    Rose.Command_Line.Launch.Set_Command_Line

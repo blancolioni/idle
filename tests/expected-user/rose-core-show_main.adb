@@ -14,6 +14,11 @@ procedure Rose.Core.Show_Main is
    Count   : Natural;
    Input   : Rose.Interfaces.Stream_Reader.Client.Stream_Reader_Client;
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Output", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Logging", 1);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Delete_Cap", 2);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Source", 3, True);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Input", 4);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Command_Line.Launch.Use_Standard_Output (Call, 0);
    Rose.Interfaces.Stream_Writer.Client.Open

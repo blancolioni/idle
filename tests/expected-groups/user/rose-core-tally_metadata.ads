@@ -29,6 +29,8 @@ package Rose.Core.Tally_Metadata is
      & ASCII.LF
      & "cap Counter_Service Measures.Counter 0"
      & ASCII.LF
+     & "member Measures.Counter_Service 0"
+     & ASCII.LF
      & "category Measures.Counter_Service measures"
      & ASCII.LF
      & "argument Label"

@@ -33,9 +33,15 @@ package Rose.Core.Show_Metadata is
      & ASCII.LF
      & "stream output 0"
      & ASCII.LF
+     & "member Standard_Output 0"
+     & ASCII.LF
      & "cap Logging Stream_Writer 1"
      & ASCII.LF
+     & "member Logging 1"
+     & ASCII.LF
      & "system delete-cap 2"
+     & ASCII.LF
+     & "member Delete_Cap 2"
      & ASCII.LF
      & "argument Source"
      & ASCII.LF

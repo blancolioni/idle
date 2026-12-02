@@ -15,6 +15,8 @@ procedure Rose.Core.Tally_Main is
       Rose.Core.Tally_Streams.Input.Default_Capacity);
    Output       : Rose.Interfaces.Stream_Writer.Client.Stream_Writer_Client;
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Input", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Output", 1);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Interfaces.Stream_Reader.Client.Open_Cap_Set
      (Input_Client,

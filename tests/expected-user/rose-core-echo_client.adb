@@ -17,15 +17,15 @@ package body Rose.Core.Echo_Client is
       Rose.Command_Line.Launch_Client.Start (Launch_Call, Endpoint);
       Rose.Command_Line.Launch_Client.Cap_Argument
         (Launch_Call,
-         0,
+         "Standard_Output",
          Standard_Output);
       Rose.Command_Line.Launch_Client.Boolean_Argument
         (Launch_Call,
-         0,
+         "New_Line",
          New_Line);
       Rose.Command_Line.Launch_Client.String_List_Argument
         (Launch_Call,
-         1,
+         "Arguments",
          Arguments);
       Rose.Command_Line.Launch_Client.Invoke (Launch_Call);
    end Call;

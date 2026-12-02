@@ -12,6 +12,9 @@ procedure Rose.Core.Serve_Main is
    Home   : Rose.Interfaces.Directory.Client.Directory_Client;
    Result : Rose.Capabilities.Capability;
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Create_Endpoint", 0);
+   Rose.Command_Line.Launch.Declare_String (Call, "Name", 1);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Home", 1, True);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Interfaces.Directory.Client.Open
      (Home,

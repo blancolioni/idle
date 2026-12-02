@@ -13,6 +13,8 @@ procedure Rose.Core.Index_Main is
      (Standard_Output_Client'Access,
       Rose.Core.Index_Streams.Standard_Output.Default_Capacity);
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Output", 0);
+   Rose.Command_Line.Launch.Declare_Natural (Call, "Count", 0, 3);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Interfaces.Stream_Writer.Client.Open_Cap_Set
      (Standard_Output_Client,

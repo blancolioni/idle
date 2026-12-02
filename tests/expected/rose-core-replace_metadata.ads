@@ -31,7 +31,11 @@ package Rose.Core.Replace_Metadata is
      & ASCII.LF
      & "system create-endpoint 0"
      & ASCII.LF
+     & "member Create_Endpoint 0"
+     & ASCII.LF
      & "cap Cap_Set_Service Constructor 1"
+     & ASCII.LF
+     & "member Cap_Set_Service 1"
      & ASCII.LF
      & "argument Result"
      & ASCII.LF

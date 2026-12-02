@@ -20,6 +20,10 @@ procedure Rose.Core.Sort_Main is
      (Output_Client'Access,
       Rose.Core.Sort_Streams.T.Default_Capacity);
 begin
+   Rose.Command_Line.Launch.Declare_String (Call, "Key", 1);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Input", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Output", 1);
+   Rose.Command_Line.Launch.Declare_Boolean (Call, "Descending", 0, False);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Interfaces.Stream_Reader.Client.Open_Cap_Set
      (Input_Client,

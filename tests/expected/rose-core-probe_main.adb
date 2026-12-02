@@ -9,6 +9,10 @@ procedure Rose.Core.Probe_Main is
    Time_Log : Rose.Interfaces.Stream_Writer.Client.Stream_Writer_Client;
    Port_Log : Rose.Interfaces.Stream_Writer.Client.Stream_Writer_Client;
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Time_Log", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Port_Log", 1);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Output", 2);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Error", 3);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Interfaces.Stream_Writer.Client.Open
      (Time_Log,

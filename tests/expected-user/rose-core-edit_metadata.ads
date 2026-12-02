@@ -29,6 +29,8 @@ package Rose.Core.Edit_Metadata is
      & ASCII.LF
      & "stream error 0"
      & ASCII.LF
+     & "member Standard_Error 0"
+     & ASCII.LF
      & "argument Doc"
      & ASCII.LF
      & "type interface File"

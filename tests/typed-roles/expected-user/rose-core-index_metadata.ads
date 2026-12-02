@@ -29,6 +29,8 @@ package Rose.Core.Index_Metadata is
      & ASCII.LF
      & "stream output 0 Catalogue.Item_Info 16#E3C1_F4E1_11CC_2B83#"
      & ASCII.LF
+     & "member Standard_Output 0"
+     & ASCII.LF
      & "argument Count"
      & ASCII.LF
      & "type Natural"

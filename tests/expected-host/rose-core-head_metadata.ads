@@ -29,9 +29,15 @@ package Rose.Core.Head_Metadata is
      & ASCII.LF
      & "stream input 0"
      & ASCII.LF
+     & "member Standard_Input 0"
+     & ASCII.LF
      & "stream output 1"
      & ASCII.LF
+     & "member Standard_Output 1"
+     & ASCII.LF
      & "stream error 2"
+     & ASCII.LF
+     & "member Standard_Error 2"
      & ASCII.LF
      & "argument Lines"
      & ASCII.LF

@@ -6,6 +6,19 @@ pragma Unreferenced (Rose.Core.Head_Metadata);
 procedure Rose.Core.Head_Main is
    Call : Rose.Command_Line.Launch.Launch_Call;
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Input", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Output", 1);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Error", 2);
+   Rose.Command_Line.Launch.Declare_Natural (Call, "Lines", 0, 10);
+   Rose.Command_Line.Launch.Declare_Natural (Call, "Skip", 1, 0);
+   Rose.Command_Line.Launch.Declare_Boolean (Call, "Quiet", 2, False);
+   Rose.Command_Line.Launch.Declare_String
+     (Call,
+      "Header",
+      1,
+      "==> ""input"" <==");
+   Rose.Command_Line.Launch.Declare_String (Call, "Prefix", 2);
+   Rose.Command_Line.Launch.Declare_List (Call, "Names", 3, 3);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Command_Line.Launch.Use_Standard_Input (Call, 0);
    Rose.Command_Line.Launch.Use_Standard_Output (Call, 1);

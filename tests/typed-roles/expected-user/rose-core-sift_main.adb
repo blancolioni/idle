@@ -19,6 +19,10 @@ procedure Rose.Core.Sift_Main is
      (Standard_Output_Client'Access,
       Rose.Core.Sift_Streams.Standard_Output.Default_Capacity);
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Input", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Output", 1);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Error", 2);
+   Rose.Command_Line.Launch.Declare_Natural (Call, "Least", 0, 0);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Interfaces.Stream_Reader.Client.Open_Cap_Set
      (Standard_Input_Client,

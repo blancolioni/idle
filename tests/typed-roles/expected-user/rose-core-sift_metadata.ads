@@ -33,9 +33,15 @@ package Rose.Core.Sift_Metadata is
      & ASCII.LF
      & "stream input 0 Catalogue.Item_Info 16#E3C1_F4E1_11CC_2B83#"
      & ASCII.LF
+     & "member Standard_Input 0"
+     & ASCII.LF
      & "stream output 1 Catalogue.Item_Info 16#E3C1_F4E1_11CC_2B83#"
      & ASCII.LF
+     & "member Standard_Output 1"
+     & ASCII.LF
      & "stream error 2"
+     & ASCII.LF
+     & "member Standard_Error 2"
      & ASCII.LF
      & "argument Least"
      & ASCII.LF

@@ -980,6 +980,23 @@ package body Idle.Commands is
                          "Transactional"));
    end Is_Transactional;
 
+   -----------------
+   -- Launch_Name --
+   -----------------
+
+   function Launch_Name (Placed : Placed_Argument) return String is
+      Member : constant String := To_String (Placed.Argument.Name);
+      Role   : constant String := To_String (Placed.Role);
+   begin
+      if Role = "" then
+         return Member;
+      elsif Same (Simple_Name (Role), Member) then
+         return Role;
+      else
+         return Role & "." & Member;
+      end if;
+   end Launch_Name;
+
    ------------------
    -- Package_Name --
    ------------------

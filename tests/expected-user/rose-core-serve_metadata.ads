@@ -29,6 +29,8 @@ package Rose.Core.Serve_Metadata is
      & ASCII.LF
      & "system create-endpoint 0"
      & ASCII.LF
+     & "member Create_Endpoint 0"
+     & ASCII.LF
      & "argument Name"
      & ASCII.LF
      & "type String"

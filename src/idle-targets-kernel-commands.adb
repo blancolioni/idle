@@ -324,9 +324,6 @@ package body Idle.Targets.Kernel.Commands is
               (F.New_Call (Client & Procedure_Name, Arguments)));
       end Statement;
 
-      Last_Item : Natural := 0;
-      Next_Cap  : Natural := 0;
-
    begin
       Spec_Context.Add ("Rose.Capabilities");
       Body_Context.Add ("Rose.Command_Line.Launch_Client");
@@ -339,6 +336,11 @@ package body Idle.Targets.Kernel.Commands is
             Answer        : Idle.Commands.Place renames Placed.Result;
             Value         : constant not null Syn.Node_Access :=
               F.New_Name (Argument_Name);
+
+            function Launch_Name return not null Syn.Node_Access
+            is (F.New_String_Literal (Idle.Commands.Launch_Name (Placed)));
+            --  Its name in the launch call's manifest (Rose ADR 0052).
+
          begin
             --  An in string is a String, and needs nothing from
             --  Rose.Command_Line, whose String_List and Text the spec
@@ -357,22 +359,27 @@ package body Idle.Targets.Kernel.Commands is
                   null;
                when Cap_Place =>
                   Statement (Arguments, "Cap_Argument",
-                             [Call_Node, Literal (Where.Index), Value]);
-                  Next_Cap := Natural'Max (Next_Cap, Where.Index + 1);
+                             [Call_Node, Launch_Name, Value]);
                when Word_Place =>
                   Statement
                     (Arguments,
                      (if Placed.Kind = Boolean_Argument
                       then "Boolean_Argument" else "Natural_Argument"),
-                     [Call_Node, Literal (Where.Index), Value]);
-               when Item_Place | List_Place =>
-                  Last_Item := Natural'Max (Last_Item, Where.Index);
+                     [Call_Node, Launch_Name, Value]);
+               when Item_Place =>
+                  Statement (Items, "String_Argument",
+                             [Call_Node, Launch_Name, Value]);
+               when List_Place =>
+                  Statement (Items, "String_List_Argument",
+                             [Call_Node, Launch_Name, Value]);
             end case;
 
             if Placed.Selector.Kind = Word_Place then
                Statement
                  (Arguments, "Natural_Argument",
-                  [Call_Node, Literal (Placed.Selector.Index),
+                  [Call_Node,
+                   F.New_String_Literal
+                     (Idle.Commands.Selector_Name (Placed)),
                    F.New_Name (Argument_Name & "_Selector")]);
             end if;
 
@@ -420,38 +427,15 @@ package body Idle.Targets.Kernel.Commands is
          end;
       end loop;
 
-      --  The strings are buffer items, added in the order of their item
-      --  numbers, and the strings of a list come after them.
-
-      for Item_Number in 1 .. Last_Item loop
-         for Placed of Signature loop
-            if Placed.Where.Kind = Item_Place
-              and then Placed.Where.Index = Item_Number
-            then
-               Statement
-                 (Items, "String_Argument",
-                  [Call_Node, F.New_Name (To_String (Placed.Argument.Name))]);
-            end if;
-         end loop;
-      end loop;
-
-      for Placed of Signature loop
-         if Placed.Where.Kind = List_Place then
-            Statement
-              (Items, "String_List_Argument",
-               [Call_Node, Literal (Placed.Where.Count),
-                F.New_Name (To_String (Placed.Argument.Name))]);
-         end if;
-      end loop;
-
-      --  A replaceable server's Previous and Saved are the caps after the
-      --  others, and are sent only if they are needed (Rose ADR 0032).
+      --  A replaceable server's Previous and Saved are sent only if they
+      --  are needed (Rose ADR 0032).
 
       if Replaceable then
          Statement (Arguments, "Optional_Cap_Argument",
-                    [Call_Node, Literal (Next_Cap), F.New_Name ("Previous")]);
+                    [Call_Node, F.New_String_Literal ("Previous"),
+                     F.New_Name ("Previous")]);
          Statement (Arguments, "Optional_Cap_Argument",
-                    [Call_Node, Literal (Next_Cap + 1),
+                    [Call_Node, F.New_String_Literal ("Saved"),
                      F.New_Name ("Saved")]);
       end if;
 
@@ -563,6 +547,9 @@ package body Idle.Targets.Kernel.Commands is
       --  null from the version it replaces (Rose #901). They come before
       --  anything uses the caps.
       System_Args   : Node_List;
+      Declares      : Node_List;
+      --  The calls that declare the names of the launch call, before
+      --  Receive binds them (Rose ADR 0052).
       Spec_Context  : Context_List;
       Main_Context  : Context_List;
       Lines         : Unbounded_String;
@@ -1454,6 +1441,9 @@ package body Idle.Targets.Kernel.Commands is
                          when Error_Stream  => "error",
                          when No_Stream     => "")
                      & Natural'Image (Where.Index) & Record_Line);
+               Line ("member",
+                     Idle.Commands.Launch_Name (Placed)
+                     & Natural'Image (Where.Index));
 
                --  A host program's standard streams are its process's,
                --  and one that carries records is passed to the command.
@@ -1481,6 +1471,9 @@ package body Idle.Targets.Kernel.Commands is
                          when Rescind_Cap         => "rescind-cap",
                          when No_System_Cap       => "")
                      & Natural'Image (Where.Index));
+               Line ("member",
+                     Idle.Commands.Launch_Name (Placed)
+                     & Natural'Image (Where.Index));
                declare
                   System_Name : constant String :=
                     (case Placed.System is
@@ -1502,6 +1495,9 @@ package body Idle.Targets.Kernel.Commands is
             elsif Placed.Role /= Null_Unbounded_String then
                Line ("cap",
                      Argument_Name & " " & Type_Name
+                     & Natural'Image (Where.Index));
+               Line ("member",
+                     Idle.Commands.Launch_Name (Placed)
                      & Natural'Image (Where.Index));
                Use_Client;
 
@@ -1673,6 +1669,19 @@ package body Idle.Targets.Kernel.Commands is
                   "a saved state of the server to start from, or none");
             Line ("saved", "cap" & Natural'Image (Index + 1));
 
+            Declares.Append
+              (F.New_Call_Statement
+                 (F.New_Call
+                    (Launch & "Declare_Cap",
+                     [Call_Node, F.New_String_Literal ("Previous"),
+                      Literal (Index)])));
+            Declares.Append
+              (F.New_Call_Statement
+                 (F.New_Call
+                    (Launch & "Declare_Cap",
+                     [Call_Node, F.New_String_Literal ("Saved"),
+                      Literal (Index + 1)])));
+
             Main_Context.Add ("Rose.Replacement");
             Main_Context.Add (State);
             Declarations.Append
@@ -1771,6 +1780,99 @@ package body Idle.Targets.Kernel.Commands is
          return;
       end if;
 
+      --  The names that Receive binds the launch call's manifest to (Rose
+      --  ADR 0052), each with the place where the main reads it, and its
+      --  default if it has one. A role's cap is null if it isn't sent,
+      --  and an argument without a default is required, but for those of
+      --  a replaceable server: a new version can be launched with
+      --  Previous alone, and takes what it isn't sent from the version it
+      --  replaces (Rose #901), so each has a default: the null cap, "",
+      --  zero, or False. The declarations of Previous and Saved are
+      --  already there, for a replaceable server.
+
+      for Placed of Signature loop
+         declare
+            use type Idle.Syntax.Parameter_Mode;
+            Argument  : Idle.Syntax.Argument renames Placed.Argument;
+            Where     : Idle.Commands.Place renames Placed.Where;
+            Defaulted : constant Boolean :=
+              Argument.Mode = Idle.Syntax.In_Mode
+              and then Argument.Has_Default;
+            Default   : constant String :=
+              (if Defaulted then To_String (Argument.Default.Text)
+               else (case Placed.Kind is
+                        when Boolean_Argument  => "False",
+                        when Positive_Argument => "1",
+                        when others            => "0"));
+            Optional  : constant Boolean := Defaulted or else Replaceable;
+            --  An argument with a default, or one of a replaceable
+            --  server, which takes Default if it has none.
+
+            procedure Add
+              (Procedure_Name : String;
+               Arguments      : Syn.Node_Array);
+
+            ---------
+            -- Add --
+            ---------
+
+            procedure Add
+              (Procedure_Name : String;
+               Arguments      : Syn.Node_Array)
+            is
+            begin
+               Declares.Append
+                 (F.New_Call_Statement
+                    (F.New_Call
+                       (Launch & Procedure_Name,
+                        [Call_Node,
+                         F.New_String_Literal
+                           (Idle.Commands.Launch_Name (Placed))]
+                        & Arguments)));
+            end Add;
+
+         begin
+            case Where.Kind is
+               when No_Place =>
+                  null;
+               when Cap_Place =>
+                  Add ("Declare_Cap",
+                       [Literal (Where.Index)]
+                       & (if Placed.Role = Null_Unbounded_String
+                            and then not Optional
+                          then [F.New_Name ("True")]
+                          else Syn.No_Nodes));
+               when Word_Place =>
+                  Add ((if Placed.Kind = Boolean_Argument
+                        then "Declare_Boolean" else "Declare_Natural"),
+                       [Literal (Where.Index)]
+                       & (if Optional then [F.New_Name (Default)]
+                          else Syn.No_Nodes));
+               when Item_Place =>
+                  Add ("Declare_String",
+                       [Literal (Where.Index)]
+                       & (if Defaulted then [F.New_String_Literal (Default)]
+                          elsif Replaceable then [F.New_String_Literal ("")]
+                          else Syn.No_Nodes));
+               when List_Place =>
+                  Add ("Declare_List",
+                       [Literal (Where.Index), Literal (Where.Count)]);
+            end case;
+
+            if Placed.Selector.Kind = Word_Place then
+               Declares.Append
+                 (F.New_Call_Statement
+                    (F.New_Call
+                       (Launch & "Declare_Natural",
+                        [Call_Node,
+                         F.New_String_Literal
+                           (Idle.Commands.Selector_Name (Placed)),
+                         Literal (Placed.Selector.Index),
+                         Literal (0)])));
+            end if;
+         end;
+      end loop;
+
       --  Ada.Command_Line reports the command's full name and its list
       --  argument, if it has one, which is the only one it can have.
 
@@ -1820,9 +1922,10 @@ package body Idle.Targets.Kernel.Commands is
                        F.New_Name (Launch & "Launch_Call"))]
                    & Declarations.To_Array,
                  Statements    =>
-                   [F.New_Call_Statement
-                      (F.New_Call
-                         (Launch & "Receive", [Call_Node]))]
+                   Declares.To_Array
+                   & [F.New_Call_Statement
+                        (F.New_Call
+                           (Launch & "Receive", [Call_Node]))]
                    & Prelude.To_Array
                    & Statements.To_Array
                    & Starts.To_Array
