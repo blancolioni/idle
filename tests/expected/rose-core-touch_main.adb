@@ -9,6 +9,8 @@ procedure Rose.Core.Touch_Main is
    Directory : Rose.Interfaces.Writable_Directory.Client
      .Writable_Directory_Client;
 begin
+   Rose.Command_Line.Launch.Declare_String (Call, "Name", 1);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Directory", 0, True);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Interfaces.Writable_Directory.Client.Open
      (Directory,

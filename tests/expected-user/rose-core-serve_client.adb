@@ -18,10 +18,13 @@ package body Rose.Core.Serve_Client is
       Rose.Command_Line.Launch_Client.Start (Launch_Call, Endpoint);
       Rose.Command_Line.Launch_Client.Cap_Argument
         (Launch_Call,
-         0,
+         "Create_Endpoint",
          Create_Endpoint);
-      Rose.Command_Line.Launch_Client.Cap_Argument (Launch_Call, 1, Home);
-      Rose.Command_Line.Launch_Client.String_Argument (Launch_Call, Name);
+      Rose.Command_Line.Launch_Client.Cap_Argument (Launch_Call, "Home", Home);
+      Rose.Command_Line.Launch_Client.String_Argument
+        (Launch_Call,
+         "Name",
+         Name);
       Rose.Command_Line.Launch_Client.Invoke (Launch_Call);
       Result := Rose.Command_Line.Launch_Client.Cap_Result (Launch_Call, 0);
    end Call;

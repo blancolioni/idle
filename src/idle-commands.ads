@@ -136,6 +136,17 @@ package Idle.Commands is
    package Placed_Vectors is
      new Ada.Containers.Vectors (Positive, Placed_Argument);
 
+   function Launch_Name (Placed : Placed_Argument) return String;
+   --  The name of Placed in the manifest of a launch call (Rose ADR 0052):
+   --  for a role member, the full name of its role, such as
+   --  Streams.Standard_Output, since each role member is named after its
+   --  role (or the role and the member, if it isn't); for an argument,
+   --  its own name.
+
+   function Selector_Name (Placed : Placed_Argument) return String
+   is (Launch_Name (Placed) & "'Selector");
+   --  The name of the selector word of Placed in that manifest.
+
    function Signature
      (Item : Idle.Syntax.Interface_Declaration)
       return Placed_Vectors.Vector;

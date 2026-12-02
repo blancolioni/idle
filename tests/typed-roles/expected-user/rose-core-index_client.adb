@@ -16,9 +16,12 @@ package body Rose.Core.Index_Client is
       Rose.Command_Line.Launch_Client.Start (Launch_Call, Endpoint);
       Rose.Command_Line.Launch_Client.Cap_Argument
         (Launch_Call,
-         0,
+         "Standard_Output",
          Standard_Output);
-      Rose.Command_Line.Launch_Client.Natural_Argument (Launch_Call, 0, Count);
+      Rose.Command_Line.Launch_Client.Natural_Argument
+        (Launch_Call,
+         "Count",
+         Count);
       Rose.Command_Line.Launch_Client.Invoke (Launch_Call);
    end Call;
 

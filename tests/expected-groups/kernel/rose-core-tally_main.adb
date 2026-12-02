@@ -11,6 +11,9 @@ procedure Rose.Core.Tally_Main is
    Label           : Rose.Interfaces.Common.Named.Client.Named_Client;
    Source          : Rose.Interfaces.Common.Named.Client.Named_Client;
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Measures.Counter_Service", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Label", 1, True);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Source", 2);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Interfaces.Measures.Counter.Client.Open
      (Counter_Service,

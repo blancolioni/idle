@@ -17,10 +17,16 @@ package body Rose.Core.Tally_Client is
       Rose.Command_Line.Launch_Client.Start (Launch_Call, Endpoint);
       Rose.Command_Line.Launch_Client.Cap_Argument
         (Launch_Call,
-         0,
+         "Measures.Counter_Service",
          Counter_Service);
-      Rose.Command_Line.Launch_Client.Cap_Argument (Launch_Call, 1, Label);
-      Rose.Command_Line.Launch_Client.Cap_Argument (Launch_Call, 2, Source);
+      Rose.Command_Line.Launch_Client.Cap_Argument
+        (Launch_Call,
+         "Label",
+         Label);
+      Rose.Command_Line.Launch_Client.Cap_Argument
+        (Launch_Call,
+         "Source",
+         Source);
       Rose.Command_Line.Launch_Client.Invoke (Launch_Call);
    end Call;
 

@@ -31,15 +31,23 @@ package Rose.Core.Probe_Metadata is
      & ASCII.LF
      & "cap Time_Log Stream_Writer 0"
      & ASCII.LF
+     & "member Time_Log 0"
+     & ASCII.LF
      & "category Time_Log time"
      & ASCII.LF
      & "cap Port_Log Stream_Writer 1"
+     & ASCII.LF
+     & "member Port_Log 1"
      & ASCII.LF
      & "category Port_Log hardware.ports"
      & ASCII.LF
      & "stream output 2"
      & ASCII.LF
+     & "member Standard_Output 2"
+     & ASCII.LF
      & "stream error 3"
+     & ASCII.LF
+     & "member Standard_Error 3"
      & ASCII.LF
      with Linker_Section => ".rose_command";
 

@@ -19,6 +19,10 @@ procedure Rose.Core.Since_Main is
      (Output_Client'Access,
       Rose.Core.Since_Streams.T.Default_Capacity);
 begin
+   Rose.Command_Line.Launch.Declare_Natural (Call, "Least", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Input", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Output", 1);
+   Rose.Command_Line.Launch.Declare_String (Call, "T_View", 1);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Interfaces.Stream_Reader.Client.Open_Cap_Set
      (Input_Client,

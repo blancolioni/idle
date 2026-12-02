@@ -32,6 +32,12 @@ procedure Rose.Core.Edit_Main is
      .Seekable_File_Reader_Client;
    Input                           : Input_Access;
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Standard_Error", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Doc", 1, True);
+   Rose.Command_Line.Launch.Declare_Natural (Call, "Doc'Selector", 0, 0);
+   Rose.Command_Line.Launch.Declare_Natural (Call, "Lines", 1, 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Input", 2);
+   Rose.Command_Line.Launch.Declare_Natural (Call, "Input'Selector", 2, 0);
    Rose.Command_Line.Launch.Receive (Call);
    Rose.Command_Line.Launch.Use_Standard_Error (Call, 0);
    if Rose.Command_Line.Launch.Natural_Argument (Call, 0) = 0 then

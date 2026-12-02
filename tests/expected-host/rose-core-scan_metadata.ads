@@ -31,7 +31,11 @@ package Rose.Core.Scan_Metadata is
      & ASCII.LF
      & "stream output 0"
      & ASCII.LF
+     & "member Standard_Output 0"
+     & ASCII.LF
      & "cap Logging Stream_Writer 1"
+     & ASCII.LF
+     & "member Logging 1"
      & ASCII.LF
      & "argument Source"
      & ASCII.LF

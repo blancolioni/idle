@@ -21,19 +21,19 @@ package body Rose.Core.Replace_Client is
       Rose.Command_Line.Launch_Client.Start (Launch_Call, Endpoint);
       Rose.Command_Line.Launch_Client.Cap_Argument
         (Launch_Call,
-         0,
+         "Create_Endpoint",
          Create_Endpoint);
       Rose.Command_Line.Launch_Client.Cap_Argument
         (Launch_Call,
-         1,
+         "Cap_Set_Service",
          Cap_Set_Service);
       Rose.Command_Line.Launch_Client.Optional_Cap_Argument
         (Launch_Call,
-         2,
+         "Previous",
          Previous);
       Rose.Command_Line.Launch_Client.Optional_Cap_Argument
         (Launch_Call,
-         3,
+         "Saved",
          Saved);
       Rose.Command_Line.Launch_Client.Invoke (Launch_Call);
       Result := Rose.Command_Line.Launch_Client.Cap_Result (Launch_Call, 0);

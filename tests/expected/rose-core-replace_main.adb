@@ -16,6 +16,10 @@ procedure Rose.Core.Replace_Main is
    Given           : Rose.Replacement.Named_Caps;
    Restore_Caps    : Rose.Replacement.Named_Caps;
 begin
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Previous", 2);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Saved", 3);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Create_Endpoint", 0);
+   Rose.Command_Line.Launch.Declare_Cap (Call, "Cap_Set_Service", 1);
    Rose.Command_Line.Launch.Receive (Call);
    Given.Add
      ("Create_Endpoint",

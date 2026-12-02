@@ -32,6 +32,8 @@ package Rose.Core.Echo_Metadata is
      & ASCII.LF
      & "stream output 0"
      & ASCII.LF
+     & "member Standard_Output 0"
+     & ASCII.LF
      & "argument New_Line"
      & ASCII.LF
      & "type Boolean"

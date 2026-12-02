@@ -35,11 +35,19 @@ package Rose.Core.Copy_Metadata is
      & ASCII.LF
      & "stream error 0"
      & ASCII.LF
+     & "member Standard_Error 0"
+     & ASCII.LF
      & "cap Logging Stream_Writer 1"
+     & ASCII.LF
+     & "member Logging 1"
      & ASCII.LF
      & "system create-endpoint 2"
      & ASCII.LF
+     & "member Create_Endpoint 2"
+     & ASCII.LF
      & "system delete-cap 3"
+     & ASCII.LF
+     & "member Delete_Cap 3"
      & ASCII.LF
      & "argument Source"
      & ASCII.LF
