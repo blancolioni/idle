@@ -9,6 +9,7 @@ package Rose.Core.Show_Client is
       Delete_Cap      : Rose.Capabilities.Capability;
       Source          : Rose.Capabilities.Capability;
       Count           : out Natural;
-      Input           : Rose.Capabilities.Capability);
+      Input           : Rose.Capabilities.Capability;
+      Before          : Rose.Capabilities.Capability);
 
 end Rose.Core.Show_Client;

@@ -96,6 +96,26 @@ package Idle.Commands is
    is (Defaults_To_Standard_Input (Item)
        or else Defaults_To_Standard_Output (Item));
 
+   function Is_Input_Stream
+     (Near     : Idle.Syntax.Interface_Declaration;
+      Argument : Idle.Syntax.Argument)
+      return Boolean;
+   --  True if Argument, declared by Near, is an in argument of the type
+   --  of the Standard_Input role's member, whether or not it defaults to
+   --  Standard_Input (Rose #1385). The role is the Standard_Input beside
+   --  the type: Streams.Standard_Input for Streams.Reader. The shell opens
+   --  a reader on the file the argument names, and passes the cap of the
+   --  stream's one subprogram, as it does for a default of Standard_Input.
+
+   function Is_Stream_Argument
+     (Near     : Idle.Syntax.Interface_Declaration;
+      Argument : Idle.Syntax.Argument)
+      return Boolean
+   is (Is_Input_Stream (Near, Argument)
+       or else Defaults_To_Standard_Output (Argument));
+   --  True if Argument is passed the cap of a stream's subprogram, and
+   --  not an interface cap.
+
    function Is_Transient
      (Item : Idle.Syntax.Interface_Declaration)
       return Boolean;
