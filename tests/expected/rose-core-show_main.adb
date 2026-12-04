@@ -22,10 +22,12 @@ begin
    Rose.Command_Line.Launch.Declare_Cap (Call, "Input", 4);
    Rose.Command_Line.Launch.Declare_Cap (Call, "Before", 5, True);
    Rose.Command_Line.Launch.Receive (Call);
-   Rose.Command_Line.Launch.Use_Standard_Output (Call, 0);
+   Rose.Command_Line.Launch.Use_Role (Call, "Standard_Output", 0);
+   Rose.Command_Line.Launch.Use_Role (Call, "Logging", 1);
    Rose.Interfaces.Stream_Writer.Client.Open
      (Logging,
       Rose.Command_Line.Launch.Cap_Argument (Call, 1));
+   Rose.Command_Line.Launch.Use_Role (Call, "Delete_Cap", 2);
    Rose.Interfaces.File.Client.Open
      (Source,
       Rose.Command_Line.Launch.Cap_Argument (Call, 3));

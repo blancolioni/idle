@@ -20,9 +20,9 @@ begin
    Rose.Command_Line.Launch.Declare_String (Call, "Prefix", 2);
    Rose.Command_Line.Launch.Declare_List (Call, "Names", 3, 3);
    Rose.Command_Line.Launch.Receive (Call);
-   Rose.Command_Line.Launch.Use_Standard_Input (Call, 0);
-   Rose.Command_Line.Launch.Use_Standard_Output (Call, 1);
-   Rose.Command_Line.Launch.Use_Standard_Error (Call, 2);
+   Rose.Command_Line.Launch.Use_Role (Call, "Standard_Input", 0);
+   Rose.Command_Line.Launch.Use_Role (Call, "Standard_Output", 1);
+   Rose.Command_Line.Launch.Use_Role (Call, "Standard_Error", 2);
    Rose.Command_Line.Launch.Set_Command_Line
      ("Rose.Core.Head",
       Rose.Command_Line.Launch.String_List_Argument (Call, 3, 3));

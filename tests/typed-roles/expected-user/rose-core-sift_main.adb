@@ -30,7 +30,7 @@ begin
    Rose.Interfaces.Stream_Writer.Client.Open_Cap_Set
      (Standard_Output_Client,
       Rose.Command_Line.Launch.Cap_Argument (Call, 1));
-   Rose.Command_Line.Launch.Use_Standard_Error (Call, 2);
+   Rose.Command_Line.Launch.Use_Role (Call, "Standard_Error", 2);
    Standard_Input.Start;
    Rose.Command_Line.Launch.Set_Command_Line ("Rose.Core.Sift");
    Rose.Core.Sift

@@ -1015,6 +1015,13 @@ package body Idle.Targets.Kernel.Commands is
             --  result. A server sets it to its own interface cap, which
             --  it could not open as a client before it serves.
 
+            procedure Use_Role;
+            --  Give the role member's cap to the run-time system, with the
+            --  name the launch call gives it (Rose ADR 0045, section 6).
+            --  The run-time system keeps the members it knows, such as the
+            --  standard streams, and ignores the rest, so a new role needs
+            --  no change here. A host program has no launch call.
+
             procedure Use_Client;
             --  Pass the cap of the argument to the command as a client of
             --  its interface. An argument that defaults to Standard_Input
@@ -1299,6 +1306,24 @@ package body Idle.Targets.Kernel.Commands is
                  (F.New_Parameter (Argument_Name, F.New_Name (Field_Type)));
             end Use_Field;
 
+            --------------
+            -- Use_Role --
+            --------------
+
+            procedure Use_Role is
+            begin
+               if not Host then
+                  Statements.Append
+                    (F.New_Call_Statement
+                       (F.New_Call
+                          (Launch & "Use_Role",
+                           [Call_Node,
+                            F.New_String_Literal
+                              (Idle.Commands.Launch_Name (Placed)),
+                            Literal (Where.Index)])));
+               end if;
+            end Use_Role;
+
             ----------------------
             -- Use_Typed_Stream --
             ----------------------
@@ -1446,21 +1471,14 @@ package body Idle.Targets.Kernel.Commands is
                      & Natural'Image (Where.Index));
 
                --  A host program's standard streams are its process's,
-               --  and one that carries records is passed to the command.
+               --  and one that carries records is passed to the command,
+               --  and not to the run-time system, whose standard streams
+               --  carry text.
 
                if Typed then
                   Use_Typed_Stream;
-               elsif not Host then
-                  Statements.Append
-                    (F.New_Call_Statement
-                       (F.New_Call
-                          (Launch & "Use_"
-                           & (case Placed.Stream is
-                                 when Input_Stream  => "Standard_Input",
-                                 when Output_Stream => "Standard_Output",
-                                 when Error_Stream  => "Standard_Error",
-                                 when No_Stream     => ""),
-                           [Call_Node, Literal (Where.Index)])));
+               else
+                  Use_Role;
                end if;
 
             elsif Placed.System /= No_System_Cap then
@@ -1474,6 +1492,7 @@ package body Idle.Targets.Kernel.Commands is
                Line ("member",
                      Idle.Commands.Launch_Name (Placed)
                      & Natural'Image (Where.Index));
+               Use_Role;
                declare
                   System_Name : constant String :=
                     (case Placed.System is
@@ -1499,6 +1518,7 @@ package body Idle.Targets.Kernel.Commands is
                Line ("member",
                      Idle.Commands.Launch_Name (Placed)
                      & Natural'Image (Where.Index));
+               Use_Role;
                Use_Client;
 
             else

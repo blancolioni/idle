@@ -31,6 +31,8 @@ begin
      Rose.Replacement.Arguments
        (Rose.Command_Line.Launch.Cap_Argument (Call, 2),
         Given);
+   Rose.Command_Line.Launch.Use_Role (Call, "Create_Endpoint", 0);
+   Rose.Command_Line.Launch.Use_Role (Call, "Cap_Set_Service", 1);
    Rose.Interfaces.Constructor.Client.Open
      (Cap_Set_Service,
       Restore_Caps.Cap ("Cap_Set_Service"));
