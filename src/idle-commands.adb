@@ -917,6 +917,38 @@ package body Idle.Commands is
       return Boolean
    is (for some Item of Aspects => Same (To_String (Item.Name), Name));
 
+   ---------------------
+   -- Is_Input_Stream --
+   ---------------------
+
+   function Is_Input_Stream
+     (Near     : Idle.Syntax.Interface_Declaration;
+      Argument : Idle.Syntax.Argument)
+      return Boolean
+   is
+      use all type Idle.Syntax.Parameter_Mode;
+      use type Idle.Syntax.Unit_Kind;
+      Type_Name : constant String := To_String (Argument.Of_Type.Name);
+      Dot       : constant Natural :=
+        Ada.Strings.Fixed.Index (Type_Name, ".", Ada.Strings.Backward);
+      Role_Name : constant String :=
+        Type_Name (Type_Name'First .. Dot) & "Standard_Input";
+      Role      : Idle.Syntax.Interface_Declaration;
+   begin
+      if Argument.Mode /= In_Mode then
+         return False;
+      elsif Defaults_To_Standard_Input (Argument) then
+         return True;
+      else
+         return Idle.Hierarchy.Find (Near, Role_Name, Role)
+           and then Role.Kind = Idle.Syntax.Role_Unit
+           and then Natural (Role.Arguments.Length) = 1
+           and then Same
+                      (Type_Name,
+                       To_String (Role.Arguments.First_Element.Of_Type.Name));
+      end if;
+   end Is_Input_Stream;
+
    ------------------
    -- Is_Transient --
    ------------------

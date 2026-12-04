@@ -953,7 +953,7 @@ package body Idle.Targets.Kernel.Commands is
             Is_Input         : constant Boolean :=
               (if Placed.Stream /= No_Stream
                then Placed.Stream = Input_Stream
-               else Idle.Commands.Defaults_To_Standard_Input (Argument));
+               else Idle.Commands.Is_Input_Stream (Item, Argument));
 
             function Carried_Text return String
             is (if Is_Generic then Type_Parameter
@@ -1134,17 +1134,17 @@ package body Idle.Targets.Kernel.Commands is
                  (F.New_Call_Statement
                     (F.New_Call
                        (Client_Unit
-                        & (if Idle.Commands.Defaults_To_Standard_Stream
-                                (Argument)
+                        & (if Idle.Commands.Is_Stream_Argument
+                                (Item, Argument)
                            then ".Open_Cap_Set" else ".Open"),
                         [F.New_Name (Argument_Name),
-                         (if Idle.Commands.Defaults_To_Standard_Stream
-                               (Argument)
+                         (if Idle.Commands.Is_Stream_Argument
+                               (Item, Argument)
                           then Cap_Argument
                           else Named_Cap (Argument_Name))])));
                Arguments.Append
                  (F.New_Named (Argument_Name, F.New_Name (Argument_Name)));
-               if not Idle.Commands.Defaults_To_Standard_Stream (Argument)
+               if not Idle.Commands.Is_Stream_Argument (Item, Argument)
                then
                   Named_Adds.Append
                     (F.New_Call_Statement
@@ -1233,8 +1233,8 @@ package body Idle.Targets.Kernel.Commands is
                        & Idle.Names.Simple_Name (Each_Name);
                      From_Set  : constant Boolean :=
                        Index = Names.First_Index
-                       and then Idle.Commands.Defaults_To_Standard_Stream
-                                  (Argument);
+                       and then Idle.Commands.Is_Stream_Argument
+                                  (Item, Argument);
                      --  Standard_Input, as the first interface, is passed
                      --  the cap of its stream's subprogram (idle#52).
                   begin
@@ -1265,7 +1265,7 @@ package body Idle.Targets.Kernel.Commands is
                Arguments.Append
                  (F.New_Named
                     (Argument_Name, F.New_Name (Argument_Name & ".all")));
-               if not Idle.Commands.Defaults_To_Standard_Stream (Argument)
+               if not Idle.Commands.Is_Stream_Argument (Item, Argument)
                then
                   Named_Adds.Append
                     (F.New_Call_Statement

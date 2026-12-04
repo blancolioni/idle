@@ -1,5 +1,5 @@
-commands/rose-core-show.idl:4:1: error: role Delete_Cap: the host target has no system caps
-commands/rose-core-show.idl:9:4: error: argument Count: the host target has no out or in out arguments yet
+commands/rose-core-show.idl:6:1: error: role Delete_Cap: the host target has no system caps
+commands/rose-core-show.idl:11:4: error: argument Count: the host target has no out or in out arguments yet
 commands/rose-core-copy.idl:8:1: error: role Create_Endpoint: the host target has no system caps
 commands/rose-core-copy.idl:8:1: error: role Delete_Cap: the host target has no system caps
 commands/rose-core-copy.idl:13:4: error: argument Target: interface Writable_File has no host backing

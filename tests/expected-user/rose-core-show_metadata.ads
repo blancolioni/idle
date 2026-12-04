@@ -71,6 +71,14 @@ package Rose.Core.Show_Metadata is
      & ASCII.LF
      & "help what to show after the file"
      & ASCII.LF
+     & "argument Before"
+     & ASCII.LF
+     & "type interface Stream_Reader"
+     & ASCII.LF
+     & "place cap 5"
+     & ASCII.LF
+     & "help what to show before the file"
+     & ASCII.LF
      with Linker_Section => ".rose_command";
 
 end Rose.Core.Show_Metadata;
