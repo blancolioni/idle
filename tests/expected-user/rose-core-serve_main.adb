@@ -16,6 +16,7 @@ begin
    Rose.Command_Line.Launch.Declare_String (Call, "Name", 1);
    Rose.Command_Line.Launch.Declare_Cap (Call, "Home", 1, True);
    Rose.Command_Line.Launch.Receive (Call);
+   Rose.Command_Line.Launch.Use_Role (Call, "Create_Endpoint", 0);
    Rose.Interfaces.Directory.Client.Open
      (Home,
       Rose.Command_Line.Launch.Cap_Argument (Call, 1));

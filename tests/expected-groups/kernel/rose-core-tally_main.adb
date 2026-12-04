@@ -15,6 +15,7 @@ begin
    Rose.Command_Line.Launch.Declare_Cap (Call, "Label", 1, True);
    Rose.Command_Line.Launch.Declare_Cap (Call, "Source", 2);
    Rose.Command_Line.Launch.Receive (Call);
+   Rose.Command_Line.Launch.Use_Role (Call, "Measures.Counter_Service", 0);
    Rose.Interfaces.Measures.Counter.Client.Open
      (Counter_Service,
       Rose.Command_Line.Launch.Cap_Argument (Call, 0));

@@ -39,7 +39,7 @@ begin
    Rose.Command_Line.Launch.Declare_Cap (Call, "Input", 2);
    Rose.Command_Line.Launch.Declare_Natural (Call, "Input'Selector", 2, 0);
    Rose.Command_Line.Launch.Receive (Call);
-   Rose.Command_Line.Launch.Use_Standard_Error (Call, 0);
+   Rose.Command_Line.Launch.Use_Role (Call, "Standard_Error", 0);
    if Rose.Command_Line.Launch.Natural_Argument (Call, 0) = 0 then
       Rose.Interfaces.File.Client.Open
         (Doc_File,

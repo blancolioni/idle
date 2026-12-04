@@ -41,10 +41,13 @@ begin
    Rose.Command_Line.Launch.Declare_Boolean (Call, "Verbose", 0, False);
    Rose.Command_Line.Launch.Declare_String (Call, "Note", 1, "none");
    Rose.Command_Line.Launch.Receive (Call);
-   Rose.Command_Line.Launch.Use_Standard_Error (Call, 0);
+   Rose.Command_Line.Launch.Use_Role (Call, "Standard_Error", 0);
+   Rose.Command_Line.Launch.Use_Role (Call, "Logging", 1);
    Rose.Interfaces.Stream_Writer.Client.Open
      (Logging,
       Rose.Command_Line.Launch.Cap_Argument (Call, 1));
+   Rose.Command_Line.Launch.Use_Role (Call, "Create_Endpoint", 2);
+   Rose.Command_Line.Launch.Use_Role (Call, "Delete_Cap", 3);
    Rose.Interfaces.File.Client.Open
      (Source,
       Rose.Command_Line.Launch.Cap_Argument (Call, 4));
