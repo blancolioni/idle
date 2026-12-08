@@ -46,5 +46,8 @@ command-errors/rose-core-lists.idl:10:4: error: Writable_File is in the list of 
 command-errors/rose-core-lists.idl:12:4: error: File is in the list of Again more than once
 command-errors/rose-core-lists.idl:14:4: error: File is not a descendant of Writable_File, the first interface of Upward
 command-errors/rose-core-lists.idl:16:4: error: unknown interface No_Such_Thing
+command-errors/rose-core-optional.idl:4:1: error: Standard_Error has no category, so it can't be optional: a public role is always given
+command-errors/rose-core-optional.idl:4:1: error: Grouped_Log inherits other roles, so it can't be optional
+command-errors/optional_role.idl:1:47: error: only a command's role can be optional
 command-errors/rose-core.idl:2:19: error: the value of Version is a string
 command-errors/rose-core.idl:3:8: error: unknown aspect Colour of a package

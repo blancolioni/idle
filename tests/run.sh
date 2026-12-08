@@ -108,6 +108,7 @@ rose-core-serve_metadata.ads rose-core-show.ads rose-core-show_main.adb
 rose-core-show_metadata.ads rose-core-touch.ads rose-core-touch_main.adb
 rose-core-touch_metadata.ads rose-core-probe.ads
 rose-core-probe_main.adb rose-core-probe_metadata.ads
+rose-core-peek.ads rose-core-peek_main.adb rose-core-peek_metadata.ads
 rose-core-replace.ads rose-core-replace_main.adb
 rose-core-replace_metadata.ads
 rose-interfaces-journal.ads rose-interfaces-journal-client.ads
@@ -728,7 +729,7 @@ fi
 # Commands, packages and roles that break the rules. Each command finds
 # its package beside it, in command-errors/, and its roles in commands/.
 
-if $idle --target kernel -I commands -I rose -o output      command-errors/rose-core-bad.idl command-errors/nowhere-thing.idl      command-errors/bad_role.idl command-errors/bad_category.idl command-errors/rose-core-modes.idl      command-errors/rose-core-unserved.idl      command-errors/rose-core-lists.idl      command-errors/rose-core.idl 2> output/diagnostics.txt; then
+if $idle --target kernel -I commands -I rose -o output      command-errors/rose-core-bad.idl command-errors/nowhere-thing.idl      command-errors/bad_role.idl command-errors/bad_category.idl command-errors/rose-core-modes.idl      command-errors/rose-core-unserved.idl      command-errors/rose-core-lists.idl      command-errors/rose-core-optional.idl command-errors/optional_role.idl      command-errors/grouped_log.idl command-errors/rose-core.idl 2> output/diagnostics.txt; then
   fail "command errors (expected errors)"
 elif diff -u command-errors/expected.txt output/diagnostics.txt; then
   pass "command errors"

@@ -1,0 +1,7 @@
+--  Optional roles that break the rules (Rose ADR 0021): a public role,
+--  which is always given, and a categorised role that inherits others.
+
+command Rose.Core.Optional : optional Standard_Error, optional Grouped_Log
+  with Summary => "Ask for what can't be optional."
+is
+end Rose.Core.Optional;

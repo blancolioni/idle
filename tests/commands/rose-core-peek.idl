@@ -1,0 +1,9 @@
+--  An optional categorised role (Rose ADR 0021): the shell asks for
+--  Time_Log only under a sudo that names time, and otherwise gives the
+--  null cap. The metadata says so with an optional line after the
+--  category line.
+
+command Rose.Core.Peek : Standard_Error, optional Time_Log
+  with Summary => "Show the time log, if sudo names time."
+is
+end Rose.Core.Peek;

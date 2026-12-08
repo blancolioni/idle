@@ -587,8 +587,26 @@ package body Idle.Parser is
       if Tok = Tok_Colon then
          Scan;
          loop
-            Item.Parents.Append
-              (To_String (Parse_Qualified_Name ("parent name")));
+            declare
+               Name : Unbounded_String :=
+                 Parse_Qualified_Name ("parent name");
+            begin
+               --  "optional Role": a role name is qualified, so a word
+               --  followed by another name can only be the marker (Rose
+               --  ADR 0021).
+
+               if Same_Name (To_String (Name), "optional")
+                 and then Tok = Tok_Identifier
+               then
+                  if Item.Kind /= Command_Unit then
+                     Error ("only a command's role can be optional");
+                  end if;
+                  Name := Parse_Qualified_Name ("parent name");
+                  Item.Optional_Parents.Append
+                    (Idle.Names.Key (To_String (Name)));
+               end if;
+               Item.Parents.Append (To_String (Name));
+            end;
 
             --  A command's stream role can name the record its stream
             --  carries (Rose #1216).
@@ -696,6 +714,7 @@ package body Idle.Parser is
                others   => <>));
          Item.Parents.Clear;
          Item.Parent_Records.Clear;
+         Item.Optional_Parents.Clear;
          return;
       end if;
 
