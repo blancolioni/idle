@@ -49,5 +49,10 @@ command-errors/rose-core-lists.idl:16:4: error: unknown interface No_Such_Thing
 command-errors/rose-core-optional.idl:4:1: error: Standard_Error has no category, so it can't be optional: a public role is always given
 command-errors/rose-core-optional.idl:4:1: error: Grouped_Log inherits other roles, so it can't be optional
 command-errors/optional_role.idl:1:47: error: only a command's role can be optional
+command-errors/bad_library.idl:1:52: error: a library is named by its package, as in Language.Raven
+command-errors/library_category.idl:2:8: error: a library role has no category: the library is public
+command-errors/library_parents.idl:1:38: error: a library role can't inherit other roles
+command-errors/library_parents.idl:1:38: error: a library role is one member of type Files.Directory: the library is read-only
+command-errors/library_type.idl:1:40: error: a library role is one member of type Files.Directory: the library is read-only
 command-errors/rose-core.idl:2:19: error: the value of Version is a string
 command-errors/rose-core.idl:3:8: error: unknown aspect Colour of a package
