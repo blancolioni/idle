@@ -1,0 +1,5 @@
+--  A library role (Rose ADR 0062): the launcher binds it to the directory
+--  of the package Language.Test in the library, whichever command has it.
+
+role Language.Test_Library : Files.Directory
+  with Library => "Language.Test";

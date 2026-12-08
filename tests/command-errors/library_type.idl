@@ -1,0 +1,1 @@
+role Library_Type : Stream_Writer with Library => "Language.Test";

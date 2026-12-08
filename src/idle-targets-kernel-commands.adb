@@ -1312,7 +1312,20 @@ package body Idle.Targets.Kernel.Commands is
 
             procedure Use_Role is
             begin
-               if not Host then
+               --  A library role's directory is named by its package, and
+               --  not by the role (Rose ADR 0062, section 4).
+
+               if not Host and then Placed.Library /= Null_Unbounded_String
+               then
+                  Statements.Append
+                    (F.New_Call_Statement
+                       (F.New_Call
+                          (Launch & "Use_Library",
+                           [Call_Node,
+                            F.New_String_Literal
+                              (To_String (Placed.Library)),
+                            Literal (Where.Index)])));
+               elsif not Host then
                   Statements.Append
                     (F.New_Call_Statement
                        (F.New_Call
@@ -1640,6 +1653,17 @@ package body Idle.Targets.Kernel.Commands is
                if Placed.Optional then
                   Line ("optional", To_String (Placed.Role));
                end if;
+            end if;
+
+            --  A library role is bound to the library's directory for its
+            --  package, by petal and every other launcher (Rose ADR 0062,
+            --  section 3). Its one member is its only cap, and a library
+            --  role has no category, so the line is written once.
+
+            if Placed.Library /= Null_Unbounded_String then
+               Line ("library",
+                     To_String (Placed.Role) & " "
+                     & To_String (Placed.Library));
             end if;
          end;
       end loop;

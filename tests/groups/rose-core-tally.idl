@@ -1,8 +1,8 @@
 --  A command whose role and argument are interfaces in groups (Rose
 --  ADR 0034), and an argument that defaults to standard input, named with
---  its group.
+--  its group, and a library role (Rose ADR 0062).
 
-command Rose.Core.Tally : Measures.Counter_Service
+command Rose.Core.Tally : Measures.Counter_Service, Language.Test_Library
   with Summary => "Count a label."
 is
    Label : in Common.Named

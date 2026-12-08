@@ -78,6 +78,13 @@ package body Idle.Commands is
       --  lower-case parts (Rose ADR 0021). What a category allows is the
       --  rights broker's policy, so that is all there is to check.
 
+      procedure Check_Library;
+      --  Report a Library aspect of the role Item (Rose ADR 0062) whose
+      --  value is not a package name, as in Language.Raven, and a library
+      --  role that also has a Category, that inherits other roles, or
+      --  that is not one member of type Files.Directory: the library is
+      --  public and read-only (Rose ADR 0050).
+
       procedure Check_Members;
       procedure Check_Package;
 
@@ -572,6 +579,78 @@ package body Idle.Commands is
       end Check_Generic;
 
       -------------------
+      -- Check_Library --
+      -------------------
+
+      procedure Check_Library is
+      begin
+         for Aspect of Item.Aspects loop
+            if Same (To_String (Aspect.Name), "Library")
+              and then Aspect.Value.Kind = Idle.Syntax.String_Value
+            then
+               declare
+                  use Ada.Characters.Handling;
+                  Text  : constant String := To_String (Aspect.Value.Text);
+                  Valid : Boolean := Text /= "";
+                  Start : Boolean := True;
+                  --  True at the first character of a part.
+                  Last  : Character := ' ';
+                  --  The character before this one in the part.
+               begin
+                  for Ch of Text loop
+                     if Ch = '.' then
+                        Valid := Valid and then not Start and then Last /= '_';
+                        Start := True;
+                     elsif Start then
+                        Valid := Valid and then Is_Letter (Ch);
+                        Start := False;
+                     else
+                        Valid := Valid
+                          and then (Is_Alphanumeric (Ch)
+                                    or else (Ch = '_' and then Last /= '_'));
+                     end if;
+                     Last := Ch;
+                  end loop;
+
+                  if not Valid or else Start or else Last = '_' then
+                     Error (Aspect.Value.Position,
+                            "a library is named by its package, as in"
+                            & " Language.Raven");
+                  end if;
+               end;
+
+               if Has_Aspect (Item.Aspects, "Category") then
+                  Error (Aspect.Position,
+                         "a library role has no category: the library is"
+                         & " public");
+               end if;
+
+               if not Item.Parents.Is_Empty then
+                  Error (Aspect.Position,
+                         "a library role can't inherit other roles");
+               end if;
+
+               declare
+                  Found : Idle.Syntax.Interface_Declaration;
+               begin
+                  if Natural (Item.Arguments.Length) /= 1
+                    or else not Idle.Hierarchy.Find
+                      (Item,
+                       To_String (Item.Arguments.First_Element.Of_Type.Name),
+                       Found)
+                    or else not Same (To_String (Found.Name),
+                                      "Files.Directory")
+                  then
+                     Error (Aspect.Position,
+                            "a library role is one member of type"
+                            & " Files.Directory: the library is read-only");
+                  end if;
+               end;
+            end if;
+         end loop;
+      end Check_Library;
+
+      -------------------
       -- Check_Members --
       -------------------
 
@@ -837,8 +916,10 @@ package body Idle.Commands is
                "", "", "a package");
          when Role_Unit =>
             Check_Roles;
-            Check_Aspects (Item.Aspects, "Category", "", "", "a role");
+            Check_Aspects
+              (Item.Aspects, "Category Library", "", "", "a role");
             Check_Category;
+            Check_Library;
             Check_Members;
          when Interface_Unit =>
             null;
@@ -1140,6 +1221,9 @@ package body Idle.Commands is
                      Category =>
                        To_Unbounded_String
                          (Aspect (Role.Aspects, "Category")),
+                     Library  =>
+                       To_Unbounded_String
+                         (Aspect (Role.Aspects, "Library")),
                      Optional =>
                        Item.Optional_Parents.Contains
                          (Idle.Names.Key (To_String (Role.Name))),
@@ -1232,6 +1316,7 @@ package body Idle.Commands is
                  (Argument => Argument,
                   Role     => Null_Unbounded_String,
                   Category => Null_Unbounded_String,
+                  Library  => Null_Unbounded_String,
                   Optional => False,
                   Stream   => No_Stream,
                   Record_Name => Null_Unbounded_String,

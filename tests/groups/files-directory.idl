@@ -1,0 +1,8 @@
+--  The interface of a library role (Rose ADR 0062), which has to be
+--  Files.Directory: the library is read-only.
+
+interface Files.Directory is
+
+   function Entry_Count return Natural;
+
+end Files.Directory;

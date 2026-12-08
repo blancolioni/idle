@@ -138,6 +138,10 @@ package Idle.Commands is
       Category  : Unbounded_String;
       --  The category of that role, or "" if it is public or the
       --  argument is declared (Rose ADR 0021).
+      Library   : Unbounded_String;
+      --  The package whose directory in the library that role gives, as
+      --  Language.Raven, or "" if it is not a library role (Rose ADR
+      --  0062).
       Optional  : Boolean := False;
       --  The command names that role "optional Role": the shell asks for
       --  it only under a sudo that names its category, and otherwise

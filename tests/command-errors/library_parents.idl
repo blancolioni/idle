@@ -1,0 +1,2 @@
+role Library_Parents : Time_Log with Library => "Language.Test" is
+end Library_Parents;
