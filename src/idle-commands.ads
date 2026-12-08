@@ -138,6 +138,10 @@ package Idle.Commands is
       Category  : Unbounded_String;
       --  The category of that role, or "" if it is public or the
       --  argument is declared (Rose ADR 0021).
+      Optional  : Boolean := False;
+      --  The command names that role "optional Role": the shell asks for
+      --  it only under a sudo that names its category, and otherwise
+      --  gives the null cap (Rose ADR 0021).
       Stream    : Commands.Stream := No_Stream;
       Record_Name : Unbounded_String;
       --  For a stream, the record it carries, named by its interface, as

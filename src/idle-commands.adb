@@ -742,6 +742,32 @@ package body Idle.Commands is
             end if;
          end loop;
 
+         --  An optional role is one that the shell can leave out, which
+         --  only a categorised role can be: a public role is always given
+         --  (Rose ADR 0021). Its category has to be its own, since the
+         --  roles it inherits would be given or asked for as usual.
+
+         for Name of Item.Optional_Parents loop
+            declare
+               Role : Idle.Syntax.Interface_Declaration;
+            begin
+               if Idle.Hierarchy.Find (Item, Name, Role)
+                 and then Role.Kind = Role_Unit
+               then
+                  if not Has_Aspect (Role.Aspects, "Category") then
+                     Error (Item.Position,
+                            To_String (Role.Name)
+                            & " has no category, so it can't be optional:"
+                            & " a public role is always given");
+                  elsif not Role.Parents.Is_Empty then
+                     Error (Item.Position,
+                            To_String (Role.Name)
+                            & " inherits other roles, so it can't be"
+                            & " optional");
+                  end if;
+               end if;
+            end;
+         end loop;
       end Check_Roles;
 
       ---------------------------
@@ -1114,6 +1140,9 @@ package body Idle.Commands is
                      Category =>
                        To_Unbounded_String
                          (Aspect (Role.Aspects, "Category")),
+                     Optional =>
+                       Item.Optional_Parents.Contains
+                         (Idle.Names.Key (To_String (Role.Name))),
                      Stream   =>
                        (if Same (Name, "Standard_Input") then Input_Stream
                         elsif Same (Name, "Standard_Output")
@@ -1203,6 +1232,7 @@ package body Idle.Commands is
                  (Argument => Argument,
                   Role     => Null_Unbounded_String,
                   Category => Null_Unbounded_String,
+                  Optional => False,
                   Stream   => No_Stream,
                   Record_Name => Null_Unbounded_String,
                   System   => No_System_Cap,

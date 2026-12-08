@@ -1,0 +1,2 @@
+role Optional_Role : Standard_Error, optional Time_Log is
+end Optional_Role;

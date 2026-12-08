@@ -1,0 +1,2 @@
+role Grouped_Log : Time_Log, Port_Log with Category => "time" is
+end Grouped_Log;

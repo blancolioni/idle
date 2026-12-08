@@ -215,6 +215,11 @@ package Idle.Syntax is
       --  For each of Parents, the record named after it, as in
       --  Streams.Standard_Output (Core.Files.File_Info), or "" if there
       --  is none. Only a command's stream roles take one (Rose #1216).
+      Optional_Parents : String_Vectors.Vector;
+      --  The command's roles that are written "optional Role", by
+      --  Idle.Names.Key: categorised roles that the shell asks for only
+      --  under a sudo that names their category, and gives as the null
+      --  cap otherwise (Rose ADR 0021).
       Constants   : Constant_Vectors.Vector;
       Types       : Type_Vectors.Vector;
       Subprograms : Subprogram_Vectors.Vector;

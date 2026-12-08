@@ -1633,6 +1633,13 @@ package body Idle.Targets.Kernel.Commands is
                Line ("category",
                      To_String (Placed.Role) & " "
                      & To_String (Placed.Category));
+
+               --  An optional role is asked for only under a sudo that
+               --  names its category, and is otherwise the null cap.
+
+               if Placed.Optional then
+                  Line ("optional", To_String (Placed.Role));
+               end if;
             end if;
          end;
       end loop;
