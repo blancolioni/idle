@@ -6,4 +6,5 @@ procedure Rose.Core.Head
    Quiet  : Boolean := False;
    Header : String := "==> ""input"" <==";
    Prefix : String;
+   Suffix : String := "";
    Names  : Rose.Command_Line.String_List);

@@ -13,6 +13,7 @@ package Rose.Core.Head_Client is
       Quiet           : Boolean := False;
       Header          : String := "==> ""input"" <==";
       Prefix          : String;
+      Suffix          : String := "";
       Names           : Rose.Command_Line.String_List);
 
 end Rose.Core.Head_Client;
