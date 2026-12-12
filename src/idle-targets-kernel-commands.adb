@@ -1592,7 +1592,12 @@ package body Idle.Targets.Kernel.Commands is
                         & Natural'Image (Answer.Index));
                end if;
                if Argument.Has_Default then
-                  Line ("default", To_String (Argument.Default.Text));
+                  --  Unlike other keys, an empty default is still a
+                  --  default: without the line, petal would ask for the
+                  --  argument.
+                  Append (Lines, "default "
+                          & Escape (To_String (Argument.Default.Text))
+                          & Ada.Characters.Latin_1.LF);
                end if;
                if Idle.Commands.Has_Aspect (Argument.Aspects, "Short_Name")
                then

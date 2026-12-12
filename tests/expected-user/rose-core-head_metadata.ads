@@ -91,11 +91,21 @@ package Rose.Core.Head_Metadata is
      & ASCII.LF
      & "help a prefix for each line"
      & ASCII.LF
+     & "argument Suffix"
+     & ASCII.LF
+     & "type String"
+     & ASCII.LF
+     & "place item 3"
+     & ASCII.LF
+     & "default "
+     & ASCII.LF
+     & "help a suffix for each line"
+     & ASCII.LF
      & "argument Names"
      & ASCII.LF
      & "type String_List"
      & ASCII.LF
-     & "place list 3 word 3"
+     & "place list 4 word 3"
      & ASCII.LF
      & "help names for the input"
      & ASCII.LF

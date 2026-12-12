@@ -16,6 +16,7 @@ package body Rose.Core.Head_Client is
       Quiet           : Boolean := False;
       Header          : String := "==> ""input"" <==";
       Prefix          : String;
+      Suffix          : String := "";
       Names           : Rose.Command_Line.String_List)
    is
       Launch_Call : Rose.Command_Line.Launch_Client.Launch_Call;
@@ -53,6 +54,10 @@ package body Rose.Core.Head_Client is
         (Launch_Call,
          "Prefix",
          Prefix);
+      Rose.Command_Line.Launch_Client.String_Argument
+        (Launch_Call,
+         "Suffix",
+         Suffix);
       Rose.Command_Line.Launch_Client.String_List_Argument
         (Launch_Call,
          "Names",
