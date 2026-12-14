@@ -1,0 +1,13 @@
+--  Only an argument that defaults to Standard_Output is passed as an
+--  interface (Rose #1632).
+
+command Rose.Core.As_Interface
+  with Summary => "Neither."
+is
+   Input : in Stream_Reader := Standard_Input
+     with As_Interface => True,
+          Help         => "a reader";
+   Count : Natural := 1
+     with As_Interface => False,
+          Help         => "a count";
+end Rose.Core.As_Interface;

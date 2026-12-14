@@ -587,7 +587,9 @@ fi
 # Generic commands (idle#142): sort, with a type parameter, since, with a
 # bound, and tally, with a stream of a fixed record and text written to an
 # argument that defaults to Standard_Output, for the user and host targets
-# (the host target refuses since); what is refused; and --list-views.
+# (the host target refuses since), and transcript, whose argument that
+# defaults to Standard_Output is passed as an interface (Rose #1632), for
+# the user target; what is refused; and --list-views.
 
 generic_user="rose-core-sort.ads rose-core-sort_main.adb
 rose-core-sort_metadata.ads rose-core-sort_streams.ads
@@ -596,7 +598,10 @@ rose-core-since_main.adb rose-core-since_metadata.ads
 rose-core-since_streams.ads rose-core-since_client.ads
 rose-core-since_client.adb rose-core-tally.ads rose-core-tally_main.adb
 rose-core-tally_metadata.ads rose-core-tally_streams.ads
-rose-core-tally_client.ads rose-core-tally_client.adb"
+rose-core-tally_client.ads rose-core-tally_client.adb
+rose-core-transcript.ads rose-core-transcript_main.adb
+rose-core-transcript_metadata.ads rose-core-transcript_client.ads
+rose-core-transcript_client.adb"
 generic_host="rose-core-sort.ads rose-core-sort_main.adb
 rose-core-sort_metadata.ads rose-core-sort_streams.ads rose-core-tally.ads
 rose-core-tally_main.adb rose-core-tally_metadata.ads
@@ -604,7 +609,8 @@ rose-core-tally_streams.ads"
 for target in user host; do
   rm -rf "output/generic-$target" && mkdir -p "output/generic-$target"
   if [ $target = user ]; then
-    files=$generic_user; extra=""; since=generic/rose-core-since.idl
+    files=$generic_user; extra=""
+    since="generic/rose-core-since.idl generic/rose-core-transcript.idl"
   else
     files=$generic_host; extra="--host-backings host-backings.txt"; since=""
   fi

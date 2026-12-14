@@ -77,7 +77,19 @@ package Idle.Commands is
    --  Standard_Output role's member, such as Output : in Writer :=
    --  Standard_Output. As for Standard_Input, the shell passes the job's
    --  standard output if it is not given, and opens the file named if it
-   --  is, and the command is passed the cap of the stream's subprogram.
+   --  is, and the command is passed the cap of the stream's subprogram,
+   --  unless the argument is passed as an interface.
+
+   function Is_Passed_As_Interface
+     (Item : Idle.Syntax.Argument)
+      return Boolean;
+   --  True if the argument Item has the aspect As_Interface, which only
+   --  an argument that defaults to Standard_Output can have (Rose #1632).
+   --  The shell passes the interface cap of the Stream_Writer where the
+   --  job's output goes, or of the file it names, and not the cap of the
+   --  stream's subprogram, so that the command can give the writer to
+   --  another process, as an interpreter's output. The metadata says
+   --  "as-interface true".
 
    function Defaults_To_Standard_Input
      (Item : Idle.Syntax.Argument)
@@ -112,7 +124,8 @@ package Idle.Commands is
       Argument : Idle.Syntax.Argument)
       return Boolean
    is (Is_Input_Stream (Near, Argument)
-       or else Defaults_To_Standard_Output (Argument));
+       or else (Defaults_To_Standard_Output (Argument)
+                and then not Is_Passed_As_Interface (Argument)));
    --  True if Argument is passed the cap of a stream's subprogram, and
    --  not an interface cap.
 

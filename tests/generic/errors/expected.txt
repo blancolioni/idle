@@ -1,3 +1,5 @@
+generic/errors/rose-core-as_interface.idl:8:11: error: only an argument that defaults to Standard_Output is passed as an interface
+generic/errors/rose-core-as_interface.idl:11:11: error: only an argument that defaults to Standard_Output is passed as an interface
 generic/errors/rose-core-bad_bound.idl:3:1: error: Catalogue.Count is not a record
 generic/errors/rose-core-bad_field.idl:8:4: error: U is not the command's type parameter
 generic/errors/rose-core-bad_field.idl:10:4: error: a field of T is always in

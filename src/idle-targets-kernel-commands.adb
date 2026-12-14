@@ -1610,6 +1610,9 @@ package body Idle.Targets.Kernel.Commands is
                         Idle.Commands.Aspect
                           (Argument.Aspects, "Short_Value"));
                end if;
+               if Idle.Commands.Is_Passed_As_Interface (Argument) then
+                  Line ("as-interface", "true");
+               end if;
                Line ("help",
                      Idle.Commands.Aspect
                        (Argument.Aspects, "Help",

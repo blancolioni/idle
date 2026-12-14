@@ -1,0 +1,12 @@
+--  An argument that defaults to Standard_Output, passed as an interface
+--  (Rose #1632): the command is given the interface cap of a writer, and
+--  not the cap of the stream's subprogram, so that it can give the writer
+--  to another process.
+
+command Rose.Core.Transcript
+  with Summary => "Write a transcript."
+is
+   Output : in Stream_Writer := Standard_Output
+     with As_Interface => True,
+          Help         => "where to write, or standard output";
+end Rose.Core.Transcript;
