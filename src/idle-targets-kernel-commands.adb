@@ -1828,6 +1828,13 @@ package body Idle.Targets.Kernel.Commands is
       --  results. A server then calls the procedure that its Server
       --  aspect names, which serves and does not return. The main withs
       --  the metadata only to link it into the executable.
+      --
+      --  For the user target, a command that handles Interrupt gets
+      --  Rose.Interfaces.Objects.Interrupted from a call that an
+      --  Interrupt cancels (rose#1076). If it doesn't catch it, the main
+      --  fails the launch call with "interrupted", and returns: a server
+      --  doesn't serve. The handler covers only the statements before
+      --  the reply, so that a server's exception can't reply twice.
 
       Main_Context.Add
         (Launch (Launch'First .. Launch'Last - 1));
@@ -1837,6 +1844,10 @@ package body Idle.Targets.Kernel.Commands is
       if Host then
          Write_Host_Main;
          return;
+      end if;
+
+      if Target = User_Target then
+         Main_Context.Add ("Rose.Interfaces.Objects");
       end if;
 
       --  The names that Receive binds the launch call's manifest to (Rose
@@ -1967,42 +1978,66 @@ package body Idle.Targets.Kernel.Commands is
          end;
       end if;
 
-      Syn.Units.Write
-        (F.New_Compilation_Unit
-           (Context =>
-              Main_Context.To_Array (F)
-              & [F.New_Raw ("pragma Unreferenced (" & Metadata_Name & ");")],
-            Item    =>
-              F.New_Subprogram_Body
-                (Specification => F.New_Procedure (Main_Name),
-                 Declarations  =>
-                   [F.New_Object
-                      ("Call",
-                       F.New_Name (Launch & "Launch_Call"))]
-                   & Declarations.To_Array,
-                 Statements    =>
-                   Declares.To_Array
-                   & [F.New_Call_Statement
-                        (F.New_Call
-                           (Launch & "Receive", [Call_Node]))]
-                   & Prelude.To_Array
-                   & Statements.To_Array
-                   & Starts.To_Array
-                   & Bindings.To_Array
-                   & [F.New_Call_Statement
-                        (F.New_Call
-                           (Launch & "Set_Command_Line",
-                            Line_Arguments.To_Array))]
-                   & [F.New_Call_Statement
-                        (if Arguments.To_Array'Length = 0
-                         then F.New_Name (Name)
-                         else F.New_Call (Name, Arguments.To_Array))]
-                   & Flushes.To_Array
-                   & Results.To_Array
-                   & [F.New_Call_Statement
-                        (F.New_Call (Launch & "Complete", [Call_Node]))]
-                   & Serve.To_Array)),
-         Output_Directory);
+      declare
+         Body_Statements : constant Syn.Node_Array :=
+           Declares.To_Array
+           & [F.New_Call_Statement
+                (F.New_Call (Launch & "Receive", [Call_Node]))]
+           & Prelude.To_Array
+           & Statements.To_Array
+           & Starts.To_Array
+           & Bindings.To_Array
+           & [F.New_Call_Statement
+                (F.New_Call
+                   (Launch & "Set_Command_Line",
+                    Line_Arguments.To_Array))]
+           & [F.New_Call_Statement
+                (if Arguments.To_Array'Length = 0
+                 then F.New_Name (Name)
+                 else F.New_Call (Name, Arguments.To_Array))]
+           & Flushes.To_Array
+           & Results.To_Array
+           & [F.New_Call_Statement
+                (F.New_Call (Launch & "Complete", [Call_Node]))];
+         --  From the launch call to its reply.
+
+         Interrupted : constant Syn.Node_Array :=
+           [F.New_Handler
+              (Statements =>
+                 [F.New_Call_Statement
+                    (F.New_Call
+                       (Launch & "Fail",
+                        [Call_Node,
+                         F.New_String_Literal ("interrupted")]))]
+                 & (if Serve.To_Array'Length = 0 then Syn.No_Nodes
+                    else [F.New_Return]),
+               Exceptions =>
+                 [F.New_Name ("Rose.Interfaces.Objects.Interrupted")])];
+         --  For the user target, whose clients raise Interrupted.
+      begin
+         Syn.Units.Write
+           (F.New_Compilation_Unit
+              (Context =>
+                 Main_Context.To_Array (F)
+                 & [F.New_Raw
+                      ("pragma Unreferenced (" & Metadata_Name & ");")],
+               Item    =>
+                 F.New_Subprogram_Body
+                   (Specification => F.New_Procedure (Main_Name),
+                    Declarations  =>
+                      [F.New_Object
+                         ("Call",
+                          F.New_Name (Launch & "Launch_Call"))]
+                      & Declarations.To_Array,
+                    Statements    =>
+                      (if Target = User_Target
+                       then [F.New_Block
+                               (Statements => Body_Statements,
+                                Handlers   => Interrupted)]
+                       else Body_Statements)
+                      & Serve.To_Array)),
+            Output_Directory);
+      end;
 
       if Target = User_Target then
          Generate_Client (Item, Output_Directory);

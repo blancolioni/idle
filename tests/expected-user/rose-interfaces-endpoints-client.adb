@@ -5,6 +5,8 @@ with Rose.Words;
 
 package body Rose.Interfaces.Endpoints.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Endpoints_Client);
 
    -----------
@@ -48,6 +50,11 @@ package body Rose.Interfaces.Endpoints.Client is
       Rose.System_Calls.Send_Word (Params, Rose.Words.Word_64 (Kind));
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Endpoints.Find";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Endpoints.Find";
       end if;
@@ -70,6 +77,11 @@ package body Rose.Interfaces.Endpoints.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Forget);
       Rose.System_Calls.Send_Word (Params, Rose.Words.Word_64 (Kind));
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Endpoints.Forget";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Endpoints.Forget";
@@ -153,6 +165,11 @@ package body Rose.Interfaces.Endpoints.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Endpoints.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Endpoints.Open";

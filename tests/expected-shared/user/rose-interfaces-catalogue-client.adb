@@ -6,6 +6,8 @@ with System.Storage_Elements;
 
 package body Rose.Interfaces.Catalogue.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Catalogue_Client);
 
    -------------------
@@ -51,6 +53,11 @@ package body Rose.Interfaces.Catalogue.Client is
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Buffer (Params);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Catalogue.Find";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Catalogue.Find";
       end if;
@@ -158,6 +165,11 @@ package body Rose.Interfaces.Catalogue.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Catalogue.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Catalogue.Open";
@@ -224,6 +236,11 @@ package body Rose.Interfaces.Catalogue.Client is
       Rose.System_Calls.Send_Word (Params, Rose.Words.Word_64 (Size));
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Catalogue.Resize";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Catalogue.Resize";
@@ -249,6 +266,11 @@ package body Rose.Interfaces.Catalogue.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Total);
       Rose.System_Calls.Receive_Words (Params, 2);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Catalogue.Total";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Catalogue.Total";
       end if;

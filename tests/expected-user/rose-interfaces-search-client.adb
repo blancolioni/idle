@@ -5,6 +5,8 @@ with System.Storage_Elements;
 
 package body Rose.Interfaces.Search.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Search_Client);
 
    -----------
@@ -48,6 +50,11 @@ package body Rose.Interfaces.Search.Client is
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Buffer (Params);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Search.Get";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Search.Get";
       end if;
@@ -116,6 +123,11 @@ package body Rose.Interfaces.Search.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Search.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Search.Open";

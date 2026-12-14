@@ -4,6 +4,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Stream.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Stream_Client);
 
    -----------
@@ -112,6 +114,11 @@ package body Rose.Interfaces.Stream.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Stream.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Stream.Open";
@@ -177,6 +184,11 @@ package body Rose.Interfaces.Stream.Client is
       Rose.System_Calls.Receive_Buffer (Params, Buffer'Length);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Stream.Read";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Stream.Read";
       end if;
@@ -213,6 +225,12 @@ package body Rose.Interfaces.Stream.Client is
          Rose.System_Calls.Send_Word (Params, Natural (1));
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
+         if Params.Control.Flags (Rose.Invocation.Error)
+           and then Params.Control.Error = Rose.Invocation.Interrupted
+         then
+            raise Rose.Interfaces.Objects.Interrupted
+              with "Stream.Stream_Reader_Cap";
+         end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
               with "Stream.Stream_Reader_Cap";
@@ -241,6 +259,12 @@ package body Rose.Interfaces.Stream.Client is
          Rose.System_Calls.Send_Word (Params, Natural (2));
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
+         if Params.Control.Flags (Rose.Invocation.Error)
+           and then Params.Control.Error = Rose.Invocation.Interrupted
+         then
+            raise Rose.Interfaces.Objects.Interrupted
+              with "Stream.Stream_Writer_Cap";
+         end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
               with "Stream.Stream_Writer_Cap";
@@ -270,6 +294,11 @@ package body Rose.Interfaces.Stream.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Write);
       Rose.System_Calls.Send_Storage_Array (Params, Buffer_Storage, False);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Stream.Write";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Stream.Write";
       end if;

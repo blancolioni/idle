@@ -5,6 +5,8 @@ with Rose.Words;
 
 package body Rose.Interfaces.Block_Device.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Block_Device_Client);
 
    ----------------------
@@ -81,6 +83,12 @@ package body Rose.Interfaces.Block_Device.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Get_Parameters);
       Rose.System_Calls.Receive_Words (Params, 3);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Block_Device.Get_Parameters";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Block_Device.Get_Parameters";
@@ -152,6 +160,12 @@ package body Rose.Interfaces.Block_Device.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted
+                 with "Block_Device.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Block_Device.Open";
@@ -220,6 +234,12 @@ package body Rose.Interfaces.Block_Device.Client is
       Rose.System_Calls.Send_Word (Params, Count);
       Rose.System_Calls.Receive_Buffer (Params, Blocks'Length);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Block_Device.Read_Blocks";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Block_Device.Read_Blocks";
@@ -247,6 +267,12 @@ package body Rose.Interfaces.Block_Device.Client is
       Rose.System_Calls.Send_Word (Params, Count);
       Rose.System_Calls.Send_Storage_Array (Params, Blocks, False);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Block_Device.Write_Blocks";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Block_Device.Write_Blocks";

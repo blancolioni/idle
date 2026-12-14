@@ -4,6 +4,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Restorable.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Restorable_Client);
 
    -----------
@@ -81,6 +83,12 @@ package body Rose.Interfaces.Restorable.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted
+                 with "Restorable.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Restorable.Open";
@@ -144,6 +152,11 @@ package body Rose.Interfaces.Restorable.Client is
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Restored);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Restorable.Restored";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Restorable.Restored";

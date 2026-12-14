@@ -7,6 +7,8 @@ package body Rose.Interfaces.Boolean_Out.Client is
 
    use type Rose.Words.Word_32;
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Boolean_Out_Client);
 
    ---------------------
@@ -56,6 +58,11 @@ package body Rose.Interfaces.Boolean_Out.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Get);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Boolean_Out.Get";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Boolean_Out.Get";
       end if;
@@ -115,6 +122,12 @@ package body Rose.Interfaces.Boolean_Out.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted
+                 with "Boolean_Out.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Boolean_Out.Open";

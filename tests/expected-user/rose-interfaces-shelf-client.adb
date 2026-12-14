@@ -5,6 +5,8 @@ with System.Storage_Elements;
 
 package body Rose.Interfaces.Shelf.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Shelf_Client);
 
    -----------
@@ -49,6 +51,11 @@ package body Rose.Interfaces.Shelf.Client is
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Buffer (Params);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Shelf.Get";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Shelf.Get";
       end if;
@@ -132,6 +139,11 @@ package body Rose.Interfaces.Shelf.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Shelf.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Shelf.Open";
@@ -195,6 +207,11 @@ package body Rose.Interfaces.Shelf.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Put);
       Rose.System_Calls.Send_Storage_Array (Params, Info_Encoded, False);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Shelf.Put";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Shelf.Put";
       end if;

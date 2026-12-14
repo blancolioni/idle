@@ -4,6 +4,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Blocks.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Blocks_Client);
 
    ----------------
@@ -106,6 +108,11 @@ package body Rose.Interfaces.Blocks.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Blocks.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Blocks.Open";
@@ -171,6 +178,11 @@ package body Rose.Interfaces.Blocks.Client is
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Send_Storage_Array (Params, Data_Storage, False);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Blocks.Put";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Blocks.Put";
       end if;
@@ -192,6 +204,11 @@ package body Rose.Interfaces.Blocks.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Size);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Blocks.Size";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Blocks.Size";
       end if;

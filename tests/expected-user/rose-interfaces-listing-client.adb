@@ -5,6 +5,8 @@ with System.Storage_Elements;
 
 package body Rose.Interfaces.Listing.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Listing_Client);
 
    ---------
@@ -25,6 +27,11 @@ package body Rose.Interfaces.Listing.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Add);
       Rose.System_Calls.Send_Storage_Array (Params, Info_Encoded, False);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Listing.Add";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Listing.Add";
       end if;
@@ -66,6 +73,11 @@ package body Rose.Interfaces.Listing.Client is
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Buffer (Params);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Listing.Find";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Listing.Find";
       end if;
@@ -110,6 +122,11 @@ package body Rose.Interfaces.Listing.Client is
       Rose.System_Calls.Receive_Buffer (Params);
       Rose.System_Calls.Receive_Words (Params, 2);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Listing.Get";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Listing.Get";
       end if;
@@ -248,6 +265,11 @@ package body Rose.Interfaces.Listing.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Listing.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Listing.Open";
@@ -284,6 +306,11 @@ package body Rose.Interfaces.Listing.Client is
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Buffer (Params);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Listing.Now";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Listing.Now";
       end if;
@@ -355,6 +382,11 @@ package body Rose.Interfaces.Listing.Client is
       Rose.System_Calls.Send_Storage_Item (Params, Info_Encoded);
       Rose.System_Calls.Send_Text_Item (Params, New_Name);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Listing.Rename";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Listing.Rename";
       end if;

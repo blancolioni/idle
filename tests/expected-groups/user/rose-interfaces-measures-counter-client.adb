@@ -5,6 +5,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Measures.Counter.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Counter_Client);
 
    -----------
@@ -23,6 +25,12 @@ package body Rose.Interfaces.Measures.Counter.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Badge);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Measures.Counter.Badge";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Measures.Counter.Badge";
@@ -170,6 +178,12 @@ package body Rose.Interfaces.Measures.Counter.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Increment);
       Rose.System_Calls.Send_Word (Params, By);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Measures.Counter.Increment";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Measures.Counter.Increment";
@@ -192,6 +206,12 @@ package body Rose.Interfaces.Measures.Counter.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Label);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Measures.Counter.Label";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Measures.Counter.Label";
@@ -229,6 +249,12 @@ package body Rose.Interfaces.Measures.Counter.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted
+                 with "Measures.Counter.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Measures.Counter.Open";
@@ -266,6 +292,12 @@ package body Rose.Interfaces.Measures.Counter.Client is
          Rose.System_Calls.Send_Word (Params, Natural (1));
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
+         if Params.Control.Flags (Rose.Invocation.Error)
+           and then Params.Control.Error = Rose.Invocation.Interrupted
+         then
+            raise Rose.Interfaces.Objects.Interrupted
+              with "Measures.Counter.Named_Cap";
+         end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
               with "Measures.Counter.Named_Cap";
@@ -327,6 +359,12 @@ package body Rose.Interfaces.Measures.Counter.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Twin);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Measures.Counter.Twin";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Measures.Counter.Twin";
@@ -350,6 +388,12 @@ package body Rose.Interfaces.Measures.Counter.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Value);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Measures.Counter.Value";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Measures.Counter.Value";

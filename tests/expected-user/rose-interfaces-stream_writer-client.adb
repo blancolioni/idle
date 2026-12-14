@@ -5,6 +5,8 @@ with System.Storage_Elements;
 
 package body Rose.Interfaces.Stream_Writer.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Stream_Writer_Client);
 
    -----------
@@ -82,6 +84,12 @@ package body Rose.Interfaces.Stream_Writer.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted
+                 with "Stream_Writer.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Stream_Writer.Open";
@@ -152,6 +160,11 @@ package body Rose.Interfaces.Stream_Writer.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Write);
       Rose.System_Calls.Send_Storage_Array (Params, Buffer_Storage, False);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Stream_Writer.Write";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Stream_Writer.Write";
