@@ -5,6 +5,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Launch.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Launch_Client);
 
    -----------
@@ -103,6 +105,11 @@ package body Rose.Interfaces.Launch.Client is
       Rose.System_Calls.Send_Storage_Array (Params, Environment, False);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Launch.Launch";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Launch.Launch";
       end if;
@@ -135,6 +142,12 @@ package body Rose.Interfaces.Launch.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Launch_Command);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Launch.Launch_Command";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Launch.Launch_Command";
@@ -171,6 +184,11 @@ package body Rose.Interfaces.Launch.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Launch.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Launch.Open";
@@ -202,6 +220,11 @@ package body Rose.Interfaces.Launch.Client is
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Buffer (Params);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Launch.Metadata";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Launch.Metadata";
       end if;

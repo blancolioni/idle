@@ -5,6 +5,8 @@ with System.Storage_Elements;
 
 package body Rose.Interfaces.Editor.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Editor_Client);
 
    -----------
@@ -91,6 +93,11 @@ package body Rose.Interfaces.Editor.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Editor.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Editor.Open";
@@ -151,6 +158,11 @@ package body Rose.Interfaces.Editor.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Show);
       Rose.System_Calls.Send_Storage_Array (Params, Place_Encoded, False);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Editor.Show";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Editor.Show";
       end if;

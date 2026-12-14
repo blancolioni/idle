@@ -4,6 +4,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Exchange.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Exchange_Client);
 
    -----------
@@ -41,6 +43,12 @@ package body Rose.Interfaces.Exchange.Client is
       Rose.System_Calls.Send_Word (Params, Id);
       Rose.System_Calls.Receive_Caps (Params, 2);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Exchange.Create_Endpoint";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Exchange.Create_Endpoint";
@@ -165,6 +173,11 @@ package body Rose.Interfaces.Exchange.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Exchange.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Exchange.Open";
@@ -235,6 +248,11 @@ package body Rose.Interfaces.Exchange.Client is
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Exchange.Partner";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Exchange.Partner";
@@ -274,6 +292,11 @@ package body Rose.Interfaces.Exchange.Client is
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Exchange.Rename";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Exchange.Rename";
       end if;
@@ -310,6 +333,11 @@ package body Rose.Interfaces.Exchange.Client is
       Rose.System_Calls.Send_Cap (Params, Whole);
       Rose.System_Calls.Receive_Caps (Params, 2);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Exchange.Split";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Exchange.Split";
       end if;

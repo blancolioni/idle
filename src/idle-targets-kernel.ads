@@ -42,7 +42,9 @@ package Idle.Targets.Kernel is
    --    ...Client               <Name>_Client implements <Name>_Object,
    --                            and gets its caps on its first call; a
    --                            call that fails raises
-   --                            Rose.Interfaces.Objects.Invocation_Error
+   --                            Rose.Interfaces.Objects.Invocation_Error,
+   --                            or Interrupted if an Interrupt cancelled
+   --                            or refused it
    --    ...Server               <Name>_Interface, an interface for an
    --                            object that the program serves; Attach,
    --                            Publish and Interface_Cap; and Cap_Of,

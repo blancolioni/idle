@@ -7,6 +7,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Writable_File.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Writable_File_Client);
 
    -----------
@@ -57,6 +59,12 @@ package body Rose.Interfaces.Writable_File.Client is
          Rose.System_Calls.Send_Word (Params, Natural (1));
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
+         if Params.Control.Flags (Rose.Invocation.Error)
+           and then Params.Control.Error = Rose.Invocation.Interrupted
+         then
+            raise Rose.Interfaces.Objects.Interrupted
+              with "Writable_File.File_Cap";
+         end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
               with "Writable_File.File_Cap";
@@ -203,6 +211,12 @@ package body Rose.Interfaces.Writable_File.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted
+                 with "Writable_File.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Writable_File.Open";
@@ -241,6 +255,12 @@ package body Rose.Interfaces.Writable_File.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.New_Version);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Writable_File.New_Version";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Writable_File.New_Version";
@@ -304,6 +324,12 @@ package body Rose.Interfaces.Writable_File.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Open_Reader);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Writable_File.Open_Reader";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Writable_File.Open_Reader";
@@ -329,6 +355,12 @@ package body Rose.Interfaces.Writable_File.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Open_Seekable_Reader);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Writable_File.Open_Seekable_Reader";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Writable_File.Open_Seekable_Reader";
@@ -353,6 +385,11 @@ package body Rose.Interfaces.Writable_File.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Size);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Writable_File.Size";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Writable_File.Size";
@@ -379,6 +416,12 @@ package body Rose.Interfaces.Writable_File.Client is
          Rose.System_Calls.Send_Word (Params, Natural (2));
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
+         if Params.Control.Flags (Rose.Invocation.Error)
+           and then Params.Control.Error = Rose.Invocation.Interrupted
+         then
+            raise Rose.Interfaces.Objects.Interrupted
+              with "Writable_File.Stream_Writer_Cap";
+         end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
               with "Writable_File.Stream_Writer_Cap";
@@ -405,6 +448,12 @@ package body Rose.Interfaces.Writable_File.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Truncate);
       Rose.System_Calls.Send_Storage_Offset (Params, Size);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Writable_File.Truncate";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Writable_File.Truncate";
@@ -439,6 +488,11 @@ package body Rose.Interfaces.Writable_File.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Write);
       Rose.System_Calls.Send_Storage_Array (Params, Buffer_Storage, False);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Writable_File.Write";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Writable_File.Write";

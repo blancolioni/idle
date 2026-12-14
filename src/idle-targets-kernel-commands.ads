@@ -12,7 +12,10 @@ private package Idle.Targets.Kernel.Commands is
    --    Pkg.Name_Main      the main, which receives the shell's launch
    --                       invocation, gives the standard streams to the
    --                       run-time system, decodes the arguments, calls
-   --                       Pkg.Name, and completes the invocation
+   --                       Pkg.Name, and completes the invocation, or,
+   --                       for the user target, fails it with
+   --                       "interrupted" if Pkg.Name raises
+   --                       Rose.Interfaces.Objects.Interrupted
    --    Pkg.Name_Metadata  the command's metadata, in the .rose_command
    --                       section of the executable
    --
@@ -49,7 +52,9 @@ private package Idle.Targets.Kernel.Commands is
    --  interface is an out cap. It is made of the calls of
    --  Rose.Command_Line.Launch_Client, and raises
    --  Rose.Interfaces.Objects.Invocation_Error, with the command's
-   --  message, if the call or the command fails.
+   --  message, if the call or the command fails, or
+   --  Rose.Interfaces.Objects.Interrupted if an Interrupt that the caller
+   --  handles cancelled the call.
    --
    --  Item must have been checked by Idle.Commands.Check.
 

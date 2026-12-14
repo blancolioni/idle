@@ -6,6 +6,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Exec.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Exec_Client);
 
    -----------
@@ -155,6 +157,11 @@ package body Rose.Interfaces.Exec.Client is
       Rose.System_Calls.Send_Cap (Params, Install_Caps);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Exec.Install";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Exec.Install";
       end if;
@@ -180,6 +187,11 @@ package body Rose.Interfaces.Exec.Client is
       Rose.System_Calls.Send_Storage_Array (Params, Environment, False);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Exec.Launch";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Exec.Launch";
       end if;
@@ -205,6 +217,11 @@ package body Rose.Interfaces.Exec.Client is
          Rose.System_Calls.Send_Word (Params, Natural (1));
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
+         if Params.Control.Flags (Rose.Invocation.Error)
+           and then Params.Control.Error = Rose.Invocation.Interrupted
+         then
+            raise Rose.Interfaces.Objects.Interrupted with "Exec.Launch_Cap";
+         end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
               with "Exec.Launch_Cap";
@@ -230,6 +247,11 @@ package body Rose.Interfaces.Exec.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Launch_Command);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Exec.Launch_Command";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Exec.Launch_Command";
@@ -266,6 +288,11 @@ package body Rose.Interfaces.Exec.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Exec.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error with "Exec.Open";
             end if;
@@ -298,6 +325,11 @@ package body Rose.Interfaces.Exec.Client is
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Buffer (Params);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Exec.Metadata";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Exec.Metadata";
       end if;
@@ -363,6 +395,12 @@ package body Rose.Interfaces.Exec.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Set_Standard_Output);
       Rose.System_Calls.Send_Cap (Params, Output.Stream_Writer_Cap);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Exec.Set_Standard_Output";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Exec.Set_Standard_Output";

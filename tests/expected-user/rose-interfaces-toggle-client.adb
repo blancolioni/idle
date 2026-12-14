@@ -7,6 +7,8 @@ package body Rose.Interfaces.Toggle.Client is
 
    use type Rose.Words.Word_32;
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Toggle_Client);
 
    -----------
@@ -84,6 +86,11 @@ package body Rose.Interfaces.Toggle.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Is_On);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Toggle.Is_On";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Toggle.Is_On";
       end if;
@@ -119,6 +126,11 @@ package body Rose.Interfaces.Toggle.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Toggle.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Toggle.Open";
@@ -177,6 +189,11 @@ package body Rose.Interfaces.Toggle.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Switch);
       Rose.System_Calls.Send_Word (Params, Natural (Boolean'Pos (On)));
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Toggle.Switch";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Toggle.Switch";
       end if;

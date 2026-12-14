@@ -4,6 +4,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Items.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Items_Client);
 
    -----------
@@ -122,6 +124,11 @@ package body Rose.Interfaces.Items.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Items.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Items.Open";
@@ -191,6 +198,11 @@ package body Rose.Interfaces.Items.Client is
       Rose.System_Calls.Send_Text_Item (Params, Password);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Items.Pair";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Items.Pair";
       end if;
@@ -210,6 +222,11 @@ package body Rose.Interfaces.Items.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Single);
       Rose.System_Calls.Send_Text (Params, Name);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Items.Single";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Items.Single";
       end if;
@@ -238,6 +255,11 @@ package body Rose.Interfaces.Items.Client is
       Rose.System_Calls.Send_Storage_Item (Params, Data);
       Rose.System_Calls.Send_Cap (Params, Owner);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Items.Store";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Items.Store";
       end if;

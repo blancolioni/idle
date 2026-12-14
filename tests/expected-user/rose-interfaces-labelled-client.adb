@@ -4,6 +4,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Labelled.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Labelled_Client);
 
    -----------
@@ -22,6 +24,11 @@ package body Rose.Interfaces.Labelled.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Badge);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Labelled.Badge";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Labelled.Badge";
       end if;
@@ -128,6 +135,11 @@ package body Rose.Interfaces.Labelled.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Labelled.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Labelled.Open";
@@ -189,6 +201,11 @@ package body Rose.Interfaces.Labelled.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Set_Label);
       Rose.System_Calls.Send_Word (Params, Label);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Labelled.Set_Label";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Labelled.Set_Label";

@@ -4,6 +4,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Boolean_In.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Boolean_In_Client);
 
    --------------------
@@ -90,6 +92,12 @@ package body Rose.Interfaces.Boolean_In.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted
+                 with "Boolean_In.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Boolean_In.Open";
@@ -145,6 +153,11 @@ package body Rose.Interfaces.Boolean_In.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Set);
       Rose.System_Calls.Send_Word (Params, Natural (Boolean'Pos (On)));
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Boolean_In.Set";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Boolean_In.Set";
       end if;

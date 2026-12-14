@@ -5,6 +5,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Directory.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Directory_Client);
 
    -----------
@@ -51,6 +53,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Directory_Entry_Count);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Directory.Directory_Entry_Count";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Directory.Directory_Entry_Count";
@@ -76,6 +84,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Directory.Directory_Entry_Kind";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Directory.Directory_Entry_Kind";
@@ -103,6 +117,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Buffer (Params);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Directory.Directory_Entry_Name";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Directory.Directory_Entry_Name";
@@ -135,6 +155,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Directory.Directory_Entry_Size";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Directory.Directory_Entry_Size";
@@ -161,6 +187,11 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Send_Text (Params, Name);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Directory.Find_Entry";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Directory.Find_Entry";
@@ -195,6 +226,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Directory.Get_Directory";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Directory.Get_Directory";
@@ -334,6 +371,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted
+           with "Directory.Get_Ordinary_File";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Directory.Get_Ordinary_File";
@@ -371,6 +414,11 @@ package body Rose.Interfaces.Directory.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Directory.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Directory.Open";

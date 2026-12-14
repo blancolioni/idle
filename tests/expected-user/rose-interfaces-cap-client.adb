@@ -4,6 +4,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Cap.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Cap_Client);
 
    -------------
@@ -41,6 +43,11 @@ package body Rose.Interfaces.Cap.Client is
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Destroy);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Cap.Destroy";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Cap.Destroy";
       end if;
@@ -110,6 +117,11 @@ package body Rose.Interfaces.Cap.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Get_Object_Id);
       Rose.System_Calls.Receive_Words (Params, 2);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Cap.Get_Object_Id";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Cap.Get_Object_Id";
@@ -146,6 +158,11 @@ package body Rose.Interfaces.Cap.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Cap.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error with "Cap.Open";
             end if;

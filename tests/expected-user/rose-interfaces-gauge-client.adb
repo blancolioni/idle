@@ -4,6 +4,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Gauge.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Gauge_Client);
 
    -----------
@@ -22,6 +24,11 @@ package body Rose.Interfaces.Gauge.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Badge);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Gauge.Badge";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Gauge.Badge";
       end if;
@@ -77,6 +84,11 @@ package body Rose.Interfaces.Gauge.Client is
          Rose.System_Calls.Send_Word (Params, Natural (2));
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
+         if Params.Control.Flags (Rose.Invocation.Error)
+           and then Params.Control.Error = Rose.Invocation.Interrupted
+         then
+            raise Rose.Interfaces.Objects.Interrupted with "Gauge.Counter_Cap";
+         end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
               with "Gauge.Counter_Cap";
@@ -204,6 +216,11 @@ package body Rose.Interfaces.Gauge.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Increment);
       Rose.System_Calls.Send_Word (Params, By);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Gauge.Increment";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Gauge.Increment";
       end if;
@@ -227,6 +244,12 @@ package body Rose.Interfaces.Gauge.Client is
          Rose.System_Calls.Send_Word (Params, Natural (3));
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
+         if Params.Control.Flags (Rose.Invocation.Error)
+           and then Params.Control.Error = Rose.Invocation.Interrupted
+         then
+            raise Rose.Interfaces.Objects.Interrupted
+              with "Gauge.Labelled_Cap";
+         end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
               with "Gauge.Labelled_Cap";
@@ -265,6 +288,11 @@ package body Rose.Interfaces.Gauge.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Gauge.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Gauge.Open";
@@ -302,6 +330,11 @@ package body Rose.Interfaces.Gauge.Client is
          Rose.System_Calls.Send_Word (Params, Natural (1));
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
+         if Params.Control.Flags (Rose.Invocation.Error)
+           and then Params.Control.Error = Rose.Invocation.Interrupted
+         then
+            raise Rose.Interfaces.Objects.Interrupted with "Gauge.Named_Cap";
+         end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
               with "Gauge.Named_Cap";
@@ -361,6 +394,11 @@ package body Rose.Interfaces.Gauge.Client is
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Reset);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Gauge.Reset";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Gauge.Reset";
       end if;
@@ -382,6 +420,11 @@ package body Rose.Interfaces.Gauge.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Set_Label);
       Rose.System_Calls.Send_Word (Params, Label);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Gauge.Set_Label";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Gauge.Set_Label";
       end if;
@@ -403,6 +446,11 @@ package body Rose.Interfaces.Gauge.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Value);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Gauge.Value";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Gauge.Value";
       end if;

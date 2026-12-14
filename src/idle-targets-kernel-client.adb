@@ -50,6 +50,9 @@ package body Idle.Targets.Kernel.Client is
       --  True if the body converts values to Rose.Words types.
       Tests_Zero   : Boolean := False;
       --  True if the body compares a data word with zero.
+      Tests_Error  : Boolean := False;
+      --  For the user target, True if the body checks the error of an
+      --  invocation (Raise_On_Error).
       Public_Part  : Node_List;
       Components   : Node_List;
       Body_Specs   : Node_List;
@@ -91,17 +94,13 @@ package body Idle.Targets.Kernel.Client is
       --  For the user target: get the caps of the subprograms, if Item
       --  does not have them yet.
 
-      function Raise_On_Error (What : String) return not null Syn.Node_Access
-      is (F.New_If
-            (Condition =>
-               F.New_Call ("Params.Control.Flags",
-                           [F.New_Name ("Rose.Invocation.Error")]),
-             Then_Part =>
-               [F.New_Raise
-                  (F.New_Name ("Rose.Interfaces.Objects.Invocation_Error"),
-                   F.New_String_Literal (Ada_Name & "." & What))]));
-      --  For the user target: raise Invocation_Error if the invocation
-      --  in Params failed.
+      function Raise_On_Error (What : String) return Syn.Node_Array;
+      --  For the user target: if the invocation in Params failed, raise
+      --  Rose.Interfaces.Objects.Interrupted if it failed with
+      --  Interrupted, because the program handles Interrupt and one
+      --  cancelled or refused it (rose#1076), and Invocation_Error
+      --  otherwise. Two if statements, rather than one inside the
+      --  other, so that the message fits on the line as it did before.
 
       function Client_Package (Info : Types.Type_Info) return String;
       --  The client package of the interface Info, or "" if it is this
@@ -248,11 +247,11 @@ package body Idle.Targets.Kernel.Client is
                               Call (System_Calls & "Receive_Caps",
                                     [Params, F.New_Integer_Literal (1)]),
                               Call (System_Calls & "Invoke_Capability",
-                                    [Params]),
-                              Raise_On_Error (Cap_Function (Ancestor_Name)),
-                              F.New_Assignment
-                                (Component,
-                                 Sent_Cap (F.New_Integer_Literal (0)))]),
+                                    [Params])]
+                             & Raise_On_Error (Cap_Function (Ancestor_Name))
+                             & [F.New_Assignment
+                                  (Component,
+                                   Sent_Cap (F.New_Integer_Literal (0)))]),
                         F.New_Return (Component)]));
             end;
          end loop;
@@ -977,7 +976,9 @@ package body Idle.Targets.Kernel.Client is
          Statements.Append
            (Call (System_Calls & "Invoke_Capability", [Params]));
          if User then
-            Statements.Append (Raise_On_Error (Subprogram_Name));
+            for Statement of Raise_On_Error (Subprogram_Name) loop
+               Statements.Append (Statement);
+            end loop;
          else
             Statements.Append
               (F.New_Assignment
@@ -1381,7 +1382,7 @@ package body Idle.Targets.Kernel.Client is
             Call (System_Calls & "Send_Word", [Params, Count]),
             Call (System_Calls & "Receive_Caps", [Params, Count]),
             Call (System_Calls & "Invoke_Capability", [Params])]
-           & (if User then [Raise_On_Error ("Open")] else Syn.No_Nodes);
+           & (if User then Raise_On_Error ("Open") else Syn.No_Nodes);
       begin
          if Subprograms.Is_Empty then
             return Syn.No_Nodes;
@@ -1414,6 +1415,40 @@ package body Idle.Targets.Kernel.Client is
                          (F.New_Name (Index_Name (Subprogram)), "+",
                           F.New_Integer_Literal (1))]))];
       end Load_Statements;
+
+      --------------------
+      -- Raise_On_Error --
+      --------------------
+
+      function Raise_On_Error (What : String) return Syn.Node_Array is
+         Message : constant String := Ada_Name & "." & What;
+
+         function Failed return not null Syn.Node_Access
+         is (F.New_Call ("Params.Control.Flags",
+                         [F.New_Name ("Rose.Invocation.Error")]));
+         --  A new node each time, as each is in one place in the tree.
+
+      begin
+         Tests_Error := True;
+         return
+           [F.New_If
+              (Condition =>
+                 F.New_Binary
+                   (Failed, "and then",
+                    F.New_Binary
+                      (F.New_Name ("Params.Control.Error"), "=",
+                       F.New_Name ("Rose.Invocation.Interrupted"))),
+               Then_Part =>
+                 [F.New_Raise
+                    (F.New_Name ("Rose.Interfaces.Objects.Interrupted"),
+                     F.New_String_Literal (Message))]),
+            F.New_If
+              (Condition => Failed,
+               Then_Part =>
+                 [F.New_Raise
+                    (F.New_Name ("Rose.Interfaces.Objects.Invocation_Error"),
+                     F.New_String_Literal (Message))])];
+      end Raise_On_Error;
 
       --------------
       -- Use_Type --
@@ -1657,7 +1692,12 @@ package body Idle.Targets.Kernel.Client is
                     then [F.New_Use ("Rose.Words.Word_32", Use_Type => True)]
                     else Syn.No_Nodes)
                    & (if User
-                    then Body_Specs.To_Array
+                    then (if Tests_Error
+                          then [F.New_Use
+                                  ("Rose.Invocation.Invocation_Error",
+                                   Use_Type => True)]
+                          else Syn.No_Nodes)
+                         & Body_Specs.To_Array
                     else [F.New_Use ("Rose.Invocation.Invocation_Error",
                                      Use_Type => True),
                           F.New_Object

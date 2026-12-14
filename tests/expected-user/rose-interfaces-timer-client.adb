@@ -5,6 +5,8 @@ with Rose.System_Calls;
 
 package body Rose.Interfaces.Timer.Client is
 
+   use type Rose.Invocation.Invocation_Error;
+
    procedure Load (Item : in out Timer_Client);
 
    -----------
@@ -82,6 +84,11 @@ package body Rose.Interfaces.Timer.Client is
                  (Rose.Invocation.Max_Capabilities,
                   Subprogram_Count - First));
             Rose.System_Calls.Invoke_Capability (Params);
+            if Params.Control.Flags (Rose.Invocation.Error)
+              and then Params.Control.Error = Rose.Invocation.Interrupted
+            then
+               raise Rose.Interfaces.Objects.Interrupted with "Timer.Open";
+            end if;
             if Params.Control.Flags (Rose.Invocation.Error) then
                raise Rose.Interfaces.Objects.Invocation_Error
                  with "Timer.Open";
@@ -144,6 +151,11 @@ package body Rose.Interfaces.Timer.Client is
       Rose.System_Calls.Send_Cap (Params, Cap);
       Rose.System_Calls.Receive_Caps (Params, 1);
       Rose.System_Calls.Invoke_Capability (Params);
+      if Params.Control.Flags (Rose.Invocation.Error)
+        and then Params.Control.Error = Rose.Invocation.Interrupted
+      then
+         raise Rose.Interfaces.Objects.Interrupted with "Timer.Set_Timer";
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Timer.Set_Timer";
       end if;
