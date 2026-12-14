@@ -309,8 +309,8 @@ package body Idle.Commands is
                end if;
 
                Check_Aspects
-                 (Argument.Aspects, "Help", "Short_Name Short_Value", "",
-                  "an argument");
+                 (Argument.Aspects, "Help", "Short_Name Short_Value",
+                  "As_Interface", "an argument");
 
                for Aspect of Argument.Aspects loop
                   declare
@@ -346,6 +346,13 @@ package body Idle.Commands is
                         then
                            Error (Aspect.Value.Position,
                                   "a short value is True or False");
+                        end if;
+                     elsif Same (Aspect_Name, "As_Interface") then
+                        if not Defaults_To_Standard_Output (Argument) then
+                           Error (Aspect.Position,
+                                  "only an argument that defaults to"
+                                  & " Standard_Output is passed as an"
+                                  & " interface");
                         end if;
                      end if;
                   end;
@@ -1055,6 +1062,15 @@ package body Idle.Commands is
                        To_String (Role.Arguments.First_Element.Of_Type.Name));
       end if;
    end Is_Input_Stream;
+
+   ----------------------------
+   -- Is_Passed_As_Interface --
+   ----------------------------
+
+   function Is_Passed_As_Interface
+     (Item : Idle.Syntax.Argument)
+      return Boolean
+   is (Same (Aspect (Item.Aspects, "As_Interface", "False"), "True"));
 
    ------------------
    -- Is_Transient --
