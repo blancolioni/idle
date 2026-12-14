@@ -13,6 +13,7 @@ package body Idle.Targets.Kernel.Client is
 
    use Ada.Strings.Unbounded;
    use Idle.Targets.Kernel.Support;
+   use type Syn.Node_Access;
    use type Syn.Node_Array;
 
    System_Calls : constant String := "Rose.System_Calls.";
@@ -770,6 +771,9 @@ package body Idle.Targets.Kernel.Client is
          Reply_Caps  : Natural := 0;
          Index       : Natural := 0;
          Cap_Index   : Natural := 0;
+         Out_Array   : Syn.Node_Access := null;
+         --  The out array just before the parameter being decoded, if
+         --  there is one: an out offset after it is its Last (#93).
 
       begin
          Public_Part.Append (Specification);
@@ -1084,6 +1088,28 @@ package body Idle.Targets.Kernel.Client is
                                Sent_Cap (F.New_Integer_Literal
                                      (Long_Long_Long_Integer (Cap_Index)))]));
                      Cap_Index := Cap_Index + 1;
+                  elsif Types.Is_Offset (Parameter_Info)
+                    and then Out_Array /= null
+                  then
+                     --  The array's Last (#93). The server's array starts
+                     --  at 1, so the word it sends is the count read;
+                     --  Last indexes the caller's array, which may start
+                     --  anywhere.
+                     Declarations.Append
+                       (F.New_Use
+                          (To_String (Parameter_Info.Ada_Name),
+                           Use_Type => True));
+                     Statements.Append
+                       (F.New_Assignment
+                          (Value,
+                           F.New_Binary
+                             (F.New_Binary
+                                (F.New_Attribute (Out_Array, "First"), "-",
+                                 F.New_Integer_Literal (1)),
+                              "+",
+                              Types.Decode
+                                (F, Parameter_Info, "Params", Index))));
+                     Index := Index + Types.Words (Parameter_Info);
                   else
                      Statements.Append
                        (F.New_Assignment
@@ -1093,6 +1119,12 @@ package body Idle.Targets.Kernel.Client is
                   end if;
                end;
             end if;
+
+            Out_Array :=
+              (if Parameter.Mode /= Idle.Syntax.In_Mode
+                 and then Info (Parameter).Category = Storage_Value
+               then F.New_Name (Name (Parameter))
+               else null);
          end loop;
 
          if Subprogram.Is_Function then

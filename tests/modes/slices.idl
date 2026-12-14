@@ -1,0 +1,23 @@
+--  Out arrays and their Last (#93). The server's array starts at 1, so
+--  the word it sends back is the count read; the client gives Last as an
+--  index of the caller's array, which may be a slice that starts
+--  anywhere. Only an out offset just after an out array is its Last: a
+--  count isn't, and nor is an offset with no array before it.
+
+interface Slices is
+
+   procedure Read
+     (Buffer : out Stream_Element_Array;
+      Last   : out Stream_Element_Offset);
+
+   procedure Read_Storage
+     (Data : out Storage_Array;
+      Last : out Storage_Offset);
+
+   procedure Read_Count
+     (Buffer : out Stream_Element_Array;
+      Count  : out Stream_Element_Count);
+
+   procedure Position (Offset : out Stream_Element_Offset);
+
+end Slices;

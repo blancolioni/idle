@@ -118,6 +118,7 @@ package body Rose.Interfaces.Reader.Client is
       Last   : out System.Storage_Elements.Storage_Offset)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type System.Storage_Elements.Storage_Offset;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Read);
       Rose.System_Calls.Receive_Buffer (Params, Buffer'Length);
@@ -129,7 +130,7 @@ package body Rose.Interfaces.Reader.Client is
       end if;
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Last :=
-        System.Storage_Elements.Storage_Offset
+        Buffer'First - 1 + System.Storage_Elements.Storage_Offset
           (Rose.System_Calls.Get_Word_32 (Params, 0));
    end Read;
 
