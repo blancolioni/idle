@@ -133,6 +133,7 @@ package body Rose.Interfaces.Reader.Client is
       Last   : out Ada.Streams.Stream_Element_Offset)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Ada.Streams.Stream_Element_Offset;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -146,7 +147,7 @@ package body Rose.Interfaces.Reader.Client is
       end if;
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Last :=
-        Ada.Streams.Stream_Element_Offset
+        Buffer'First - 1 + Ada.Streams.Stream_Element_Offset
           (Rose.System_Calls.Get_Word_32 (Params, 0));
    end Read;
 

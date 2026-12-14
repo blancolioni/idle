@@ -88,6 +88,14 @@ private package Idle.Targets.Kernel.Types is
    --  True if Info is Ada.Streams.Stream_Element_Array, which is passed to
    --  Rose.System_Calls through a Storage_Array at the same address.
 
+   function Is_Offset (Info : Type_Info) return Boolean
+   is (To_String (Info.Ada_Name)
+         in "System.Storage_Elements.Storage_Offset"
+          | "Ada.Streams.Stream_Element_Offset");
+   --  True if Info is Storage_Offset or Stream_Element_Offset, the type of
+   --  an index of a Storage_Array or Stream_Element_Array. An out one
+   --  just after an out array is that array's Last (#93).
+
    function Words (Info : Type_Info) return Natural
    is (case Info.Category is
           when Word_Value        => 1,
