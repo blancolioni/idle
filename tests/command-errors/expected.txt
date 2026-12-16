@@ -54,5 +54,7 @@ command-errors/library_category.idl:2:8: error: a library role has no category: 
 command-errors/library_parents.idl:1:38: error: a library role can't inherit other roles
 command-errors/library_parents.idl:1:38: error: a library role is one member of type Files.Directory: the library is read-only
 command-errors/library_type.idl:1:40: error: a library role is one member of type Files.Directory: the library is read-only
+command-errors/rose-core-noisy.idl:3:19: error: only Interrupt can be ignored: Terminate always ends a process, and Stop is not yet a signal
+command-errors/rose-core-noisy.idl:3:8: error: a command that ignores a signal needs the Handle_Signal role, whose cap tells the kernel
 command-errors/rose-core.idl:2:19: error: the value of Version is a string
 command-errors/rose-core.idl:3:8: error: unknown aspect Colour of a package

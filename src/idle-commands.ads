@@ -140,9 +140,19 @@ package Idle.Commands is
    type Stream is (No_Stream, Input_Stream, Output_Stream, Error_Stream);
 
    type System_Cap is
-     (No_System_Cap, Create_Endpoint_Cap, Delete_Cap, Rescind_Cap);
+     (No_System_Cap, Create_Endpoint_Cap, Delete_Cap, Rescind_Cap,
+      Handle_Signal_Cap);
    --  A role member that the generated main passes to
-   --  Rose.System_Calls.Use_Capabilities, by its name.
+   --  Rose.System_Calls.Use_Capabilities, by its name. Handle_Signal is
+   --  the kernel cap with which a process says which named signals it
+   --  handles or ignores (Rose #1075, #1663).
+
+   function Ignored_Signal
+     (Item : Idle.Syntax.Interface_Declaration)
+      return String;
+   --  The named signal that the command Item ignores, from its Ignores
+   --  aspect, as "Interrupt", or "" if it has none (Rose #1663). The
+   --  generated main tells the kernel before it calls the command.
 
    type Placed_Argument is record
       Argument  : Idle.Syntax.Argument;

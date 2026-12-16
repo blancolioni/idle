@@ -1,0 +1,11 @@
+--  A command that ignores Interrupt (Rose #1663): the main gives the
+--  Handle_Signal cap to Use_Capabilities and tells the kernel before it
+--  calls the command.
+
+command Rose.Core.Quiet : Handle_Signal
+  with Summary => "Wait without being interrupted.",
+       Ignores => Interrupt
+is
+   Name : String
+     with Help => "what to wait for";
+end Rose.Core.Quiet;

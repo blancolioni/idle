@@ -66,6 +66,10 @@ package body Idle.Commands is
 
       procedure Check_Arguments;
       procedure Check_Generic;
+      procedure Check_Ignores;
+      --  A command that ignores a named signal names one that can be
+      --  ignored, and has the Handle_Signal role, whose cap the main uses
+      --  (Rose #1663).
       --  Report what is wrong with a type parameter, a stream argument
       --  that carries records, a field of T, and the defaults
       --  Standard_Input and Standard_Output (idle#142).
@@ -586,6 +590,34 @@ package body Idle.Commands is
       end Check_Generic;
 
       -------------------
+      -- Check_Ignores --
+      -------------------
+
+      procedure Check_Ignores is
+      begin
+         for Aspect of Item.Aspects loop
+            if Same (To_String (Aspect.Name), "Ignores") then
+               if not Same (To_String (Aspect.Value.Text), "Interrupt") then
+                  Error (Aspect.Value.Position,
+                         "only Interrupt can be ignored: Terminate always"
+                         & " ends a process, and Stop is not yet a"
+                         & " signal");
+               end if;
+
+               if not (for some Ancestor of Idle.Hierarchy.Ancestors (Item)
+                         => Same (Simple_Name (To_String (Ancestor.Name)),
+                                  "Handle_Signal"))
+               then
+                  Error (Aspect.Position,
+                         "a command that ignores a signal needs the"
+                         & " Handle_Signal role, whose cap tells the"
+                         & " kernel");
+               end if;
+            end if;
+         end loop;
+      end Check_Ignores;
+
+      -------------------
       -- Check_Library --
       -------------------
 
@@ -911,9 +943,10 @@ package body Idle.Commands is
             Check_Aspects
               (Item.Aspects,
                "Summary Description Name Authors Version Copyright",
-               "Server Replaceable", "Transient", "a command");
+               "Server Replaceable Ignores", "Transient", "a command");
             Check_Arguments;
             Check_Generic;
+            Check_Ignores;
             Check_Records;
             Check_Replaceable;
          when Package_Unit =>
@@ -1062,6 +1095,15 @@ package body Idle.Commands is
                        To_String (Role.Arguments.First_Element.Of_Type.Name));
       end if;
    end Is_Input_Stream;
+
+   --------------------
+   -- Ignored_Signal --
+   --------------------
+
+   function Ignored_Signal
+     (Item : Idle.Syntax.Interface_Declaration)
+      return String
+   is (Aspect (Item.Aspects, "Ignores", ""));
 
    ----------------------------
    -- Is_Passed_As_Interface --
@@ -1261,6 +1303,8 @@ package body Idle.Commands is
                         then Create_Endpoint_Cap
                         elsif Same (Name, "Delete_Cap") then Delete_Cap
                         elsif Same (Name, "Rescind_Cap") then Rescind_Cap
+                        elsif Same (Name, "Handle_Signal")
+                        then Handle_Signal_Cap
                         else No_System_Cap),
                      Kind     => Interface_Argument,
                      Where    => (Cap_Place, Next_Cap, 0),
