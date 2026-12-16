@@ -1,0 +1,7 @@
+command Rose.Core.Noisy
+  with Summary => "Ignore a signal without the role.",
+       Ignores => Terminate
+is
+   Name : String
+     with Help => "what to wait for";
+end Rose.Core.Noisy;

@@ -1500,6 +1500,7 @@ package body Idle.Targets.Kernel.Commands is
                          when Create_Endpoint_Cap => "create-endpoint",
                          when Delete_Cap          => "delete-cap",
                          when Rescind_Cap         => "rescind-cap",
+                         when Handle_Signal_Cap   => "handle-signal",
                          when No_System_Cap       => "")
                      & Natural'Image (Where.Index));
                Line ("member",
@@ -1512,6 +1513,7 @@ package body Idle.Targets.Kernel.Commands is
                         when Create_Endpoint_Cap => "Create_Endpoint",
                         when Delete_Cap          => "Delete_Cap",
                         when Rescind_Cap         => "Rescind_Cap",
+                        when Handle_Signal_Cap   => "Handle_Signal",
                         when No_System_Cap       => "");
                begin
                   System_Args.Append
@@ -1683,6 +1685,26 @@ package body Idle.Targets.Kernel.Commands is
               (F.New_Call
                  ("Rose.System_Calls.Use_Capabilities",
                   System_Args.To_Array)));
+      end if;
+
+      --  A command that ignores a named signal tells the kernel before it
+      --  starts, with the Handle_Signal cap just given (Rose #1663). If
+      --  the launcher gave a null cap, the kernel isn't told, and the
+      --  command runs as it would without the aspect.
+
+      if Idle.Commands.Ignored_Signal (Item) /= "" then
+         Main_Context.Add ("Rose.Signals");
+         Main_Context.Add ("Rose.System_Calls");
+         Statements.Append
+           (F.New_If
+              (Condition =>
+                 F.New_Call
+                   ("Rose.System_Calls.Ignore_Named_Signal",
+                    [F.New_Name
+                       ("Rose.Signals."
+                        & Idle.Commands.Ignored_Signal (Item)
+                        & "_Signal")]),
+               Then_Part => [F.New_Null_Statement]));
       end if;
 
       --  A replaceable server (Rose ADR 0032) is given the version that it
