@@ -314,7 +314,7 @@ package body Idle.Commands is
 
                Check_Aspects
                  (Argument.Aspects, "Help", "Short_Name Short_Value",
-                  "As_Interface", "an argument");
+                  "As_Interface With_Interrupt", "an argument");
 
                for Aspect of Argument.Aspects loop
                   declare
@@ -357,6 +357,18 @@ package body Idle.Commands is
                                   "only an argument that defaults to"
                                   & " Standard_Output is passed as an"
                                   & " interface");
+                        end if;
+                     elsif Same (Aspect_Name, "With_Interrupt") then
+                        if Kind /= Interface_Argument
+                          or else Argument.Mode /= Idle.Syntax.In_Mode
+                          or else not Argument.Accepts.Is_Empty
+                          or else Is_Stream_Argument (Item, Argument)
+                        then
+                           Error (Aspect.Position,
+                                  "only an in interface argument, and not"
+                                  & " a list of interfaces or a stream, is"
+                                  & " given the Interrupt of the process"
+                                  & " that serves it");
                         end if;
                      end if;
                   end;
@@ -1209,6 +1221,15 @@ package body Idle.Commands is
       return (if Dot = 0 then "" else Name (Name'First .. Dot - 1));
    end Package_Name;
 
+   ----------------------
+   -- Passes_Interrupt --
+   ----------------------
+
+   function Passes_Interrupt
+     (Item : Idle.Syntax.Argument)
+      return Boolean
+   is (Same (Aspect (Item.Aspects, "With_Interrupt", "False"), "True"));
+
    ---------------
    -- Signature --
    ---------------
@@ -1309,7 +1330,8 @@ package body Idle.Commands is
                      Kind     => Interface_Argument,
                      Where    => (Cap_Place, Next_Cap, 0),
                      Result   => <>,
-                     Selector => <>));
+                     Selector => <>,
+                     Interrupt => <>));
                Next_Cap := Next_Cap + 1;
             end;
          end loop;
@@ -1329,6 +1351,7 @@ package body Idle.Commands is
             Where    : Place := (Kind => No_Place, others => <>);
             Answer   : Place := (Kind => No_Place, others => <>);
             Selector : Place := (Kind => No_Place, others => <>);
+            Interrupt : Place := (Kind => No_Place, others => <>);
          begin
             if Argument.Mode /= Out_Mode then
                case Kind is
@@ -1349,6 +1372,10 @@ package body Idle.Commands is
                      if not Argument.Accepts.Is_Empty then
                         Selector := (Word_Place, Next_Word, 0);
                         Next_Word := Next_Word + 1;
+                     end if;
+                     if Passes_Interrupt (Argument) then
+                        Interrupt := (Cap_Place, Next_Cap, 0);
+                        Next_Cap := Next_Cap + 1;
                      end if;
                end case;
             end if;
@@ -1384,7 +1411,8 @@ package body Idle.Commands is
                   Kind     => Kind,
                   Where    => Where,
                   Result   => Answer,
-                  Selector => Selector));
+                  Selector => Selector,
+                  Interrupt => Interrupt));
          end;
       end loop;
 

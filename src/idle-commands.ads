@@ -91,6 +91,18 @@ package Idle.Commands is
    --  another process, as an interpreter's output. The metadata says
    --  "as-interface true".
 
+   function Passes_Interrupt
+     (Item : Idle.Syntax.Argument)
+      return Boolean;
+   --  True if the argument Item has the aspect With_Interrupt, which only
+   --  an in interface argument can have (Rose #1579). The caller can send
+   --  the signal cap for the Interrupt of the process that serves the
+   --  interface, as an optional cap after the argument's own, and the
+   --  command is passed it, or the null cap, as a Capability named after
+   --  the argument, with "_Interrupt". A front end gives it to the
+   --  console while the interface runs a line, so that Ctrl-C reaches the
+   --  process that runs it. The metadata says "interrupt cap N".
+
    function Defaults_To_Standard_Input
      (Item : Idle.Syntax.Argument)
       return Boolean;
@@ -182,6 +194,10 @@ package Idle.Commands is
       --  word that says which of them its cap is for: 0 for the first, N
       --  for the Nth after it (Rose ADR 0012, section 6). It is the
       --  argument's own data word, in declaration order with the others.
+      Interrupt : Place := (Kind => No_Place, others => <>);
+      --  For an argument that Passes_Interrupt, the cap after its own: the
+      --  signal cap for the Interrupt of the process that serves it, or
+      --  the null cap (Rose #1579).
    end record;
 
    package Placed_Vectors is
@@ -197,6 +213,10 @@ package Idle.Commands is
    function Selector_Name (Placed : Placed_Argument) return String
    is (Launch_Name (Placed) & "'Selector");
    --  The name of the selector word of Placed in that manifest.
+
+   function Interrupt_Name (Placed : Placed_Argument) return String
+   is (Launch_Name (Placed) & "'Interrupt");
+   --  The name of the Interrupt cap of Placed in that manifest.
 
    function Signature
      (Item : Idle.Syntax.Interface_Declaration)

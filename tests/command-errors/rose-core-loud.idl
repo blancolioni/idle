@@ -1,0 +1,14 @@
+--  With_Interrupt on arguments that no one process serves (Rose #1579).
+
+command Rose.Core.Loud
+is
+   Count : Natural := 1
+     with Help           => "not an interface",
+          With_Interrupt => True;
+   Back : out Directory
+     with Help           => "an out interface",
+          With_Interrupt => True;
+   Either : in File or Writable_File
+     with Help           => "a list of interfaces",
+          With_Interrupt;
+end Rose.Core.Loud;
