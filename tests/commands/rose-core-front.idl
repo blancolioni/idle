@@ -1,0 +1,13 @@
+--  A front end (Rose #1579): the caller can send the Interrupt of the
+--  process that serves Target, as an optional cap after Target's, and the
+--  main passes it to the command as Target_Interrupt, or the null cap.
+
+command Rose.Core.Front
+  with Summary => "Run lines with an interpreter."
+is
+   Target : in Directory
+     with Help           => "what runs each line",
+          With_Interrupt => True;
+   Home : in Directory
+     with Help => "where it starts";
+end Rose.Core.Front;

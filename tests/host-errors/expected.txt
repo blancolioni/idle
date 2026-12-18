@@ -18,3 +18,5 @@ commands/rose-core-replace.idl:7:1: error: a replaceable command can't be built 
 commands/rose-core-replace.idl:7:1: error: role Create_Endpoint: the host target has no system caps
 commands/rose-core-replace.idl:7:1: error: role Cap_Set_Service: interface Constructor has no host backing
 commands/rose-core-replace.idl:12:4: error: argument Result: the host target has no out or in out arguments yet
+commands/rose-core-front.idl:8:4: error: argument Target: the host target has no signal caps
+commands/rose-core-front.idl:11:4: error: argument Home: interface Directory has no host backing

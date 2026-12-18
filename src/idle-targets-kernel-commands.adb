@@ -128,6 +128,9 @@ package body Idle.Targets.Kernel.Commands is
             elsif Placed.System /= No_System_Cap then
                Error (Position,
                       Subject & ": the host target has no system caps");
+            elsif Placed.Interrupt.Kind in Idle.Commands.Cap_Place then
+               Error (Position,
+                      Subject & ": the host target has no signal caps");
             elsif Argument.Mode /= In_Mode then
                Error (Position,
                       Subject & ": the host target has no out or in out"
@@ -294,6 +297,17 @@ package body Idle.Targets.Kernel.Commands is
                         F.New_Name ("Natural"),
                         Default => Literal (0)));
                end if;
+
+               --  The Interrupt of the process that serves it, if the
+               --  caller has it (Rose #1579).
+
+               if Placed.Interrupt.Kind = Cap_Place then
+                  List.Append
+                    (F.New_Parameter
+                       (To_String (Argument.Name) & "_Interrupt",
+                        F.New_Name (Cap_Type),
+                        Default => F.New_Name (Null_Cap)));
+               end if;
             end;
          end loop;
          if Replaceable then
@@ -381,6 +395,15 @@ package body Idle.Targets.Kernel.Commands is
                    F.New_String_Literal
                      (Idle.Commands.Selector_Name (Placed)),
                    F.New_Name (Argument_Name & "_Selector")]);
+            end if;
+
+            if Placed.Interrupt.Kind = Cap_Place then
+               Statement
+                 (Arguments, "Optional_Cap_Argument",
+                  [Call_Node,
+                   F.New_String_Literal
+                     (Idle.Commands.Interrupt_Name (Placed)),
+                   F.New_Name (Argument_Name & "_Interrupt")]);
             end if;
 
             case Answer.Kind is
@@ -1615,6 +1638,10 @@ package body Idle.Targets.Kernel.Commands is
                if Idle.Commands.Is_Passed_As_Interface (Argument) then
                   Line ("as-interface", "true");
                end if;
+               if Placed.Interrupt.Kind = Cap_Place then
+                  Line ("interrupt",
+                        "cap" & Natural'Image (Placed.Interrupt.Index));
+               end if;
                Line ("help",
                      Idle.Commands.Aspect
                        (Argument.Aspects, "Help",
@@ -1643,6 +1670,23 @@ package body Idle.Targets.Kernel.Commands is
                else
                   Add_Value (Placed);
                end if;
+            end if;
+
+            --  The Interrupt of the process that serves the interface, or
+            --  the null cap if the caller sent none (Rose #1579).
+
+            if Placed.Interrupt.Kind = Cap_Place and then not Host then
+               Spec_Context.Add ("Rose.Capabilities");
+               Arguments.Append
+                 (F.New_Named
+                    (Argument_Name & "_Interrupt",
+                     F.New_Call
+                       (Launch & "Cap_Argument",
+                        [Call_Node, Literal (Placed.Interrupt.Index)])));
+               Parameters.Append
+                 (F.New_Parameter
+                    (Argument_Name & "_Interrupt",
+                     F.New_Name ("Rose.Capabilities.Capability")));
             end if;
 
             --  A category grants nothing: it is for Petal, which reads the
@@ -1732,6 +1776,9 @@ package body Idle.Targets.Kernel.Commands is
             for Placed of Signature loop
                if Placed.Where.Kind = Cap_Place then
                   Index := Natural'Max (Index, Placed.Where.Index + 1);
+               end if;
+               if Placed.Interrupt.Kind = Cap_Place then
+                  Index := Natural'Max (Index, Placed.Interrupt.Index + 1);
                end if;
             end loop;
 
@@ -1961,6 +2008,17 @@ package body Idle.Targets.Kernel.Commands is
                            (Idle.Commands.Selector_Name (Placed)),
                          Literal (Placed.Selector.Index),
                          Literal (0)])));
+            end if;
+
+            if Placed.Interrupt.Kind = Cap_Place then
+               Declares.Append
+                 (F.New_Call_Statement
+                    (F.New_Call
+                       (Launch & "Declare_Cap",
+                        [Call_Node,
+                         F.New_String_Literal
+                           (Idle.Commands.Interrupt_Name (Placed)),
+                         Literal (Placed.Interrupt.Index)])));
             end if;
          end;
       end loop;

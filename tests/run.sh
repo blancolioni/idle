@@ -102,6 +102,7 @@ fi
 
 commands="rose-core.ads rose-core-echo.ads rose-core-echo_main.adb
 rose-core-quiet.ads rose-core-quiet_main.adb rose-core-quiet_metadata.ads
+rose-core-front.ads rose-core-front_main.adb rose-core-front_metadata.ads
 rose-core-echo_metadata.ads rose-core-head.ads rose-core-head_main.adb
 rose-core-head_metadata.ads rose-core-copy.ads rose-core-copy_main.adb
 rose-core-copy_metadata.ads rose-core-serve.ads rose-core-serve_main.adb
@@ -180,6 +181,8 @@ rose-core-touch_metadata.ads rose-core-replace.ads
 rose-core-replace_main.adb rose-core-replace_metadata.ads
 rose-core-quiet.ads rose-core-quiet_main.adb rose-core-quiet_metadata.ads
 rose-core-quiet_client.ads rose-core-quiet_client.adb
+rose-core-front.ads rose-core-front_main.adb rose-core-front_metadata.ads
+rose-core-front_client.ads rose-core-front_client.adb
 rose-core-echo_client.ads rose-core-echo_client.adb
 rose-core-head_client.ads rose-core-head_client.adb
 rose-core-copy_client.ads rose-core-copy_client.adb
@@ -194,7 +197,8 @@ if $idle --target user -I commands -I rose -o output/user \
      commands/rose-core-head.idl commands/rose-core-copy.idl \
      commands/rose-core-serve.idl commands/rose-core-show.idl \
      commands/rose-core-touch.idl commands/rose-core-replace.idl \
-     commands/rose-core-quiet.idl user-commands/rose-core-edit.idl; then
+     commands/rose-core-quiet.idl commands/rose-core-front.idl \
+     user-commands/rose-core-edit.idl; then
   for file in $user_commands; do
     if diff -u "expected-user/$file" "output/user/$file"; then
       pass "user $file"
@@ -312,7 +316,8 @@ mkdir output/host/errors
 if $idle --target host --host-backings host-backings.txt -I commands \
      -I rose -o output/host/errors commands/rose-core-show.idl \
      commands/rose-core-copy.idl commands/rose-core-serve.idl \
-     commands/rose-core-replace.idl 2> output/diagnostics.txt; then
+     commands/rose-core-replace.idl commands/rose-core-front.idl \
+     2> output/diagnostics.txt; then
   fail "host target errors (expected errors)"
 elif diff -u host-errors/expected.txt output/diagnostics.txt \
      && [ -z "$(ls output/host/errors)" ]; then
@@ -739,7 +744,7 @@ fi
 # Commands, packages and roles that break the rules. Each command finds
 # its package beside it, in command-errors/, and its roles in commands/.
 
-if $idle --target kernel -I commands -I rose -I groups -o output      command-errors/rose-core-bad.idl command-errors/nowhere-thing.idl      command-errors/bad_role.idl command-errors/bad_category.idl command-errors/rose-core-modes.idl      command-errors/rose-core-unserved.idl      command-errors/rose-core-lists.idl      command-errors/rose-core-optional.idl command-errors/optional_role.idl      command-errors/grouped_log.idl command-errors/bad_library.idl      command-errors/library_category.idl command-errors/library_parents.idl      command-errors/library_type.idl command-errors/rose-core-noisy.idl command-errors/rose-core.idl 2> output/diagnostics.txt; then
+if $idle --target kernel -I commands -I rose -I groups -o output      command-errors/rose-core-bad.idl command-errors/nowhere-thing.idl      command-errors/bad_role.idl command-errors/bad_category.idl command-errors/rose-core-modes.idl      command-errors/rose-core-unserved.idl      command-errors/rose-core-lists.idl      command-errors/rose-core-optional.idl command-errors/optional_role.idl      command-errors/grouped_log.idl command-errors/bad_library.idl      command-errors/library_category.idl command-errors/library_parents.idl      command-errors/library_type.idl command-errors/rose-core-noisy.idl command-errors/rose-core-loud.idl command-errors/rose-core.idl 2> output/diagnostics.txt; then
   fail "command errors (expected errors)"
 elif diff -u command-errors/expected.txt output/diagnostics.txt; then
   pass "command errors"
