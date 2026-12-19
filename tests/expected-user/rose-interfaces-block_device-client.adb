@@ -98,7 +98,7 @@ package body Rose.Interfaces.Block_Device.Client is
           (Rose.System_Calls.Get_Word_64 (Params, 0));
       Block_Size :=
         Rose.Interfaces.Block_Device.Block_Size_Type
-          (Rose.System_Calls.Get_Word_32 (Params, 2));
+          (Rose.System_Calls.Get_Word (Params, 2));
    end Get_Parameters;
 
    -------------------------

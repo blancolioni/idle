@@ -385,7 +385,7 @@ package body Rose.Interfaces.Items.Server is
             Object    : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index     : constant Rose.Words.Word :=
-              Rose.System_Calls.Get_Word_32 (Parameters, 0);
+              Rose.System_Calls.Get_Word (Parameters, 0);
             Key_Item  : constant Rose.System_Calls.Buffer_Item :=
               Rose.System_Calls.Get_Buffer_Item (Parameters, 1);
             Key       : String (1 .. Natural (Key_Item.Length))

@@ -398,7 +398,7 @@ package body Rose.Interfaces.Measures.Counter.Client is
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Measures.Counter.Value";
       end if;
-      return Rose.System_Calls.Get_Word_32 (Params, 0);
+      return Rose.System_Calls.Get_Word (Params, 0);
    end Value;
 
 end Rose.Interfaces.Measures.Counter.Client;

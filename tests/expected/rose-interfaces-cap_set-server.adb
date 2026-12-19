@@ -146,7 +146,7 @@ package body Rose.Interfaces.Cap_Set.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Index  : constant Positive :=
-        Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+        Positive (Rose.System_Calls.Get_Word (Parameters, 0));
       Result : constant Rose.Capabilities.Capability :=
         Local_Get_Cap (Parameters.Identifier, Index);
    begin

@@ -1367,7 +1367,7 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
    is
       Size : constant System.Storage_Elements.Storage_Count :=
         System.Storage_Elements.Storage_Count
-          (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+          (Rose.System_Calls.Get_Word (Parameters, 0));
    begin
       Local_Truncate (Parameters.Identifier, Size);
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);

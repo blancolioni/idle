@@ -1594,7 +1594,7 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
               Find (Server_Context, Parameters.Identifier);
             Size   : constant System.Storage_Elements.Storage_Count :=
               System.Storage_Elements.Storage_Count
-                (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+                (Rose.System_Calls.Get_Word (Parameters, 0));
          begin
             if Object = null then
                Rose.System_Calls.Initialize_Reply

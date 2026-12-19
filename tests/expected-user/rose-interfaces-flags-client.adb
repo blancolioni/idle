@@ -238,7 +238,7 @@ package body Rose.Interfaces.Flags.Client is
          raise Rose.Interfaces.Objects.Invocation_Error with "Flags.Query";
       end if;
       Trusted := Rose.System_Calls.Get_Word_32 (Params, 0) /= 0;
-      Count := Natural (Rose.System_Calls.Get_Word_32 (Params, 1));
+      Count := Natural (Rose.System_Calls.Get_Word (Params, 1));
    end Query;
 
    ------------

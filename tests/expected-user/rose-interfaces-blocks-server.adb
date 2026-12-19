@@ -262,7 +262,7 @@ package body Rose.Interfaces.Blocks.Server is
             Object : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index  : constant Positive :=
-              Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+              Positive (Rose.System_Calls.Get_Word (Parameters, 0));
             Data   : Ada.Streams.Stream_Element_Array
               (1 .. Ada.Streams.Stream_Element_Offset
                  (Rose.Invocation.Sent_Buffer_Length (Parameters)))

@@ -78,7 +78,7 @@ package body Rose.Interfaces.Meter.Client is
          Last_Error := Params.Control.Error;
       end if;
       return Rose.Interfaces.Core.Units.Unit_Kind'Val
-        (Rose.System_Calls.Get_Word_32 (Params, 0));
+        (Rose.System_Calls.Get_Word (Params, 0));
    end Kind;
 
    ----------

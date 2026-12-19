@@ -523,7 +523,7 @@ package body Rose.Interfaces.Signed.Server is
             Object : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index  : constant Rose.Words.Word :=
-              Rose.System_Calls.Get_Word_32 (Parameters, 0);
+              Rose.System_Calls.Get_Word (Parameters, 0);
             X      : Standard.Interfaces.Integer_32;
             Y      : Standard.Interfaces.Integer_32;
             Count  : Natural;

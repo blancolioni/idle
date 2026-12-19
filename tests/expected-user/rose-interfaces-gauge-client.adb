@@ -454,7 +454,7 @@ package body Rose.Interfaces.Gauge.Client is
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Gauge.Value";
       end if;
-      return Rose.System_Calls.Get_Word_32 (Params, 0);
+      return Rose.System_Calls.Get_Word (Params, 0);
    end Value;
 
 end Rose.Interfaces.Gauge.Client;

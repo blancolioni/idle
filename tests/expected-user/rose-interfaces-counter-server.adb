@@ -425,7 +425,7 @@ package body Rose.Interfaces.Counter.Server is
             Object : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             By     : constant Rose.Words.Word :=
-              Rose.System_Calls.Get_Word_32 (Parameters, 0);
+              Rose.System_Calls.Get_Word (Parameters, 0);
          begin
             if Object = null then
                Rose.System_Calls.Initialize_Reply

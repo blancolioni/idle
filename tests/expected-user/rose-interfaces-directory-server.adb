@@ -288,7 +288,7 @@ package body Rose.Interfaces.Directory.Server is
             Object : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index  : constant Positive :=
-              Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+              Positive (Rose.System_Calls.Get_Word (Parameters, 0));
             Result : Rose.Interfaces.Directory.File_Kind;
          begin
             if Object = null then
@@ -333,7 +333,7 @@ package body Rose.Interfaces.Directory.Server is
             Object : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index  : constant Positive :=
-              Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+              Positive (Rose.System_Calls.Get_Word (Parameters, 0));
             Last   : Natural := 0;
             Result : String
               (1 .. Natural (Rose.Invocation.Sent_Buffer_Length (Parameters)))
@@ -382,7 +382,7 @@ package body Rose.Interfaces.Directory.Server is
             Object : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index  : constant Positive :=
-              Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+              Positive (Rose.System_Calls.Get_Word (Parameters, 0));
             Result : System.Storage_Elements.Storage_Count;
          begin
             if Object = null then
@@ -469,7 +469,7 @@ package body Rose.Interfaces.Directory.Server is
             Object : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index  : constant Positive :=
-              Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+              Positive (Rose.System_Calls.Get_Word (Parameters, 0));
          begin
             if Object = null then
                Rose.System_Calls.Initialize_Reply
@@ -691,7 +691,7 @@ package body Rose.Interfaces.Directory.Server is
             Object : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index  : constant Positive :=
-              Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+              Positive (Rose.System_Calls.Get_Word (Parameters, 0));
          begin
             if Object = null then
                Rose.System_Calls.Initialize_Reply

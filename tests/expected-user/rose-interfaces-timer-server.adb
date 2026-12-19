@@ -243,7 +243,7 @@ package body Rose.Interfaces.Timer.Server is
             Object       : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Milliseconds : constant Rose.Words.Word :=
-              Rose.System_Calls.Get_Word_32 (Parameters, 0);
+              Rose.System_Calls.Get_Word (Parameters, 0);
             Cap          : constant Rose.Capabilities.Capability :=
               Rose.Invocation.Sent_Cap (Parameters, 0);
          begin

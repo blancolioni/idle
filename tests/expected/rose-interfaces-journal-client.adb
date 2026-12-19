@@ -383,7 +383,7 @@ package body Rose.Interfaces.Journal.Client is
          Last_Error := Params.Control.Error;
       end if;
       return System.Storage_Elements.Storage_Count
-        (Rose.System_Calls.Get_Word_32 (Params, 0));
+        (Rose.System_Calls.Get_Word (Params, 0));
    end Size;
 
    --------------

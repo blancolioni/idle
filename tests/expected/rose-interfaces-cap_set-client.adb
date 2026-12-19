@@ -124,7 +124,7 @@ package body Rose.Interfaces.Cap_Set.Client is
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
       end if;
-      return Natural (Rose.System_Calls.Get_Word_32 (Params, 0));
+      return Natural (Rose.System_Calls.Get_Word (Params, 0));
    end Length;
 
    ----------

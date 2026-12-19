@@ -140,7 +140,7 @@ package body Rose.Interfaces.Listing.Client is
             Received'Address);
          Info := Rose.Interfaces.Listing.Decode (Received);
       end;
-      Count := Natural (Rose.System_Calls.Get_Word_32 (Params, 1));
+      Count := Natural (Rose.System_Calls.Get_Word (Params, 1));
    end Get;
 
    -----------------

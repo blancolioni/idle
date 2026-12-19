@@ -751,7 +751,7 @@ package body Rose.Interfaces.Gauge.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       By : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 0);
+        Rose.System_Calls.Get_Word (Parameters, 0);
    begin
       Local_Increment (Parameters.Identifier, By);
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
@@ -777,7 +777,7 @@ package body Rose.Interfaces.Gauge.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Label : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 0);
+        Rose.System_Calls.Get_Word (Parameters, 0);
    begin
       Local_Set_Label (Parameters.Identifier, Label);
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);

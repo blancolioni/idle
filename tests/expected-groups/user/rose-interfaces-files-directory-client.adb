@@ -56,7 +56,7 @@ package body Rose.Interfaces.Files.Directory.Client is
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Files.Directory.Entry_Count";
       end if;
-      return Natural (Rose.System_Calls.Get_Word_32 (Params, 0));
+      return Natural (Rose.System_Calls.Get_Word (Params, 0));
    end Entry_Count;
 
    --------------

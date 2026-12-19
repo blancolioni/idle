@@ -172,7 +172,7 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Last :=
         System.Storage_Elements.Storage_Count
-          (Rose.System_Calls.Get_Word_32 (Params, 0));
+          (Rose.System_Calls.Get_Word (Params, 0));
    end Read;
 
    -------------

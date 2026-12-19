@@ -370,7 +370,7 @@ package body Rose.Interfaces.Meter.Client is
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error with "Meter.Value";
       end if;
-      return Rose.System_Calls.Get_Word_32 (Params, 0);
+      return Rose.System_Calls.Get_Word (Params, 0);
    end Value;
 
 end Rose.Interfaces.Meter.Client;

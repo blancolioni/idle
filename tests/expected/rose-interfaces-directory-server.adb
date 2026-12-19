@@ -265,7 +265,7 @@ package body Rose.Interfaces.Directory.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Index  : constant Positive :=
-        Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+        Positive (Rose.System_Calls.Get_Word (Parameters, 0));
       Result : constant Rose.Interfaces.Directory.File_Kind :=
         Local_Directory_Entry_Kind (Parameters.Identifier, Index);
    begin
@@ -283,7 +283,7 @@ package body Rose.Interfaces.Directory.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Index  : constant Positive :=
-        Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+        Positive (Rose.System_Calls.Get_Word (Parameters, 0));
       Last   : Natural := 0;
       Result : String
         (1 .. Natural (Rose.Invocation.Sent_Buffer_Length (Parameters)))
@@ -302,7 +302,7 @@ package body Rose.Interfaces.Directory.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Index  : constant Positive :=
-        Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+        Positive (Rose.System_Calls.Get_Word (Parameters, 0));
       Result : constant System.Storage_Elements.Storage_Count :=
         Local_Directory_Entry_Size (Parameters.Identifier, Index);
    begin
@@ -335,7 +335,7 @@ package body Rose.Interfaces.Directory.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Index  : constant Positive :=
-        Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+        Positive (Rose.System_Calls.Get_Word (Parameters, 0));
       Result : constant Rose.Capabilities.Capability :=
         Local_Get_Directory (Parameters.Identifier, Index);
    begin
@@ -566,7 +566,7 @@ package body Rose.Interfaces.Directory.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Index  : constant Positive :=
-        Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+        Positive (Rose.System_Calls.Get_Word (Parameters, 0));
       Result : constant Rose.Capabilities.Capability :=
         Local_Get_Ordinary_File (Parameters.Identifier, Index);
    begin
