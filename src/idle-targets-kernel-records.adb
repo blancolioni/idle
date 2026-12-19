@@ -3,6 +3,7 @@ with Ada.Strings.Unbounded;
 
 with Syn.Units;
 
+with Idle.Commands;
 with Idle.Diagnostics;
 with Idle.Endpoints;
 with Idle.Hierarchy;
@@ -352,7 +353,10 @@ package body Idle.Targets.Kernel.Records is
             else
                case Info.Category is
                   when Unknown =>
-                     Error (Field.Position, "unknown type " & Type_Name);
+                     Error (Field.Position,
+                            (if Idle.Commands.Is_Code_Point (Type_Name)
+                             then Idle.Commands.Code_Point_Only
+                             else "unknown type " & Type_Name));
                   when Capability_Value | Interface_Value =>
                      Error (Field.Position,
                             "field " & Name & " is a capability or an "

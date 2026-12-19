@@ -1,0 +1,10 @@
+--  A filter that reads and writes Code_Point, with text on standard
+--  error (idle#177).
+
+command Rose.Core.Upper
+  : Standard_Input (Code_Point),
+    Standard_Output (Code_Point),
+    Standard_Error
+  with Summary => "Write standard input in upper case."
+is
+end Rose.Core.Upper;

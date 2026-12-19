@@ -3,6 +3,11 @@ typed-roles/errors/rose-core-not_stream.idl:3:1: error: Standard_IO is not a str
 typed-roles/errors/rose-core-no_record.idl:3:1: error: unknown record Catalogue.Missing
 typed-roles/errors/rose-core-no_record.idl:3:1: error: Catalogue.Count is not a record
 typed-roles/errors/rose-core-defaulted.idl:7:30: error: Source can't default to Standard_Input, which carries Catalogue.Item_Info records
+typed-roles/errors/rose-core-misused.idl:8:4: error: Code_Point is a stream element only, as in Standard_Output (Code_Point) or Stream_Reader (Code_Point)
+typed-roles/errors/rose-core-misused.idl:10:4: error: Source carries Code_Point, so it defaults to Standard_Input or Standard_Output
+typed-roles/errors/rose-core-misused.idl:12:29: error: Again can't default to Standard_Input, which carries Code_Point
 typed-roles/errors/role_record.idl:3:36: error: only a command's role can name a record
 typed-roles/errors/rose-core-noisy.idl:4:1: error: role Standard_Error: the host target has no standard error that carries records
 typed-roles/rose-core-index.idl:3:1: error: a stream that carries records needs the user or host target
+typed-roles/rose-core-say.idl:4:1: error: a stream of Code_Point needs the user or host target
+typed-roles/rose-core-chars.idl:4:1: error: a stream of Code_Point needs the user or host target

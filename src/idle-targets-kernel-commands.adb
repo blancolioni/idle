@@ -965,11 +965,16 @@ package body Idle.Targets.Kernel.Commands is
               and then Type_Parameter /= ""
               and then Idle.Names.Key (Carried)
                          = Idle.Names.Key (Type_Parameter);
+            Is_Code_Point    : constant Boolean :=
+              not Is_Generic and then Idle.Commands.Is_Code_Point (Carried);
+            --  A stream of the built-in element Code_Point, whose list has
+            --  no header and no type id (idle#177).
             Record_Interface : Idle.Syntax.Interface_Declaration;
             Record_Type      : Idle.Syntax.Type_Declaration;
             Typed            : constant Boolean :=
               Carried /= ""
               and then (Is_Generic
+                        or else Is_Code_Point
                         or else Idle.Commands.Find_Record
                                   (Item, Carried,
                                    Record_Interface, Record_Type));
@@ -980,14 +985,15 @@ package body Idle.Targets.Kernel.Commands is
 
             function Carried_Text return String
             is (if Is_Generic then Type_Parameter
+                elsif Is_Code_Point then "Code_Point"
                 else To_String (Record_Interface.Name) & "."
                      & To_String (Record_Type.Name) & " "
                      & Idle.Endpoints.Image
                          (Idle.Endpoints.Record_Id
                             (Record_Interface, Record_Type)));
             --  What a stream carries, for the metadata: the type
-            --  parameter, or the record's name and type id, so that the
-            --  shell can check a pipeline before it runs.
+            --  parameter, Code_Point, or the record's name and type id,
+            --  so that the shell can check a pipeline before it runs.
 
             function Record_Line return String
             is (if Typed then " " & Carried_Text else "");
@@ -1374,7 +1380,17 @@ package body Idle.Targets.Kernel.Commands is
                Stream_Type : constant String :=
                  Instance & (if Is_Input then ".Cursor" else ".Writer");
             begin
-               if not Is_Generic then
+               if Is_Code_Point then
+
+                  --  A stream of Code_Point is Rose.Lists.Code_Points,
+                  --  which packs it as UTF-8 (idle#177).
+
+                  Streams_Context.Add ("Rose.Lists.Code_Points");
+                  Instances.Append
+                    (F.New_Raw
+                       ("package " & Argument_Name
+                        & " renames Rose.Lists.Code_Points;"));
+               elsif not Is_Generic then
                   declare
                      Codecs  : constant String :=
                        "Rose.Interfaces."

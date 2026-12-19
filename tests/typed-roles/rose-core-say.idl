@@ -1,0 +1,9 @@
+--  A command whose standard output is a stream of Code_Point, packed as
+--  UTF-8 (idle#177).
+
+command Rose.Core.Say : Standard_Output (Code_Point)
+  with Summary => "Say something."
+is
+   Count : Natural := 1
+     with Help => "the number of times to say it";
+end Rose.Core.Say;

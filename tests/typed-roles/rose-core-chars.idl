@@ -1,0 +1,11 @@
+--  Stream arguments that carry Code_Point, defaulting to the standard
+--  streams (idle#177).
+
+command Rose.Core.Chars
+  with Summary => "Count the characters of a text."
+is
+   Input : in Stream_Reader (Code_Point) := Standard_Input
+     with Help => "the text, or standard input";
+   Output : in Stream_Writer (Code_Point) := Standard_Output
+     with Help => "where to write the count, or standard output";
+end Rose.Core.Chars;

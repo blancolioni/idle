@@ -424,7 +424,9 @@ package body Idle.Targets.Kernel is
             begin
                if Info.Category = Unknown then
                   Error (Member.File_Name, Parameter.Position,
-                         "unknown type " & Type_Name);
+                         (if Idle.Commands.Is_Code_Point (Type_Name)
+                          then Idle.Commands.Code_Point_Only
+                          else "unknown type " & Type_Name));
                elsif Info.Category = Record_Value
                  and then Target = Kernel_Target
                then
@@ -481,7 +483,9 @@ package body Idle.Targets.Kernel is
                case Info.Category is
                   when Unknown =>
                      Error (Member.File_Name, Subprogram.Position,
-                            "unknown type " & Type_Name);
+                            (if Idle.Commands.Is_Code_Point (Type_Name)
+                             then Idle.Commands.Code_Point_Only
+                             else "unknown type " & Type_Name));
                   when Storage_Value =>
                      Error (Member.File_Name, Subprogram.Position,
                             Unsupported_Text ("results of type " & Type_Name));
@@ -798,6 +802,18 @@ package body Idle.Targets.Kernel is
                         & " clients are tagged types");
                   end if;
                end loop;
+            elsif Target = Kernel_Target
+              and then Idle.Commands.Carries_Code_Point (Item)
+            then
+
+               --  A stream of Code_Point needs its UTF-8 codec, in
+               --  Rose.Lists.Code_Points, which the kernel target doesn't
+               --  have (idle#177).
+
+               Idle.Diagnostics.Error
+                 (To_String (Item.File_Name),
+                  Item.Position.Line, Item.Position.Column,
+                  "a stream of Code_Point needs the user or host target");
             elsif Target = Kernel_Target
               and then Idle.Commands.Is_Typed (Item)
             then

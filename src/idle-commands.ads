@@ -247,7 +247,26 @@ package Idle.Commands is
                   Argument.Carries /= Null_Unbounded_String
                   or else Argument.Field_Of /= Null_Unbounded_String));
    --  True if the command Item names a record for one of its roles or
-   --  arguments, or has a type parameter (idle#142).
+   --  arguments, or has a type parameter (idle#142). A stream of
+   --  Code_Point is typed too (idle#177).
+
+   function Is_Code_Point (Name : String) return Boolean;
+   --  True if Name, which names what a stream carries, is the built-in
+   --  element Code_Point: a Unicode scalar value, packed as UTF-8, with
+   --  no list header (Rose ADR 0013, section 3; ADR 0048, section 5;
+   --  idle#177). It is a stream element only, so anywhere else it is not
+   --  a type.
+
+   Code_Point_Only : constant String :=
+     "Code_Point is a stream element only, as in Standard_Output"
+     & " (Code_Point) or Stream_Reader (Code_Point)";
+   --  The error for Code_Point used as any other type.
+
+   function Carries_Code_Point
+     (Item : Idle.Syntax.Interface_Declaration)
+      return Boolean;
+   --  True if a role or an argument of the command Item is a stream of
+   --  Code_Point.
 
    function View_Argument_Name
      (Item : Idle.Syntax.Interface_Declaration)
