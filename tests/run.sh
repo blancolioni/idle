@@ -536,18 +536,30 @@ fi
 
 # Typed roles (Rose #1216): commands whose standard streams carry the
 # records of typed-roles/catalogue.idl, for the user and host targets,
-# and what is refused.
+# and what is refused. Say, Upper and Chars have streams of Code_Point
+# instead (idle#177).
 
 typed_user="rose-core-index.ads rose-core-index_main.adb
 rose-core-index_metadata.ads rose-core-index_streams.ads
 rose-core-index_client.ads rose-core-index_client.adb rose-core-sift.ads
 rose-core-sift_main.adb rose-core-sift_metadata.ads
 rose-core-sift_streams.ads rose-core-sift_client.ads
-rose-core-sift_client.adb"
+rose-core-sift_client.adb rose-core-say.ads rose-core-say_main.adb
+rose-core-say_metadata.ads rose-core-say_streams.ads rose-core-say_client.ads
+rose-core-say_client.adb rose-core-upper.ads rose-core-upper_main.adb
+rose-core-upper_metadata.ads rose-core-upper_streams.ads
+rose-core-upper_client.ads rose-core-upper_client.adb rose-core-chars.ads
+rose-core-chars_main.adb rose-core-chars_metadata.ads
+rose-core-chars_streams.ads rose-core-chars_client.ads
+rose-core-chars_client.adb"
 typed_host="rose-core-index.ads rose-core-index_main.adb
 rose-core-index_metadata.ads rose-core-index_streams.ads rose-core-sift.ads
 rose-core-sift_main.adb rose-core-sift_metadata.ads
-rose-core-sift_streams.ads"
+rose-core-sift_streams.ads rose-core-say.ads rose-core-say_main.adb
+rose-core-say_metadata.ads rose-core-say_streams.ads rose-core-upper.ads
+rose-core-upper_main.adb rose-core-upper_metadata.ads
+rose-core-upper_streams.ads rose-core-chars.ads rose-core-chars_main.adb
+rose-core-chars_metadata.ads rose-core-chars_streams.ads"
 for target in user host; do
   rm -rf "output/typed-$target" && mkdir -p "output/typed-$target"
   if [ $target = user ]; then files=$typed_user; extra=""
@@ -555,7 +567,8 @@ for target in user host; do
   # shellcheck disable=SC2086
   if $idle --target $target $extra -I commands -I rose -I typed-roles \
        -o "output/typed-$target" typed-roles/rose-core-index.idl \
-       typed-roles/rose-core-sift.idl; then
+       typed-roles/rose-core-sift.idl typed-roles/rose-core-say.idl \
+       typed-roles/rose-core-upper.idl typed-roles/rose-core-chars.idl; then
     for file in $files; do
       if diff -u "typed-roles/expected-$target/$file" \
            "output/typed-$target/$file"; then
@@ -579,12 +592,15 @@ done
   $idle --target user -I commands -I rose -I typed-roles -o output/typed-user \
     typed-roles/errors/rose-core-not_stream.idl \
     typed-roles/errors/rose-core-no_record.idl \
-    typed-roles/errors/rose-core-defaulted.idl
+    typed-roles/errors/rose-core-defaulted.idl \
+    typed-roles/errors/rose-core-misused.idl
   $idle --syntax-only typed-roles/errors/role_record.idl
   $idle --target host --host-backings host-backings.txt -I commands -I rose \
     -I typed-roles -o output/typed-host typed-roles/errors/rose-core-noisy.idl
   $idle --target kernel -I commands -I rose -I typed-roles -o output/typed-host \
     typed-roles/rose-core-index.idl
+  $idle --target kernel -I commands -I rose -I typed-roles -o output/typed-host \
+    typed-roles/rose-core-say.idl typed-roles/rose-core-chars.idl
 } 2> output/diagnostics.txt
 if diff -u typed-roles/errors/expected.txt output/diagnostics.txt; then
   pass "typed roles refused"
@@ -767,11 +783,13 @@ fi
 # What the user target cannot generate: a type with the name of the
 # object type, a subprogram with the name of a cap function, records that
 # break the rules (idle#113), defaults that do (idle#114), unit aspects
-# that do, and names that the canonical text functions take (idle#118).
+# that do, names that the canonical text functions take (idle#118), and
+# Code_Point anywhere but a stream (idle#177).
 
 if $idle --target user -I commands -I rose -o output \
      user-errors/clash.idl user-errors/cap_name.idl user-errors/records.idl \
      user-errors/defaults.idl user-errors/units.idl user-errors/texts.idl \
+     user-errors/code_points.idl \
      2> output/diagnostics.txt; then
   fail "user target errors (expected errors)"
 elif diff -u user-errors/expected.txt output/diagnostics.txt; then

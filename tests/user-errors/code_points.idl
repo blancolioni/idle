@@ -1,0 +1,13 @@
+--  Code_Point is a stream element only (idle#177): not a parameter, a
+--  result or a field.
+
+interface Code_Points is
+
+   type Letter is record
+      Value : Code_Point;
+   end record;
+
+   procedure Put (Item : Code_Point);
+   function Get return Code_Point;
+
+end Code_Points;

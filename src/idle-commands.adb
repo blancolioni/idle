@@ -218,12 +218,17 @@ package body Idle.Commands is
 
                case Kind is
                   when Other_Argument =>
-                     Error (Argument.Position,
-                            "unknown type "
-                            & To_String (Argument.Of_Type.Name)
-                            & ": an argument is a Boolean, Natural,"
-                            & " Positive, String, String_List or"
-                            & " interface");
+                     if Is_Code_Point (To_String (Argument.Of_Type.Name))
+                     then
+                        Error (Argument.Position, Code_Point_Only);
+                     else
+                        Error (Argument.Position,
+                               "unknown type "
+                               & To_String (Argument.Of_Type.Name)
+                               & ": an argument is a Boolean, Natural,"
+                               & " Positive, String, String_List or"
+                               & " interface");
+                     end if;
                   when Interface_Argument =>
                      if Defaults_To_Standard_Stream (Argument) then
                         Check_Standard_Stream (Argument);
@@ -558,12 +563,17 @@ package body Idle.Commands is
                   null;
                elsif not Is_In and then not Is_Out then
                   Error (Argument.Position,
-                         Name & " carries records, so it defaults to"
+                         Name & " carries "
+                         & (if Is_Code_Point (Carries) then "Code_Point"
+                            else "records")
+                         & ", so it defaults to"
                          & " Standard_Input or Standard_Output");
                elsif Is_Parameter (Carries) then
                   if Is_In then
                      Carrying_In := Carrying_In + 1;
                   end if;
+               elsif Is_Code_Point (Carries) then
+                  null;  --  A built-in element, and not a record.
                else
                   Check_Record (Argument.Position, Carries);
                end if;
@@ -769,6 +779,9 @@ package body Idle.Commands is
                Role        : Idle.Syntax.Interface_Declaration;
                Declaring   : Idle.Syntax.Interface_Declaration;
                Found       : Idle.Syntax.Type_Declaration;
+               Code_Point  : constant Boolean := Is_Code_Point (Record_Name);
+               --  A stream of the built-in element, which isn't a record
+               --  (idle#177).
             begin
                if Record_Name = ""
                  or else (Item.Type_Parameter /= Null_Unbounded_String
@@ -789,11 +802,14 @@ package body Idle.Commands is
                          Role_Name & " is not a stream role, so it names"
                          & " no record: only Standard_Input,"
                          & " Standard_Output and Standard_Error do");
-               elsif not Idle.Hierarchy.Find_Type
-                           (Item, Record_Name, Declaring, Found)
+               elsif not Code_Point
+                 and then not Idle.Hierarchy.Find_Type
+                                (Item, Record_Name, Declaring, Found)
                then
                   Error (Item.Position, "unknown record " & Record_Name);
-               elsif Found.Kind /= Idle.Syntax.Record_Type then
+               elsif not Code_Point
+                 and then Found.Kind /= Idle.Syntax.Record_Type
+               then
                   Error (Item.Position, Record_Name & " is not a record");
                elsif Same (To_String (Role.Arguments.First_Element.Name),
                            "Standard_Input")
@@ -803,8 +819,9 @@ package body Idle.Commands is
                         Error (Argument.Default.Position,
                                To_String (Argument.Name)
                                & " can't default to Standard_Input,"
-                               & " which carries " & Record_Name
-                               & " records");
+                               & " which carries "
+                               & (if Code_Point then "Code_Point"
+                                  else Record_Name & " records"));
                      end if;
                   end loop;
                end if;
@@ -1048,6 +1065,17 @@ package body Idle.Commands is
       end;
       return "";
    end Detail;
+
+   ------------------------
+   -- Carries_Code_Point --
+   ------------------------
+
+   function Carries_Code_Point
+     (Item : Idle.Syntax.Interface_Declaration)
+      return Boolean
+   is ((for some Name of Item.Parent_Records => Is_Code_Point (Name))
+       or else (for some Argument of Item.Arguments =>
+                  Is_Code_Point (To_String (Argument.Carries))));
 
    -----------------
    -- Find_Record --
@@ -1452,6 +1480,13 @@ package body Idle.Commands is
       end loop;
       return "";
    end Standard_Input_Of;
+
+   -------------------
+   -- Is_Code_Point --
+   -------------------
+
+   function Is_Code_Point (Name : String) return Boolean
+   is (Idle.Names.Key (Name) = "code_point");
 
    -------------------
    -- Stream_Record --

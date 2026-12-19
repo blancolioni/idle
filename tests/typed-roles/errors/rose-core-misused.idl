@@ -1,0 +1,14 @@
+--  Code_Point is a stream element only: not an argument's type, and a
+--  stream of it is a standard stream (idle#177). An argument can't
+--  default to a Standard_Input that carries it.
+
+command Rose.Core.Misused : Standard_Input (Code_Point)
+  with Summary => "Misused."
+is
+   Letter : Code_Point
+     with Help => "a letter";
+   Source : Stream_Reader (Code_Point)
+     with Help => "where to read";
+   Again : Stream_Reader := Standard_Input
+     with Help => "where to read again";
+end Rose.Core.Misused;
