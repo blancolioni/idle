@@ -217,7 +217,7 @@ package body Rose.Interfaces.Heap.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       New_Bound : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 0);
+        Rose.System_Calls.Get_Word (Parameters, 0);
    begin
       Local_Request_New_Bound (Parameters.Identifier, New_Bound);
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);

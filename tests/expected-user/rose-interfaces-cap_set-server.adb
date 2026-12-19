@@ -252,7 +252,7 @@ package body Rose.Interfaces.Cap_Set.Server is
             Object : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index  : constant Positive :=
-              Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+              Positive (Rose.System_Calls.Get_Word (Parameters, 0));
             Result : Rose.Capabilities.Capability;
          begin
             if Object = null then

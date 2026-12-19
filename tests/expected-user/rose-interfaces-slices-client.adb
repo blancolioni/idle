@@ -213,7 +213,7 @@ package body Rose.Interfaces.Slices.Client is
       end if;
       Offset :=
         Ada.Streams.Stream_Element_Offset
-          (Rose.System_Calls.Get_Word_32 (Params, 0));
+          (Rose.System_Calls.Get_Word (Params, 0));
    end Position;
 
    ----------
@@ -246,7 +246,7 @@ package body Rose.Interfaces.Slices.Client is
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Last :=
         Buffer'First - 1 + Ada.Streams.Stream_Element_Offset
-          (Rose.System_Calls.Get_Word_32 (Params, 0));
+          (Rose.System_Calls.Get_Word (Params, 0));
    end Read;
 
    ----------------
@@ -279,7 +279,7 @@ package body Rose.Interfaces.Slices.Client is
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Count :=
         Ada.Streams.Stream_Element_Count
-          (Rose.System_Calls.Get_Word_32 (Params, 0));
+          (Rose.System_Calls.Get_Word (Params, 0));
    end Read_Count;
 
    ------------------
@@ -313,7 +313,7 @@ package body Rose.Interfaces.Slices.Client is
       Rose.System_Calls.Copy_Received_Buffer (Data'Length, Data'Address);
       Last :=
         Data'First - 1 + System.Storage_Elements.Storage_Offset
-          (Rose.System_Calls.Get_Word_32 (Params, 0));
+          (Rose.System_Calls.Get_Word (Params, 0));
    end Read_Storage;
 
    ----------------

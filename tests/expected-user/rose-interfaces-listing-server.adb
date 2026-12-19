@@ -264,7 +264,7 @@ package body Rose.Interfaces.Listing.Server is
             Object        : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index         : constant Natural :=
-              Natural (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+              Natural (Rose.System_Calls.Get_Word (Parameters, 0));
             Result_Buffer : System.Storage_Elements.Storage_Array
               (1 .. Rose.Invocation.Sent_Buffer_Length (Parameters))
               with Import, Address => Parameters.Buffer_Address;
@@ -315,7 +315,7 @@ package body Rose.Interfaces.Listing.Server is
             Object      : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index       : constant Natural :=
-              Natural (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+              Natural (Rose.System_Calls.Get_Word (Parameters, 0));
             Info_Buffer : System.Storage_Elements.Storage_Array
               (1 .. Rose.Invocation.Sent_Buffer_Length (Parameters))
               with Import, Address => Parameters.Buffer_Address;

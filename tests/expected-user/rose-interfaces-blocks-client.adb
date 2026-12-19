@@ -213,7 +213,7 @@ package body Rose.Interfaces.Blocks.Client is
          raise Rose.Interfaces.Objects.Invocation_Error with "Blocks.Size";
       end if;
       return System.Storage_Elements.Storage_Count
-        (Rose.System_Calls.Get_Word_32 (Params, 0));
+        (Rose.System_Calls.Get_Word (Params, 0));
    end Size;
 
 end Rose.Interfaces.Blocks.Client;

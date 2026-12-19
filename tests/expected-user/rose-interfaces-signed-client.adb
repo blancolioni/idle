@@ -356,7 +356,7 @@ package body Rose.Interfaces.Signed.Client is
       end if;
       X := Rose.System_Calls.Get_Integer_32 (Params, 0);
       Y := Rose.System_Calls.Get_Integer_32 (Params, 1);
-      Count := Natural (Rose.System_Calls.Get_Word_32 (Params, 2));
+      Count := Natural (Rose.System_Calls.Get_Word (Params, 2));
    end Position;
 
    ----------------

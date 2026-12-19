@@ -296,8 +296,8 @@ package body Rose.Interfaces.Memory.Client is
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
       end if;
-      Start := Rose.System_Calls.Get_Word_32 (Params, 0);
-      Amount := Rose.System_Calls.Get_Word_32 (Params, 1);
+      Start := Rose.System_Calls.Get_Word (Params, 0);
+      Amount := Rose.System_Calls.Get_Word (Params, 1);
    end Take_Physical_Memory;
 
 end Rose.Interfaces.Memory.Client;

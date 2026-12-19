@@ -339,7 +339,7 @@ package body Rose.Interfaces.Flags.Server is
             Object  : constant Object_Access :=
               Find (Server_Context, Parameters.Identifier);
             Index   : constant Rose.Words.Word :=
-              Rose.System_Calls.Get_Word_32 (Parameters, 0);
+              Rose.System_Calls.Get_Word (Parameters, 0);
             Trusted : Boolean;
             Count   : Natural;
          begin

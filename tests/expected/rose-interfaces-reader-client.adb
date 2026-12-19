@@ -131,7 +131,7 @@ package body Rose.Interfaces.Reader.Client is
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Last :=
         Buffer'First - 1 + System.Storage_Elements.Storage_Offset
-          (Rose.System_Calls.Get_Word_32 (Params, 0));
+          (Rose.System_Calls.Get_Word (Params, 0));
    end Read;
 
 end Rose.Interfaces.Reader.Client;

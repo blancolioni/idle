@@ -388,12 +388,12 @@ package body Rose.Interfaces.Memory.Server is
       Faulting_Object : constant Rose.Objects.Object_Id :=
         Rose.System_Calls.Get_Object_Id (Parameters, 0);
       Virtual_Page    : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 2);
+        Rose.System_Calls.Get_Word (Parameters, 2);
       Physical_Page   : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 3);
+        Rose.System_Calls.Get_Word (Parameters, 3);
       Action          : constant Rose.Interfaces.Memory.Page_Access_Type :=
         Rose.Interfaces.Memory.Page_Access_Type'Val
-          (Rose.System_Calls.Get_Word_32 (Parameters, 4));
+          (Rose.System_Calls.Get_Word (Parameters, 4));
    begin
       Local_Page_Fault
         (Parameters.Identifier,
@@ -414,21 +414,21 @@ package body Rose.Interfaces.Memory.Server is
       Process     : constant Rose.Capabilities.Capability :=
         Rose.Invocation.Sent_Cap (Parameters, 0);
       Exec_Base   : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 0);
+        Rose.System_Calls.Get_Word (Parameters, 0);
       Exec_Bound  : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 1);
+        Rose.System_Calls.Get_Word (Parameters, 1);
       Text_Base   : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 2);
+        Rose.System_Calls.Get_Word (Parameters, 2);
       Text_Bound  : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 3);
+        Rose.System_Calls.Get_Word (Parameters, 3);
       Data_Base   : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 4);
+        Rose.System_Calls.Get_Word (Parameters, 4);
       Data_Bound  : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 5);
+        Rose.System_Calls.Get_Word (Parameters, 5);
       Stack_Base  : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 6);
+        Rose.System_Calls.Get_Word (Parameters, 6);
       Stack_Bound : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 7);
+        Rose.System_Calls.Get_Word (Parameters, 7);
       Environment : System.Storage_Elements.Storage_Array
         (1 .. Rose.Invocation.Sent_Buffer_Length (Parameters))
         with Import, Address => Parameters.Buffer_Address;
@@ -456,7 +456,7 @@ package body Rose.Interfaces.Memory.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Size   : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 0);
+        Rose.System_Calls.Get_Word (Parameters, 0);
       Start  : Rose.Words.Word;
       Amount : Rose.Words.Word;
    begin

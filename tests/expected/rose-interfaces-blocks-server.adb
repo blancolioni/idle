@@ -192,7 +192,7 @@ package body Rose.Interfaces.Blocks.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Index : constant Positive :=
-        Positive (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+        Positive (Rose.System_Calls.Get_Word (Parameters, 0));
       Data  : System.Storage_Elements.Storage_Array
         (1 .. Rose.Invocation.Sent_Buffer_Length (Parameters))
         with Import, Address => Parameters.Buffer_Address;

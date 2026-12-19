@@ -642,7 +642,7 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
            with "Transactional_Writable_File.Size";
       end if;
       return System.Storage_Elements.Storage_Count
-        (Rose.System_Calls.Get_Word_32 (Params, 0));
+        (Rose.System_Calls.Get_Word (Params, 0));
    end Size;
 
    -----------------------

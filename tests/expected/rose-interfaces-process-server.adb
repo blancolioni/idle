@@ -304,11 +304,11 @@ package body Rose.Interfaces.Process.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Virtual_Base  : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 0);
+        Rose.System_Calls.Get_Word (Parameters, 0);
       Virtual_Bound : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 1);
+        Rose.System_Calls.Get_Word (Parameters, 1);
       Flags         : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 2);
+        Rose.System_Calls.Get_Word (Parameters, 2);
    begin
       Local_Add_Nonpersistent_Segment
         (Parameters.Identifier,
@@ -326,15 +326,15 @@ package body Rose.Interfaces.Process.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Virtual_Base  : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 0);
+        Rose.System_Calls.Get_Word (Parameters, 0);
       Virtual_Bound : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 1);
+        Rose.System_Calls.Get_Word (Parameters, 1);
       Region        : constant Rose.Capabilities.Capability :=
         Rose.Invocation.Sent_Cap (Parameters, 0);
       Region_Offset : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 2);
+        Rose.System_Calls.Get_Word (Parameters, 2);
       Flags         : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 3);
+        Rose.System_Calls.Get_Word (Parameters, 3);
    begin
       Local_Add_Segment
         (Parameters.Identifier,
@@ -366,7 +366,7 @@ package body Rose.Interfaces.Process.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Exit_Status : constant Natural :=
-        Natural (Rose.System_Calls.Get_Word_32 (Parameters, 0));
+        Natural (Rose.System_Calls.Get_Word (Parameters, 0));
    begin
       Local_Exit_Process (Parameters.Identifier, Exit_Status);
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);

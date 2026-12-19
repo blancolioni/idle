@@ -247,7 +247,7 @@ package body Rose.Interfaces.Catalogue.Client is
       end if;
       Done :=
         Rose.Interfaces.Core.Units.Percent
-          (Rose.System_Calls.Get_Word_32 (Params, 0));
+          (Rose.System_Calls.Get_Word (Params, 0));
    end Resize;
 
    -----------

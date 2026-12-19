@@ -261,7 +261,7 @@ package body Rose.Interfaces.Flags.Server is
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
       Index   : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word_32 (Parameters, 0);
+        Rose.System_Calls.Get_Word (Parameters, 0);
       Trusted : Boolean;
       Count   : Natural;
    begin

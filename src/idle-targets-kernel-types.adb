@@ -80,11 +80,20 @@ package body Idle.Targets.Kernel.Types is
       return not null Syn.Node_Access
    is
       Type_Name : constant String := To_String (Info.Ada_Name);
+      Fixed_32  : constant Boolean :=
+        Info.Encoding = Boolean_Word
+        or else (Info.Encoding = Native
+                 and then Type_Name = "Rose.Words.Word_32");
+      --  A Word_32 is 32 bits on every architecture, and a Boolean only
+      --  needs one; every other one-word value is a whole word, which is
+      --  as wide as the machine's (rose#188).
       Word      : constant not null Syn.Node_Access :=
         Factory.New_Call
-          ((if Info.Category = Word_Value
+          ((if Info.Category /= Word_Value
+            then "Rose.System_Calls.Get_Word_64"
+            elsif Fixed_32
             then "Rose.System_Calls.Get_Word_32"
-            else "Rose.System_Calls.Get_Word_64"),
+            else "Rose.System_Calls.Get_Word"),
            [Factory.New_Name (Params),
             Factory.New_Integer_Literal (Long_Long_Long_Integer (Index))]);
    begin

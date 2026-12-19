@@ -37,7 +37,7 @@ package body Rose.Interfaces.Directory.Client is
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
       end if;
-      return Natural (Rose.System_Calls.Get_Word_32 (Params, 0));
+      return Natural (Rose.System_Calls.Get_Word (Params, 0));
    end Directory_Entry_Count;
 
    --------------------------
@@ -60,7 +60,7 @@ package body Rose.Interfaces.Directory.Client is
          Last_Error := Params.Control.Error;
       end if;
       return Rose.Interfaces.Directory.File_Kind'Val
-        (Rose.System_Calls.Get_Word_32 (Params, 0));
+        (Rose.System_Calls.Get_Word (Params, 0));
    end Directory_Entry_Kind;
 
    --------------------------
@@ -111,7 +111,7 @@ package body Rose.Interfaces.Directory.Client is
          Last_Error := Params.Control.Error;
       end if;
       return System.Storage_Elements.Storage_Count
-        (Rose.System_Calls.Get_Word_32 (Params, 0));
+        (Rose.System_Calls.Get_Word (Params, 0));
    end Directory_Entry_Size;
 
    ----------------
@@ -133,7 +133,7 @@ package body Rose.Interfaces.Directory.Client is
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
       end if;
-      return Natural (Rose.System_Calls.Get_Word_32 (Params, 0));
+      return Natural (Rose.System_Calls.Get_Word (Params, 0));
    end Find_Entry;
 
    -------------------
