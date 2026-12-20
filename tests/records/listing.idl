@@ -18,7 +18,7 @@ interface Listing is
       Blocks   : Block_Count;
       Of_Kind  : Kind;
       Hidden   : Boolean;
-      Raw      : Word;
+      Raw      : Word_32;
       Id       : Object_Id;
       Modified : Stamp;
       Target   : String;

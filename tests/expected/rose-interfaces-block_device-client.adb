@@ -58,7 +58,9 @@ package body Rose.Interfaces.Block_Device.Client is
       Params : aliased Rose.Invocation.Invocation_Record;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Get_Parameters);
-      Rose.System_Calls.Receive_Words (Params, 3);
+      Rose.System_Calls.Receive_Words
+        (Params,
+         1 + Rose.Invocation.Word_64_Words);
       Rose.System_Calls.Invoke_Capability (Params);
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
@@ -69,7 +71,7 @@ package body Rose.Interfaces.Block_Device.Client is
           (Rose.System_Calls.Get_Word_64 (Params, 0));
       Block_Size :=
         Rose.Interfaces.Block_Device.Block_Size_Type
-          (Rose.System_Calls.Get_Word (Params, 2));
+          (Rose.System_Calls.Get_Word (Params, Rose.Invocation.Word_64_Words));
    end Get_Parameters;
 
    -------------------------

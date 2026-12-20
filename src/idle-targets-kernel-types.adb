@@ -19,7 +19,8 @@ package body Idle.Targets.Kernel.Types is
        Ada_Name       => To_Unbounded_String (Ada_Name),
        Unit           => To_Unbounded_String (Unit),
        Interface_Name => Null_Unbounded_String,
-       Signed_Root    => False);
+       Signed_Root    => False,
+       Machine_Root   => False);
 
    function Predefined (Name : String; User : Boolean) return Type_Info;
    --  The predefined type Name, for the user target if User, or a
@@ -60,6 +61,7 @@ package body Idle.Targets.Kernel.Types is
                      do
                         Result.Signed_Root :=
                           Parent.Encoding = Signed or else Parent.Signed_Root;
+                        Result.Machine_Root := Is_Machine_Word (Parent);
                      end return;
                   when others =>
                      return (others => <>);
@@ -76,10 +78,12 @@ package body Idle.Targets.Kernel.Types is
      (Factory : in out Syn.Factory.Factory;
       Info    : Type_Info;
       Params  : String;
-      Index   : Natural)
+      Index   : Word_Position)
       return not null Syn.Node_Access
    is
       Type_Name : constant String := To_String (Info.Ada_Name);
+      Position  : constant not null Syn.Node_Access :=
+        Position_Expression (Factory, Index);
       Fixed_32  : constant Boolean :=
         Info.Encoding = Boolean_Word
         or else (Info.Encoding = Native
@@ -95,7 +99,7 @@ package body Idle.Targets.Kernel.Types is
             then "Rose.System_Calls.Get_Word_32"
             else "Rose.System_Calls.Get_Word"),
            [Factory.New_Name (Params),
-            Factory.New_Integer_Literal (Long_Long_Long_Integer (Index))]);
+            Position]);
    begin
       case Info.Encoding is
          when Native =>
@@ -122,12 +126,12 @@ package body Idle.Targets.Kernel.Types is
                 then "Rose.System_Calls.Get_Integer_32"
                 else "Rose.System_Calls.Get_Integer_64"),
                [Factory.New_Name (Params),
-                Factory.New_Integer_Literal (Long_Long_Long_Integer (Index))]);
+                Position]);
          when Object_Id =>
             return Factory.New_Call
               ("Rose.System_Calls.Get_Object_Id",
                [Factory.New_Name (Params),
-                Factory.New_Integer_Literal (Long_Long_Long_Integer (Index))]);
+                Position]);
          when Not_A_Word =>
             raise Program_Error;
       end case;
@@ -154,6 +158,48 @@ package body Idle.Targets.Kernel.Types is
       end loop;
       return Count > 1;
    end Packs_Buffers;
+
+   -------------------------
+   -- Position_Expression --
+   -------------------------
+
+   function Position_Expression
+     (Factory  : in out Syn.Factory.Factory;
+      Position : Word_Position;
+      As_Index : Boolean := True)
+      return not null Syn.Node_Access
+   is
+      Words : constant not null Syn.Node_Access :=
+        Factory.New_Integer_Literal
+          (Long_Long_Long_Integer (Position.Words));
+   begin
+      if Position.Double_Words = 0 then
+         return Words;
+      end if;
+
+      declare
+         Per_Value : constant not null Syn.Node_Access :=
+           Factory.New_Name ("Rose.Invocation.Word_64_Words");
+         Doubles   : constant not null Syn.Node_Access :=
+           (if Position.Double_Words = 1 then Per_Value
+            else Factory.New_Binary
+                   (Factory.New_Integer_Literal
+                      (Long_Long_Long_Integer (Position.Double_Words)),
+                    "*", Per_Value));
+         Sum       : constant not null Syn.Node_Access :=
+           (if Position.Words = 0 then Doubles
+            else Factory.New_Binary (Words, "+", Doubles));
+      begin
+         if As_Index
+           and then (Position.Words > 0 or else Position.Double_Words > 1)
+         then
+            return Factory.New_Call
+              ("Rose.Invocation.Parameter_Word_Index", [Sum]);
+         else
+            return Sum;
+         end if;
+      end;
+   end Position_Expression;
 
    ----------------
    -- Predefined --
@@ -247,7 +293,8 @@ package body Idle.Targets.Kernel.Types is
                          & "_Client"),
                     Unit           => To_Unbounded_String (Client),
                     Interface_Name => To_Unbounded_String (Ada_Name),
-                    Signed_Root    => False);
+                    Signed_Root    => False,
+                    Machine_Root   => False);
          end;
       end if;
 

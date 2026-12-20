@@ -191,7 +191,7 @@ package body Rose.Interfaces.Process.Client is
       Params : aliased Rose.Invocation.Invocation_Record;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Get_Object_Id);
-      Rose.System_Calls.Receive_Words (Params, 2);
+      Rose.System_Calls.Receive_Words (Params, Rose.Invocation.Word_64_Words);
       Rose.System_Calls.Invoke_Capability (Params);
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then

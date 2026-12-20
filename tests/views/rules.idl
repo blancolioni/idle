@@ -18,7 +18,7 @@ interface Rules is
 
    type Target_Rec is record
       Title : String;
-      Size  : Word;
+      Size  : Word_32;
       Count : Natural;
       Part  : Inner;
       Mode  : Kind := Plain;

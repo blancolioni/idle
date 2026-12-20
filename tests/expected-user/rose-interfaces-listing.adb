@@ -141,7 +141,7 @@ package body Rose.Interfaces.Listing is
       declare
          Word : constant Unsigned_32 := Get_Word_32 (Buffer, Last);
       begin
-         Item.Raw := Rose.Words.Word (Word);
+         Item.Raw := Rose.Words.Word_32 (Word);
       end;
       declare
          Word : constant Unsigned_64 := Get_Word_64 (Buffer, Last);
@@ -278,7 +278,7 @@ package body Rose.Interfaces.Listing is
    ----------------------
 
    function File_Info_Fields return System.Storage_Elements.Storage_Array is
-      Result : Storage_Array (1 .. 488);
+      Result : Storage_Array (1 .. 492);
       Last   : Storage_Offset := 0;
    begin
       Put_Word_32 (Result, Last, 9);
@@ -308,7 +308,7 @@ package body Rose.Interfaces.Listing is
       Put_String (Result, Last, "boolean");
       Put_Word_32 (Result, Last, 5);
       Put_String (Result, Last, "raw");
-      Put_String (Result, Last, "word");
+      Put_String (Result, Last, "word_32");
       Put_Word_32 (Result, Last, 1);
       Put_String (Result, Last, "");
       Put_Word_32 (Result, Last, 0);
@@ -604,7 +604,7 @@ package body Rose.Interfaces.Listing is
       Defaults.Blocks := Block_Count'First;
       Defaults.Of_Kind := Kind'First;
       Defaults.Hidden := False;
-      Defaults.Raw := Rose.Words.Word'First;
+      Defaults.Raw := Rose.Words.Word_32'First;
       Defaults.Id := Rose.Objects.Object_Id'First;
       Defaults.Modified.Seconds := Standard.Interfaces.Integer_64'First;
       Defaults.Modified.Zone := Standard.Interfaces.Integer_32'First;

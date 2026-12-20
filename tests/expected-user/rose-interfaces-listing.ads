@@ -22,7 +22,7 @@ package Rose.Interfaces.Listing is
       Blocks   : Block_Count;
       Of_Kind  : Kind;
       Hidden   : Boolean;
-      Raw      : Rose.Words.Word;
+      Raw      : Rose.Words.Word_32;
       Id       : Rose.Objects.Object_Id;
       Modified : Stamp;
       Target   : Ada.Strings.Unbounded.Unbounded_String;

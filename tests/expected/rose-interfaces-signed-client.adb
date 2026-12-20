@@ -18,14 +18,19 @@ package body Rose.Interfaces.Signed.Client is
       Params : aliased Rose.Invocation.Invocation_Record;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Bounds);
-      Rose.System_Calls.Receive_Words (Params, 4);
+      Rose.System_Calls.Receive_Words
+        (Params,
+         2 * Rose.Invocation.Word_64_Words);
       Rose.System_Calls.Invoke_Capability (Params);
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
       end if;
       Low := Rose.System_Calls.Get_Integer_64 (Params, 0);
-      High := Rose.System_Calls.Get_Integer_64 (Params, 2);
+      High :=
+        Rose.System_Calls.Get_Integer_64
+          (Params,
+           Rose.Invocation.Word_64_Words);
    end Bounds;
 
    -----------
@@ -82,7 +87,7 @@ package body Rose.Interfaces.Signed.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Difference);
       Rose.System_Calls.Send_Integer_64 (Params, Left);
       Rose.System_Calls.Send_Integer_64 (Params, Right);
-      Rose.System_Calls.Receive_Words (Params, 2);
+      Rose.System_Calls.Receive_Words (Params, Rose.Invocation.Word_64_Words);
       Rose.System_Calls.Invoke_Capability (Params);
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
