@@ -1,13 +1,18 @@
 --  Records that the user target refuses (idle#113): fields that a record
---  cannot hold, a field named twice, a type used before it is declared, a
---  record that holds itself, an in out record, and a type with the name
---  of a codec subprogram.
+--  cannot hold, among them a Word and a type derived from one, which are
+--  as wide as the machine's word (rose#1770), a field named twice, a type
+--  used before it is declared, a record that holds itself, an in out
+--  record, and a type with the name of a codec subprogram.
 
 interface Records is
 
+   type Machine_Count is new Word;
+
    type Bad_Fields is record
       Size   : Natural;
-      Size   : Word;
+      Size   : Word_32;
+      Raw    : Word;
+      Count  : Machine_Count;
       Lost   : No_Such_Type;
       Cap    : Capability;
       Other  : interface Stream_Writer;

@@ -19,7 +19,7 @@ interface Defaults is
       Level : Small := 11;
       Tiny  : Small := 0;
       First : Positive := 0;
-      Big   : Word := 16#1_0000_0000#;
+      Big   : Word_32 := 16#1_0000_0000#;
       Part  : Inner := 0;
       Good  : Natural := 5;
    end record;

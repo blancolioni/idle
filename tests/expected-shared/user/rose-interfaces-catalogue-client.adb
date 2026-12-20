@@ -264,7 +264,7 @@ package body Rose.Interfaces.Catalogue.Client is
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Total);
-      Rose.System_Calls.Receive_Words (Params, 2);
+      Rose.System_Calls.Receive_Words (Params, Rose.Invocation.Word_64_Words);
       Rose.System_Calls.Invoke_Capability (Params);
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted

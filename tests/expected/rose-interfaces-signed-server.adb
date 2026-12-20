@@ -223,7 +223,9 @@ package body Rose.Interfaces.Signed.Server is
       Left   : constant Standard.Interfaces.Integer_64 :=
         Rose.System_Calls.Get_Integer_64 (Parameters, 0);
       Right  : constant Standard.Interfaces.Integer_64 :=
-        Rose.System_Calls.Get_Integer_64 (Parameters, 2);
+        Rose.System_Calls.Get_Integer_64
+          (Parameters,
+           Rose.Invocation.Word_64_Words);
       Result : constant Standard.Interfaces.Integer_64 :=
         Local_Difference (Parameters.Identifier, Left, Right);
    begin

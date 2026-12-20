@@ -19,7 +19,8 @@ private package Idle.Targets.Kernel.Types is
      (Word_Value,
       --  One data word.
       Double_Word_Value,
-      --  Two data words, low word first, with no alignment.
+      --  A 64-bit value: two data words on i686, low word first, with no
+      --  alignment, and one on x86_64 (Word_Position).
       Capability_Value,
       --  One cap slot.
       String_Value,
@@ -65,7 +66,18 @@ private package Idle.Targets.Kernel.Types is
       --  For a Converted type, True if it is derived, through any number
       --  of derived types, from Integer_32 or Integer_64, so that its
       --  values can be negative (idle#118).
+      Machine_Root   : Boolean := False;
+      --  For a Converted type, True if it is derived, through any number
+      --  of derived types, from Word, which is as wide as the machine's
+      --  word (rose#1770).
    end record;
+
+   function Is_Machine_Word (Info : Type_Info) return Boolean
+   is (Info.Machine_Root
+       or else (Info.Encoding = Native
+                and then To_String (Info.Ada_Name) = "Rose.Words.Word"));
+   --  True if Info is Word, or derived from it: 32 bits on i686 and 64 on
+   --  x86_64 (rose#1770).
 
    function Resolve
      (Owner     : Idle.Syntax.Interface_Declaration;
@@ -101,7 +113,43 @@ private package Idle.Targets.Kernel.Types is
           when Word_Value        => 1,
           when Double_Word_Value => 2,
           when others            => 0);
-   --  The number of data words a value of Info takes.
+   --  The number of data words a value of Info takes on i686, which has
+   --  the most: the limit of eight is counted with this.
+
+   type Word_Position is record
+      Words        : Natural := 0;
+      Double_Words : Natural := 0;
+   end record;
+   --  Where a data word is: after Words values of one word, and
+   --  Double_Words 64-bit values, which take Rose.Invocation.Word_64_Words
+   --  data words each: two on i686 and one on x86_64 (rose#1770). The
+   --  code that idle generates is the same for both.
+
+   First_Word : constant Word_Position := (0, 0);
+
+   function "+" (Position : Word_Position; Words : Natural)
+                 return Word_Position
+   is ((Position.Words + Words, Position.Double_Words));
+   --  The position Words one-word values after Position.
+
+   function Next (Position : Word_Position; Info : Type_Info)
+                  return Word_Position
+   is ((Position.Words + (if Info.Category = Word_Value then 1 else 0),
+        Position.Double_Words
+        + (if Info.Category = Double_Word_Value then 1 else 0)));
+   --  The position after a value of Info at Position.
+
+   function Position_Expression
+     (Factory  : in out Syn.Factory.Factory;
+      Position : Word_Position;
+      As_Index : Boolean := True)
+      return not null Syn.Node_Access;
+   --  The index of the data word at Position: a literal if no 64-bit value
+   --  comes before it, and otherwise one that adds
+   --  Rose.Invocation.Word_64_Words for each. A sum or a product has the
+   --  type of its operator, so as an index (As_Index) it is converted to
+   --  Rose.Invocation.Parameter_Word_Index, whose operators the generated
+   --  code doesn't see; a count is a Natural, which needs no conversion.
 
    function Is_Buffer (Info : Type_Info) return Boolean
    is (Info.Category in String_Value | Storage_Value | Record_Value);
@@ -168,7 +216,7 @@ private package Idle.Targets.Kernel.Types is
      (Factory : in out Syn.Factory.Factory;
       Info    : Type_Info;
       Params  : String;
-      Index   : Natural)
+      Index   : Word_Position)
       return not null Syn.Node_Access
      with Pre => Info.Category in Word_Value | Double_Word_Value;
    --  An expression for the value of type Info at data word Index of the

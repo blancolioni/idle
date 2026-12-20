@@ -156,7 +156,7 @@ package body Rose.Interfaces.Meter.Client is
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Sample);
       Rose.System_Calls.Send_Word (Params, Rose.Words.Word_64 (Every));
-      Rose.System_Calls.Receive_Words (Params, 2);
+      Rose.System_Calls.Receive_Words (Params, Rose.Invocation.Word_64_Words);
       Rose.System_Calls.Invoke_Capability (Params);
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then

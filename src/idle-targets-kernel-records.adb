@@ -370,6 +370,14 @@ package body Idle.Targets.Kernel.Records is
                         Error (Field.Position,
                                "field " & Name & " is a storage offset or "
                                & "count, which a record cannot hold yet");
+                     elsif Types.Is_Machine_Word (Info) then
+                        Error (Field.Position,
+                               "field " & Name & " is "
+                               & (if Info.Machine_Root
+                                  then "derived from Word" else "a Word")
+                               & ", which is as wide as the machine's "
+                               & "word, so a record cannot hold it: use "
+                               & "Word_32 or Word_64");
                      end if;
                   when String_Value | Record_Value =>
                      null;

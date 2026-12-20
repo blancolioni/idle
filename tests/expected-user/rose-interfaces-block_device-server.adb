@@ -349,7 +349,10 @@ package body Rose.Interfaces.Block_Device.Server is
               Rose.Interfaces.Block_Device.Block_Address_Type
                 (Rose.System_Calls.Get_Word_64 (Parameters, 0));
             Count  : constant Natural :=
-              Natural (Rose.System_Calls.Get_Word (Parameters, 2));
+              Natural
+                (Rose.System_Calls.Get_Word
+                   (Parameters,
+                    Rose.Invocation.Word_64_Words));
             Blocks : System.Storage_Elements.Storage_Array
               (1 .. Rose.Invocation.Sent_Buffer_Length (Parameters))
               with Import, Address => Parameters.Buffer_Address;
@@ -397,7 +400,10 @@ package body Rose.Interfaces.Block_Device.Server is
               Rose.Interfaces.Block_Device.Block_Address_Type
                 (Rose.System_Calls.Get_Word_64 (Parameters, 0));
             Count  : constant Natural :=
-              Natural (Rose.System_Calls.Get_Word (Parameters, 2));
+              Natural
+                (Rose.System_Calls.Get_Word
+                   (Parameters,
+                    Rose.Invocation.Word_64_Words));
             Blocks : System.Storage_Elements.Storage_Array
               (1 .. Rose.Invocation.Sent_Buffer_Length (Parameters))
               with Import, Address => Parameters.Buffer_Address;

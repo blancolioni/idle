@@ -1231,7 +1231,8 @@ package body Idle.Targets.Kernel.Server is
               To_Unbounded_String ("System.Storage_Elements.Storage_Array"),
             Unit           => To_Unbounded_String ("System.Storage_Elements"),
             Interface_Name => Null_Unbounded_String,
-            Signed_Root    => False);
+            Signed_Root    => False,
+            Machine_Root   => False);
          --  The type of the buffer that holds a record's encoding.
 
          function Parameters return not null Syn.Node_Access
@@ -1303,7 +1304,7 @@ package body Idle.Targets.Kernel.Server is
          --  For the user target, the call of a function whose result is
          --  an interface, which initializes Result in a block that holds
          --  the reply.
-         Next_Word    : Natural := 0;
+         Next_Word    : Types.Word_Position := Types.First_Word;
          Next_Cap     : Natural := 0;
          Takes_Caps   : Boolean := False;
          --  Set if the call brings caps: an array of them, or Next_Cap is
@@ -1457,7 +1458,7 @@ package body Idle.Targets.Kernel.Server is
                                    (F, Info, "Parameters", Next_Word),
                                  Is_Constant =>
                                    Parameter.Mode = Idle.Syntax.In_Mode));
-                           Next_Word := Next_Word + Types.Words (Info);
+                           Next_Word := Types.Next (Next_Word, Info);
                         end if;
                      when Capability_Value | Interface_Value =>
                         if User and then Info.Category = Interface_Value then

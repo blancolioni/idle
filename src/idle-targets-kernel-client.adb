@@ -15,6 +15,7 @@ package body Idle.Targets.Kernel.Client is
    use Idle.Targets.Kernel.Support;
    use type Syn.Node_Access;
    use type Syn.Node_Array;
+   use type Idle.Targets.Kernel.Types.Word_Position;
 
    System_Calls : constant String := "Rose.System_Calls.";
 
@@ -627,19 +628,14 @@ package body Idle.Targets.Kernel.Client is
          function Params return not null Syn.Node_Access
          is (F.New_Name ("Params"));
 
-         function Reply_Word (Index : Natural) return not null Syn.Node_Access
-         is (F.New_Call
-               ("Natural",
-                [F.New_Call
-                   (System_Calls & "Get_Word_32",
-                    [Params,
-                     F.New_Integer_Literal
-                       (Long_Long_Long_Integer (Index))])]));
+         function Reply_Word
+           (Index : Types.Word_Position)
+            return not null Syn.Node_Access;
          --  The data word Index of the reply, as a length.
 
          function Received_Record
            (Info  : Types.Type_Info;
-            Index : Natural;
+            Index : Types.Word_Position;
             Using : not null access function
                       (Decoded : not null Syn.Node_Access)
                        return not null Syn.Node_Access)
@@ -707,7 +703,7 @@ package body Idle.Targets.Kernel.Client is
 
          function Received_Record
            (Info  : Types.Type_Info;
-            Index : Natural;
+            Index : Types.Word_Position;
             Using : not null access function
                       (Decoded : not null Syn.Node_Access)
                        return not null Syn.Node_Access)
@@ -736,6 +732,23 @@ package body Idle.Targets.Kernel.Client is
                     (F.New_Call
                        (To_String (Info.Unit) & ".Decode", [Received]))]);
          end Received_Record;
+
+         ----------------
+         -- Reply_Word --
+         ----------------
+
+         function Reply_Word
+           (Index : Types.Word_Position)
+            return not null Syn.Node_Access
+         is
+            Position : constant not null Syn.Node_Access :=
+              Types.Position_Expression (F, Index);
+         begin
+            return F.New_Call
+              ("Natural",
+               [F.New_Call
+                  (System_Calls & "Get_Word_32", [Params, Position])]);
+         end Reply_Word;
 
          Parameters : constant Syn.Node_Array :=
            [Item_Parameter]
@@ -766,9 +779,9 @@ package body Idle.Targets.Kernel.Client is
 
          Declarations : Node_List;
          Statements  : Node_List;
-         Reply_Words : Natural := 0;
+         Reply_Words : Types.Word_Position := Types.First_Word;
          Reply_Caps  : Natural := 0;
-         Index       : Natural := 0;
+         Index       : Types.Word_Position := Types.First_Word;
          Cap_Index   : Natural := 0;
          Out_Array   : Syn.Node_Access := null;
          --  The out array just before the parameter being decoded, if
@@ -928,7 +941,7 @@ package body Idle.Targets.Kernel.Client is
 
                if Parameter.Mode /= Idle.Syntax.In_Mode then
                   Reply_Words :=
-                    Reply_Words + Types.Words (Parameter_Info)
+                    Types.Next (Reply_Words, Parameter_Info)
                     + (if Parameter_Info.Category
                             in String_Value | Record_Value
                        then 1 else 0);
@@ -944,17 +957,17 @@ package body Idle.Targets.Kernel.Client is
          if Subprogram.Is_Function then
             Use_Type (Result, Is_Result => True, Decoded => True);
             Reply_Words :=
-              Reply_Words
-              + (if Returns_String or else Returns_Record then 1
-                 else Types.Words (Result));
+              (if Returns_String or else Returns_Record
+               then Reply_Words + 1
+               else Types.Next (Reply_Words, Result));
          end if;
 
-         if Reply_Words > 0 then
+         if Reply_Words /= Types.First_Word then
             Statements.Append
               (Call (System_Calls & "Receive_Words",
                      [Params,
-                      F.New_Integer_Literal
-                        (Long_Long_Long_Integer (Reply_Words))]));
+                      Types.Position_Expression
+                        (F, Reply_Words, As_Index => False)]));
          end if;
          if Subprogram.Is_Function
            and then Result.Category in Capability_Value | Interface_Value
@@ -1051,13 +1064,7 @@ package body Idle.Targets.Kernel.Client is
                      Statements.Append
                        (Call (System_Calls & "Copy_Text",
                               [Params,
-                               F.New_Call
-                                 ("Natural",
-                                  [F.New_Call
-                                     (System_Calls & "Get_Word_32",
-                                      [Params,
-                                       F.New_Integer_Literal
-                                         (Long_Long_Long_Integer (Index))])]),
+                               Reply_Word (Index),
                                Value,
                                F.New_Name (Name (Parameter) & "_Last")]));
                      Index := Index + 1;
@@ -1110,13 +1117,13 @@ package body Idle.Targets.Kernel.Client is
                               "+",
                               Types.Decode
                                 (F, Parameter_Info, "Params", Index))));
-                     Index := Index + Types.Words (Parameter_Info);
+                     Index := Types.Next (Index, Parameter_Info);
                   else
                      Statements.Append
                        (F.New_Assignment
                           (Value,
                            Types.Decode (F, Parameter_Info, "Params", Index)));
-                     Index := Index + Types.Words (Parameter_Info);
+                     Index := Types.Next (Index, Parameter_Info);
                   end if;
                end;
             end if;

@@ -388,12 +388,18 @@ package body Rose.Interfaces.Memory.Server is
       Faulting_Object : constant Rose.Objects.Object_Id :=
         Rose.System_Calls.Get_Object_Id (Parameters, 0);
       Virtual_Page    : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word (Parameters, 2);
+        Rose.System_Calls.Get_Word (Parameters, Rose.Invocation.Word_64_Words);
       Physical_Page   : constant Rose.Words.Word :=
-        Rose.System_Calls.Get_Word (Parameters, 3);
+        Rose.System_Calls.Get_Word
+          (Parameters,
+           Rose.Invocation.Parameter_Word_Index
+             (1 + Rose.Invocation.Word_64_Words));
       Action          : constant Rose.Interfaces.Memory.Page_Access_Type :=
         Rose.Interfaces.Memory.Page_Access_Type'Val
-          (Rose.System_Calls.Get_Word (Parameters, 4));
+          (Rose.System_Calls.Get_Word
+             (Parameters,
+              Rose.Invocation.Parameter_Word_Index
+                (2 + Rose.Invocation.Word_64_Words)));
    begin
       Local_Page_Fault
         (Parameters.Identifier,
