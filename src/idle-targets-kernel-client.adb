@@ -630,15 +630,7 @@ package body Idle.Targets.Kernel.Client is
 
          function Reply_Word
            (Index : Types.Word_Position)
-            return not null Syn.Node_Access
-         is (declare
-                Position : constant Syn.Node_Access :=
-                  Types.Position_Expression (F, Index);
-             begin
-                F.New_Call
-                  ("Natural",
-                   [F.New_Call
-                      (System_Calls & "Get_Word_32", [Params, Position])]));
+            return not null Syn.Node_Access;
          --  The data word Index of the reply, as a length.
 
          function Received_Record
@@ -740,6 +732,23 @@ package body Idle.Targets.Kernel.Client is
                     (F.New_Call
                        (To_String (Info.Unit) & ".Decode", [Received]))]);
          end Received_Record;
+
+         ----------------
+         -- Reply_Word --
+         ----------------
+
+         function Reply_Word
+           (Index : Types.Word_Position)
+            return not null Syn.Node_Access
+         is
+            Position : constant not null Syn.Node_Access :=
+              Types.Position_Expression (F, Index);
+         begin
+            return F.New_Call
+              ("Natural",
+               [F.New_Call
+                  (System_Calls & "Get_Word_32", [Params, Position])]);
+         end Reply_Word;
 
          Parameters : constant Syn.Node_Array :=
            [Item_Parameter]
