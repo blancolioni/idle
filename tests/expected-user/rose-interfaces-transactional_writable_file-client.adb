@@ -20,7 +20,12 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       if Client.Is_Open
         or else Client.Interface_Cap /= Rose.Capabilities.Null_Capability
       then
-         Release (Client);
+         begin
+            Release (Client);
+         exception
+            when Rose.Interfaces.Objects.Invocation_Error =>
+               null;
+         end;
       end if;
       if Client.Is_Open then
          Rose.System_Calls.Delete_Cap (Client.Size);
