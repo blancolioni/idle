@@ -266,6 +266,13 @@ package body Idle.Targets.Kernel.Client is
       --  object first (Rose ADR 0010). Forget, which only a resource's
       --  client has, deletes the caps without releasing it: the client
       --  has handed the object to someone else, who releases it (rose#403).
+      --
+      --  On the user target, a Release that fails with Invocation_Error
+      --  doesn't stop Close: the object has been released already, whose
+      --  server then rescinds its caps, or can't be reached, and the
+      --  caps are deleted either way (#182). Interrupted still
+      --  propagates, with the caps kept, since the object may not have
+      --  been released and Close can be called again.
 
       procedure Add_Close (Close_Name : String; Release_First : Boolean) is
          Specification : constant not null Syn.Node_Access :=
@@ -294,7 +301,19 @@ package body Idle.Targets.Kernel.Client is
                                 F.New_Name
                                   ("Rose.Capabilities.Null_Capability")))
                      else F.New_Name ("Client.Is_Open")),
-                  Then_Part => [Call ("Release", [F.New_Name ("Client")])]));
+                  Then_Part =>
+                    (if User
+                     then [F.New_Block
+                             (Statements =>
+                                [Call ("Release", [F.New_Name ("Client")])],
+                              Handlers   =>
+                                [F.New_Handler
+                                   (Statements => [F.New_Null_Statement],
+                                    Exceptions =>
+                                      [F.New_Name
+                                         ("Rose.Interfaces.Objects"
+                                          & ".Invocation_Error")])])]
+                     else [Call ("Release", [F.New_Name ("Client")])])));
          end if;
 
          for Subprogram of Subprograms loop
