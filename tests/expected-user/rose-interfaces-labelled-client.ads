@@ -42,9 +42,15 @@ package Rose.Interfaces.Labelled.Client is
      (Item : in out Labelled_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Badge_Operation (Item : in out Labelled_Client) return Boolean;
+
    function Get_Set_Label_Cap
      (Item : in out Labelled_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Set_Label_Operation
+     (Item : in out Labelled_Client)
+      return Boolean;
 
 private
 

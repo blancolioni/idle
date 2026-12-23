@@ -127,6 +127,13 @@ package body Rose.Interfaces.Signed.Server is
             Bounds_Endpoint,
             Handle_Bounds'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Signed.Signed_Interface,
+            (Clamp_Endpoint,
+             Position_Endpoint,
+             Offset_Endpoint,
+             Difference_Endpoint,
+             Bounds_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

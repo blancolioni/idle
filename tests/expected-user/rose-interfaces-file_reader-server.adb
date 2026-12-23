@@ -130,6 +130,16 @@ package body Rose.Interfaces.File_Reader.Server is
             Release_Endpoint,
             Handle_Release'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.File_Reader.Stream_Reader_Interface,
+            (1 => Read_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.File_Reader.Resource_Interface,
+            (1 => Release_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.File_Reader.File_Reader_Interface,
+            (Read_Endpoint,
+             Release_Endpoint));
       end if;
       Slot := Free_Slot (Table);
       if Slot = Natural (Table.Attached.Length) then

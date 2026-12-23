@@ -60,25 +60,45 @@ package Rose.Interfaces.Writable_File.Client is
      (Item : Writable_File_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Size_Operation (Item : Writable_File_Client) return Boolean;
+
    function Get_Open_Reader_Cap
      (Item : Writable_File_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Open_Reader_Operation
+     (Item : Writable_File_Client)
+      return Boolean;
 
    function Get_Open_Seekable_Reader_Cap
      (Item : Writable_File_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Open_Seekable_Reader_Operation
+     (Item : Writable_File_Client)
+      return Boolean;
+
    function Get_Write_Cap
      (Item : Writable_File_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Write_Operation (Item : Writable_File_Client) return Boolean;
 
    function Get_Truncate_Cap
      (Item : Writable_File_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Truncate_Operation
+     (Item : Writable_File_Client)
+      return Boolean;
+
    function Get_New_Version_Cap
      (Item : Writable_File_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_New_Version_Operation
+     (Item : Writable_File_Client)
+      return Boolean;
 
    function Has_Error return Boolean;
 

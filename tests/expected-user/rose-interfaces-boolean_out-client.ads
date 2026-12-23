@@ -36,6 +36,10 @@ package Rose.Interfaces.Boolean_Out.Client is
      (Item : in out Boolean_Out_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Get_Operation
+     (Item : in out Boolean_Out_Client)
+      return Boolean;
+
 private
 
    type Boolean_Out_Client is

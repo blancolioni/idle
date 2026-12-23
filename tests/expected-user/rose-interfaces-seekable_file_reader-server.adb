@@ -160,6 +160,25 @@ package body Rose.Interfaces.Seekable_File_Reader.Server is
             Seek_Endpoint,
             Handle_Seek'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Seekable_File_Reader.Stream_Reader_Interface,
+            (1 => Read_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Seekable_File_Reader.Resource_Interface,
+            (1 => Release_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Seekable_File_Reader.File_Reader_Interface,
+            (Read_Endpoint,
+             Release_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Seekable_File_Reader.Seekable_Interface,
+            (1 => Seek_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Seekable_File_Reader
+              .Seekable_File_Reader_Interface,
+            (Read_Endpoint,
+             Release_Endpoint,
+             Seek_Endpoint));
       end if;
       Slot := Free_Slot (Table);
       if Slot = Natural (Table.Attached.Length) then

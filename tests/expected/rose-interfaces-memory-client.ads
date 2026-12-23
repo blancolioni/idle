@@ -67,21 +67,35 @@ package Rose.Interfaces.Memory.Client is
      (Item : Memory_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_New_Process_Operation (Item : Memory_Client) return Boolean;
+
    function Get_Register_Process_Cap
      (Item : Memory_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Register_Process_Operation
+     (Item : Memory_Client)
+      return Boolean;
 
    function Get_Page_Fault_Cap
      (Item : Memory_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Page_Fault_Operation (Item : Memory_Client) return Boolean;
+
    function Get_Take_Physical_Memory_Cap
      (Item : Memory_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Take_Physical_Memory_Operation
+     (Item : Memory_Client)
+      return Boolean;
+
    function Get_Checkpoint_Cap
      (Item : Memory_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Checkpoint_Operation (Item : Memory_Client) return Boolean;
 
    function Has_Error return Boolean;
 

@@ -42,9 +42,13 @@ package Rose.Interfaces.Partner.Client is
      (Item : in out Partner_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Pair_Operation (Item : in out Partner_Client) return Boolean;
+
    function Get_Next_Cap
      (Item : in out Partner_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Next_Operation (Item : in out Partner_Client) return Boolean;
 
 private
 

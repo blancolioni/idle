@@ -34,9 +34,13 @@ package Rose.Interfaces.Meter.Client is
      (Item : Meter_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Sample_Operation (Item : Meter_Client) return Boolean;
+
    function Get_Kind_Cap
      (Item : Meter_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Kind_Operation (Item : Meter_Client) return Boolean;
 
    function Has_Error return Boolean;
 

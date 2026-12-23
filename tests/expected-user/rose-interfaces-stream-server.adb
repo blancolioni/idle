@@ -118,6 +118,16 @@ package body Rose.Interfaces.Stream.Server is
             Write_Endpoint,
             Handle_Write'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Stream.Stream_Reader_Interface,
+            (1 => Read_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Stream.Stream_Writer_Interface,
+            (1 => Write_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Stream.Stream_Interface,
+            (Read_Endpoint,
+             Write_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

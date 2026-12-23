@@ -36,6 +36,10 @@ package Rose.Interfaces.Resource.Client is
      (Item : in out Resource_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Release_Operation
+     (Item : in out Resource_Client)
+      return Boolean;
+
 private
 
    type Resource_Client is

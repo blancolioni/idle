@@ -146,6 +146,19 @@ package body Rose.Interfaces.Gauge.Server is
          Reset_Endpoint,
          Handle_Reset'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members (Named_Interface, (1 => Badge_Endpoint));
+      Rose.Server.Declare_Members
+        (Counter_Interface,
+         (Badge_Endpoint,
+          Increment_Endpoint,
+          Value_Endpoint));
+      Rose.Server.Declare_Members
+        (Gauge_Interface,
+         (Badge_Endpoint,
+          Increment_Endpoint,
+          Value_Endpoint,
+          Set_Label_Endpoint,
+          Reset_Endpoint));
    end Attach_Interface;
 
    -------------------

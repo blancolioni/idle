@@ -72,6 +72,10 @@ package body Rose.Interfaces.Meter.Server is
          Kind_Endpoint,
          Handle_Kind'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Meter_Interface,
+         (Sample_Endpoint,
+          Kind_Endpoint));
    end Attach_Interface;
 
    -------------------

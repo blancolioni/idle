@@ -119,6 +119,12 @@ package body Rose.Interfaces.Exchange.Server is
             Partner_Endpoint,
             Handle_Partner'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Exchange.Exchange_Interface,
+            (Create_Endpoint_Endpoint,
+             Split_Endpoint,
+             Rename_Endpoint,
+             Partner_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

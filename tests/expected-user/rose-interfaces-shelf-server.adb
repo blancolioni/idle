@@ -99,6 +99,10 @@ package body Rose.Interfaces.Shelf.Server is
             Get_Endpoint,
             Handle_Get'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Shelf.Shelf_Interface,
+            (Put_Endpoint,
+             Get_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

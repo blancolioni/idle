@@ -54,52 +54,84 @@ package body Rose.Interfaces.Restorable.Client is
       return Item.Restored;
    end Get_Restored_Cap;
 
+   ----------------------------
+   -- Has_Restored_Operation --
+   ----------------------------
+
+   function Has_Restored_Operation
+     (Item : in out Restorable_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Restored,
+         Rose.Capabilities.Null_Capability);
+   end Has_Restored_Operation;
+
    ----------
    -- Load --
    ----------
 
    procedure Load (Item : in out Restorable_Client) is
-      Params : aliased Rose.Invocation.Invocation_Record;
-      Caps   : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index  : Natural := 0;
-      First  : Natural := Natural'Last;
+      Params     : aliased Rose.Invocation.Invocation_Record;
+      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
+      Index      : Natural := 0;
+      First      : Natural := Natural'Last;
+      Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
+        (1 => Restored_Endpoint);
+      Bind_Error : Rose.Invocation.Invocation_Error;
    begin
-      for Cap of Caps loop
-         if First > Index
-           or else Index - First >= Rose.Invocation.Max_Capabilities
-         then
-            First := Index;
-            Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-            Rose.System_Calls.Send_Word (Params, Natural (0));
-            Rose.System_Calls.Send_Word (Params, First);
-            Rose.System_Calls.Send_Word
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Receive_Caps
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Invoke_Capability (Params);
-            if Params.Control.Flags (Rose.Invocation.Error)
-              and then Params.Control.Error = Rose.Invocation.Interrupted
+      Rose.System_Calls.Bind
+        (Item.Interface_Cap,
+         Bind_Ids (1 .. 1),
+         Caps (1 .. 1),
+         Bind_Error);
+      if Bind_Error /= Rose.Invocation.OK
+        and then Bind_Error /= Rose.Invocation.Invalid_Operation
+      then
+         raise Rose.Interfaces.Objects.Invocation_Error with "Restorable.Open";
+      end if;
+      if Bind_Error = Rose.Invocation.Invalid_Operation then
+         for Cap of Caps loop
+            if First > Index
+              or else Index - First >= Rose.Invocation.Max_Capabilities
             then
-               raise Rose.Interfaces.Objects.Interrupted
-                 with "Restorable.Open";
+               First := Index;
+               Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
+               Rose.System_Calls.Send_Word (Params, Natural (0));
+               Rose.System_Calls.Send_Word (Params, First);
+               Rose.System_Calls.Send_Word
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Receive_Caps
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Invoke_Capability (Params);
+               if Params.Control.Flags (Rose.Invocation.Error)
+                 and then Params.Control.Error = Rose.Invocation.Interrupted
+               then
+                  raise Rose.Interfaces.Objects.Interrupted
+                    with "Restorable.Open";
+               end if;
+               if Params.Control.Flags (Rose.Invocation.Error) then
+                  raise Rose.Interfaces.Objects.Invocation_Error
+                    with "Restorable.Open";
+               end if;
             end if;
-            if Params.Control.Flags (Rose.Invocation.Error) then
-               raise Rose.Interfaces.Objects.Invocation_Error
-                 with "Restorable.Open";
-            end if;
-         end if;
-         Cap :=
-           Rose.Invocation.Sent_Cap
-             (Params,
-              Rose.Invocation.Capability_Index (Index - First));
-         Index := Index + 1;
-      end loop;
+            Cap :=
+              Rose.Invocation.Sent_Cap
+                (Params,
+                 Rose.Invocation.Capability_Index (Index - First));
+            Index := Index + 1;
+         end loop;
+      end if;
       Item.Restored := Caps (Restored_Index + 1);
       Item.Is_Open := True;
    end Load;
@@ -146,12 +178,18 @@ package body Rose.Interfaces.Restorable.Client is
 
    overriding procedure Restored (Item : in out Restorable_Client) is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Restored);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Restored = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then

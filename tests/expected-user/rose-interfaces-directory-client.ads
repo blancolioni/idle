@@ -74,29 +74,57 @@ package Rose.Interfaces.Directory.Client is
      (Item : in out Directory_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Directory_Entry_Count_Operation
+     (Item : in out Directory_Client)
+      return Boolean;
+
    function Get_Directory_Entry_Name_Cap
      (Item : in out Directory_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Directory_Entry_Name_Operation
+     (Item : in out Directory_Client)
+      return Boolean;
 
    function Get_Directory_Entry_Kind_Cap
      (Item : in out Directory_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Directory_Entry_Kind_Operation
+     (Item : in out Directory_Client)
+      return Boolean;
+
    function Get_Directory_Entry_Size_Cap
      (Item : in out Directory_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Directory_Entry_Size_Operation
+     (Item : in out Directory_Client)
+      return Boolean;
 
    function Get_Find_Entry_Cap
      (Item : in out Directory_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Find_Entry_Operation
+     (Item : in out Directory_Client)
+      return Boolean;
+
    function Get_Get_Ordinary_File_Cap
      (Item : in out Directory_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Get_Ordinary_File_Operation
+     (Item : in out Directory_Client)
+      return Boolean;
+
    function Get_Get_Directory_Cap
      (Item : in out Directory_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Get_Directory_Operation
+     (Item : in out Directory_Client)
+      return Boolean;
 
 private
 

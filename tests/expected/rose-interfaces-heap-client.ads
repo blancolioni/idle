@@ -31,9 +31,15 @@ package Rose.Interfaces.Heap.Client is
      (Item : Heap_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Current_Bound_Operation (Item : Heap_Client) return Boolean;
+
    function Get_Request_New_Bound_Cap
      (Item : Heap_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Request_New_Bound_Operation
+     (Item : Heap_Client)
+      return Boolean;
 
    function Has_Error return Boolean;
 

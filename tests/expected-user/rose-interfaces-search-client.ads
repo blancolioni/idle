@@ -35,6 +35,8 @@ package Rose.Interfaces.Search.Client is
      (Item : in out Search_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Get_Operation (Item : in out Search_Client) return Boolean;
+
 private
 
    type Search_Client is

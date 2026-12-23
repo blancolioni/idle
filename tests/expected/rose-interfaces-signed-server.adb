@@ -119,6 +119,13 @@ package body Rose.Interfaces.Signed.Server is
          Bounds_Endpoint,
          Handle_Bounds'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Signed_Interface,
+         (Clamp_Endpoint,
+          Position_Endpoint,
+          Offset_Endpoint,
+          Difference_Endpoint,
+          Bounds_Endpoint));
    end Attach_Interface;
 
    -------------------

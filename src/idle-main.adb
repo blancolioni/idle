@@ -8,6 +8,7 @@ with Idle.Diagnostics;
 with Idle.Endpoints;
 with Idle.Hierarchy;
 with Idle.Host_Backings;
+with Idle.Member_Table;
 with Idle.Parser;
 with Idle.Syntax;
 with Idle.Targets.Kernel;
@@ -15,7 +16,7 @@ with Idle.Targets.Kernel;
 procedure Idle.Main is
 
    --  idle [--syntax-only | --check | --list-endpoints | --list-fields
-   --        | --list-views]
+   --        | --list-views | --member-table]
    --       [--target TARGET]
    --       [--command-client] [--host-backings FILE]
    --       [-I DIRECTORY]... [-o DIRECTORY] FILE.idl...
@@ -41,6 +42,10 @@ procedure Idle.Main is
    --  --list-views writes each view, one to a line, for Rose's views.txt,
    --  which the shell reads to pass a bound's view (idle#142).
    --
+   --  --member-table writes Rose.Interfaces.Member_Table, the members of
+   --  every interface among the files, to the output directory, and
+   --  generates nothing else (see Idle.Member_Table, rose#2022).
+   --
    --  Endpoint ids come from the source, so --endpoints FILE, which named
    --  a table of them, is accepted and ignored, with a warning.
 
@@ -59,6 +64,7 @@ procedure Idle.Main is
    List_Only        : Boolean := False;
    List_Fields      : Boolean := False;
    List_Views       : Boolean := False;
+   Member_Table     : Boolean := False;
    Command_Clients  : Boolean := False;
    Host_Backings    : Unbounded_String;
    Arguments_OK     : Boolean := True;
@@ -73,7 +79,7 @@ procedure Idle.Main is
       Ada.Text_IO.Put_Line
         (Ada.Text_IO.Standard_Error,
          "usage: idle [--syntax-only | --check | --list-endpoints"
-         & " | --list-fields | --list-views]"
+         & " | --list-fields | --list-views | --member-table]"
          & " [--target TARGET] [--command-client] [--host-backings FILE]"
          & " [-I DIRECTORY]... [-o DIRECTORY]"
          & " FILE.idl...");
@@ -99,6 +105,8 @@ begin
             List_Fields := True;
          elsif Argument = "--list-views" then
             List_Views := True;
+         elsif Argument = "--member-table" then
+            Member_Table := True;
          elsif Argument = "--command-client" then
             Command_Clients := True;
          elsif Argument = "--endpoints" or else Argument = "-o"
@@ -153,7 +161,7 @@ begin
    if Files.Is_Empty
      or else Boolean'Pos (Syntax_Only) + Boolean'Pos (Check_Only)
              + Boolean'Pos (List_Only) + Boolean'Pos (List_Fields)
-             + Boolean'Pos (List_Views) > 1
+             + Boolean'Pos (List_Views) + Boolean'Pos (Member_Table) > 1
    then
       Arguments_OK := False;
    end if;
@@ -259,7 +267,7 @@ begin
          begin
             Items.Append (Item);
             if Idle.Diagnostics.Error_Count = Errors_Before then
-               if Syntax_Only or else Check_Only then
+               if Syntax_Only or else Check_Only or else Member_Table then
                   null;
                elsif List_Only then
                   if Item.Kind in Idle.Syntax.Interface_Unit then
@@ -285,6 +293,9 @@ begin
       Parse_Errors := Idle.Diagnostics.Error_Count;
       if Check_Only and then Parse_Errors = 0 then
          Idle.Check.Check_All (Items);
+      end if;
+      if Member_Table and then Parse_Errors = 0 then
+         Idle.Member_Table.Write (Items, To_String (Output_Directory));
       end if;
    end;
 

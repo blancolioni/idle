@@ -116,6 +116,11 @@ package body Rose.Interfaces.File.Server is
             Open_Seekable_Reader_Endpoint,
             Handle_Open_Seekable_Reader'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.File.File_Interface,
+            (Size_Endpoint,
+             Open_Reader_Endpoint,
+             Open_Seekable_Reader_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

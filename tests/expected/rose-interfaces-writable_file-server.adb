@@ -154,6 +154,22 @@ package body Rose.Interfaces.Writable_File.Server is
          New_Version_Endpoint,
          Handle_New_Version'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (File_Interface,
+         (Size_Endpoint,
+          Open_Reader_Endpoint,
+          Open_Seekable_Reader_Endpoint));
+      Rose.Server.Declare_Members
+        (Stream_Writer_Interface,
+         (1 => Write_Endpoint));
+      Rose.Server.Declare_Members
+        (Writable_File_Interface,
+         (Size_Endpoint,
+          Open_Reader_Endpoint,
+          Open_Seekable_Reader_Endpoint,
+          Write_Endpoint,
+          Truncate_Endpoint,
+          New_Version_Endpoint));
    end Attach_Interface;
 
    -------------------

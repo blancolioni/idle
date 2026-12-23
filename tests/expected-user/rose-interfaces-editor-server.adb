@@ -90,6 +90,9 @@ package body Rose.Interfaces.Editor.Server is
             Show_Endpoint,
             Handle_Show'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Editor.Editor_Interface,
+            (1 => Show_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

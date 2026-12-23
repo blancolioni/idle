@@ -89,6 +89,9 @@ package body Rose.Interfaces.Restorable.Server is
             Restored_Endpoint,
             Handle_Restored'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Restorable.Restorable_Interface,
+            (1 => Restored_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

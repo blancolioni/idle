@@ -152,6 +152,15 @@ package body Rose.Interfaces.Directory.Server is
             Get_Directory_Endpoint,
             Handle_Get_Directory'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Directory.Directory_Interface,
+            (Directory_Entry_Count_Endpoint,
+             Directory_Entry_Name_Endpoint,
+             Directory_Entry_Kind_Endpoint,
+             Directory_Entry_Size_Endpoint,
+             Find_Entry_Endpoint,
+             Get_Ordinary_File_Endpoint,
+             Get_Directory_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

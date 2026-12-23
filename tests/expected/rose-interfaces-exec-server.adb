@@ -130,6 +130,18 @@ package body Rose.Interfaces.Exec.Server is
          Set_Standard_Output_Endpoint,
          Handle_Set_Standard_Output'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Launch_Interface,
+         (Launch_Endpoint,
+          Launch_Command_Endpoint,
+          Metadata_Endpoint));
+      Rose.Server.Declare_Members
+        (Exec_Interface,
+         (Launch_Endpoint,
+          Launch_Command_Endpoint,
+          Metadata_Endpoint,
+          Install_Endpoint,
+          Set_Standard_Output_Endpoint));
    end Attach_Interface;
 
    -------------------

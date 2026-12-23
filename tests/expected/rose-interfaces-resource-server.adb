@@ -55,6 +55,9 @@ package body Rose.Interfaces.Resource.Server is
          Release_Endpoint,
          Handle_Release'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Resource_Interface,
+         (1 => Release_Endpoint));
    end Attach_Interface;
 
    -------------------

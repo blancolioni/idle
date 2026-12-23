@@ -49,13 +49,19 @@ package Rose.Interfaces.Items.Client is
      (Item : in out Items_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Pair_Operation (Item : in out Items_Client) return Boolean;
+
    function Get_Store_Cap
      (Item : in out Items_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Store_Operation (Item : in out Items_Client) return Boolean;
+
    function Get_Single_Cap
      (Item : in out Items_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Single_Operation (Item : in out Items_Client) return Boolean;
 
 private
 

@@ -34,6 +34,8 @@ package Rose.Interfaces.Boolean_In.Client is
      (Item : in out Boolean_In_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Set_Operation (Item : in out Boolean_In_Client) return Boolean;
+
 private
 
    type Boolean_In_Client is

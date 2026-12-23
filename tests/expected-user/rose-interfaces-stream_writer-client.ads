@@ -37,6 +37,10 @@ package Rose.Interfaces.Stream_Writer.Client is
      (Item : in out Stream_Writer_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Write_Operation
+     (Item : in out Stream_Writer_Client)
+      return Boolean;
+
 private
 
    type Stream_Writer_Client is

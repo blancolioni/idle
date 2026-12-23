@@ -52,13 +52,25 @@ package Rose.Interfaces.Block_Device.Client is
      (Item : in out Block_Device_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Get_Parameters_Operation
+     (Item : in out Block_Device_Client)
+      return Boolean;
+
    function Get_Read_Blocks_Cap
      (Item : in out Block_Device_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Read_Blocks_Operation
+     (Item : in out Block_Device_Client)
+      return Boolean;
+
    function Get_Write_Blocks_Cap
      (Item : in out Block_Device_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Write_Blocks_Operation
+     (Item : in out Block_Device_Client)
+      return Boolean;
 
 private
 

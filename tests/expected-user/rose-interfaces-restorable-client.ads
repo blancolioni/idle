@@ -34,6 +34,10 @@ package Rose.Interfaces.Restorable.Client is
      (Item : in out Restorable_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Restored_Operation
+     (Item : in out Restorable_Client)
+      return Boolean;
+
 private
 
    type Restorable_Client is

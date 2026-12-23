@@ -76,6 +76,7 @@ package body Rose.Interfaces.Block_Device.Client is
       Block_Size  : out Rose.Interfaces.Block_Device.Block_Size_Type)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -84,7 +85,12 @@ package body Rose.Interfaces.Block_Device.Client is
       Rose.System_Calls.Receive_Words
         (Params,
          1 + Rose.Invocation.Word_64_Words);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Get_Parameters = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -133,52 +139,121 @@ package body Rose.Interfaces.Block_Device.Client is
       return Item.Write_Blocks;
    end Get_Write_Blocks_Cap;
 
+   ----------------------------------
+   -- Has_Get_Parameters_Operation --
+   ----------------------------------
+
+   function Has_Get_Parameters_Operation
+     (Item : in out Block_Device_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Get_Parameters,
+         Rose.Capabilities.Null_Capability);
+   end Has_Get_Parameters_Operation;
+
+   -------------------------------
+   -- Has_Read_Blocks_Operation --
+   -------------------------------
+
+   function Has_Read_Blocks_Operation
+     (Item : in out Block_Device_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Read_Blocks,
+         Rose.Capabilities.Null_Capability);
+   end Has_Read_Blocks_Operation;
+
+   --------------------------------
+   -- Has_Write_Blocks_Operation --
+   --------------------------------
+
+   function Has_Write_Blocks_Operation
+     (Item : in out Block_Device_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Write_Blocks,
+         Rose.Capabilities.Null_Capability);
+   end Has_Write_Blocks_Operation;
+
    ----------
    -- Load --
    ----------
 
    procedure Load (Item : in out Block_Device_Client) is
-      Params : aliased Rose.Invocation.Invocation_Record;
-      Caps   : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index  : Natural := 0;
-      First  : Natural := Natural'Last;
+      Params     : aliased Rose.Invocation.Invocation_Record;
+      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
+      Index      : Natural := 0;
+      First      : Natural := Natural'Last;
+      Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
+        (Get_Parameters_Endpoint,
+         Read_Blocks_Endpoint,
+         Write_Blocks_Endpoint);
+      Bind_Error : Rose.Invocation.Invocation_Error;
    begin
-      for Cap of Caps loop
-         if First > Index
-           or else Index - First >= Rose.Invocation.Max_Capabilities
-         then
-            First := Index;
-            Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-            Rose.System_Calls.Send_Word (Params, Natural (0));
-            Rose.System_Calls.Send_Word (Params, First);
-            Rose.System_Calls.Send_Word
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Receive_Caps
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Invoke_Capability (Params);
-            if Params.Control.Flags (Rose.Invocation.Error)
-              and then Params.Control.Error = Rose.Invocation.Interrupted
+      Rose.System_Calls.Bind
+        (Item.Interface_Cap,
+         Bind_Ids (1 .. 3),
+         Caps (1 .. 3),
+         Bind_Error);
+      if Bind_Error /= Rose.Invocation.OK
+        and then Bind_Error /= Rose.Invocation.Invalid_Operation
+      then
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with "Block_Device.Open";
+      end if;
+      if Bind_Error = Rose.Invocation.Invalid_Operation then
+         for Cap of Caps loop
+            if First > Index
+              or else Index - First >= Rose.Invocation.Max_Capabilities
             then
-               raise Rose.Interfaces.Objects.Interrupted
-                 with "Block_Device.Open";
+               First := Index;
+               Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
+               Rose.System_Calls.Send_Word (Params, Natural (0));
+               Rose.System_Calls.Send_Word (Params, First);
+               Rose.System_Calls.Send_Word
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Receive_Caps
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Invoke_Capability (Params);
+               if Params.Control.Flags (Rose.Invocation.Error)
+                 and then Params.Control.Error = Rose.Invocation.Interrupted
+               then
+                  raise Rose.Interfaces.Objects.Interrupted
+                    with "Block_Device.Open";
+               end if;
+               if Params.Control.Flags (Rose.Invocation.Error) then
+                  raise Rose.Interfaces.Objects.Invocation_Error
+                    with "Block_Device.Open";
+               end if;
             end if;
-            if Params.Control.Flags (Rose.Invocation.Error) then
-               raise Rose.Interfaces.Objects.Invocation_Error
-                 with "Block_Device.Open";
-            end if;
-         end if;
-         Cap :=
-           Rose.Invocation.Sent_Cap
-             (Params,
-              Rose.Invocation.Capability_Index (Index - First));
-         Index := Index + 1;
-      end loop;
+            Cap :=
+              Rose.Invocation.Sent_Cap
+                (Params,
+                 Rose.Invocation.Capability_Index (Index - First));
+            Index := Index + 1;
+         end loop;
+      end if;
       Item.Get_Parameters := Caps (Get_Parameters_Index + 1);
       Item.Read_Blocks := Caps (Read_Blocks_Index + 1);
       Item.Write_Blocks := Caps (Write_Blocks_Index + 1);
@@ -227,6 +302,7 @@ package body Rose.Interfaces.Block_Device.Client is
       Blocks : out System.Storage_Elements.Storage_Array)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -235,7 +311,12 @@ package body Rose.Interfaces.Block_Device.Client is
       Rose.System_Calls.Send_Word (Params, Rose.Words.Word_64 (Start));
       Rose.System_Calls.Send_Word (Params, Count);
       Rose.System_Calls.Receive_Buffer (Params, Blocks'Length);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Read_Blocks = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -260,6 +341,7 @@ package body Rose.Interfaces.Block_Device.Client is
       Blocks : System.Storage_Elements.Storage_Array)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -268,7 +350,12 @@ package body Rose.Interfaces.Block_Device.Client is
       Rose.System_Calls.Send_Word (Params, Rose.Words.Word_64 (Start));
       Rose.System_Calls.Send_Word (Params, Count);
       Rose.System_Calls.Send_Storage_Array (Params, Blocks, False);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Write_Blocks = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then

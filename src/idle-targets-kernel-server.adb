@@ -209,6 +209,11 @@ package body Idle.Targets.Kernel.Server is
       --  Register the handler of each interface id, and of each
       --  subprogram.
 
+      function Member_Declarations return Syn.Node_Array;
+      --  Declare the members of each interface that the server handles,
+      --  so that its clients can bind them by endpoint id (Rose ADR 0075,
+      --  section 2, rose#2022), once every endpoint is registered.
+
       ----------------
       -- Add_Attach --
       ----------------
@@ -266,7 +271,8 @@ package body Idle.Targets.Kernel.Server is
                                        (Interface_Name (For_Interface))])])]
                  & [for Subprogram of Subprograms =>
                       Register (Endpoint_Name (Subprogram),
-                                Handle (Subprogram))]));
+                                Handle (Subprogram))]
+                 & Member_Declarations));
 
          Bodies.Add
            ("Create_Server",
@@ -558,7 +564,8 @@ package body Idle.Targets.Kernel.Server is
                                   F.New_Call
                                     (Server & "Interface_Table_Access",
                                      [F.New_Name ("Table")])])]
-                          & Registrations)]
+                          & Registrations
+                          & Member_Declarations)]
                     & (if Resource
                        then [F.New_Assignment
                                (F.New_Name ("Slot"),
@@ -2305,6 +2312,121 @@ package body Idle.Targets.Kernel.Server is
                      (F.New_Name (Local (Subprogram)),
                       F.New_Name (Name (Subprogram)))];
       end Keep_Handlers;
+
+      -------------------------
+      -- Member_Declarations --
+      -------------------------
+
+      function Member_Declarations return Syn.Node_Array is
+         Item_Members : constant Idle.Hierarchy.Member_Vectors.Vector :=
+           Idle.Hierarchy.Members (Item);
+
+         function Registered (Id : Idle.Endpoints.Endpoint_Id) return Boolean;
+         --  True if the server registers an endpoint with the id Id: that
+         --  of a subprogram of Item, or for the user target, one of the
+         --  other ids that Registrations registers a subprogram under.
+
+         function Member_Name (Id : Idle.Endpoints.Endpoint_Id) return String;
+         --  The constant that names Id in Item's package, or Id itself.
+
+         -----------------
+         -- Member_Name --
+         -----------------
+
+         function Member_Name (Id : Idle.Endpoints.Endpoint_Id) return String
+         is
+         begin
+            for Member of Item_Members loop
+               if Idle.Endpoints.Subprogram_Id
+                    (Member.Owner, Member.Subprogram) = Id
+               then
+                  return Endpoint_Name (Member.Subprogram);
+               end if;
+            end loop;
+            return Idle.Endpoints.Image (Id);
+         end Member_Name;
+
+         ----------------
+         -- Registered --
+         ----------------
+
+         function Registered (Id : Idle.Endpoints.Endpoint_Id) return Boolean
+         is
+         begin
+            for Member of Item_Members loop
+               if Idle.Endpoints.Subprogram_Id
+                    (Member.Owner, Member.Subprogram) = Id
+               then
+                  return True;
+               end if;
+               if User then
+                  for Other of Member.Also_Declared_By loop
+                     for Declared of Other.Subprograms loop
+                        if Idle.Names.Key (To_String (Declared.Name))
+                          = Idle.Names.Key
+                              (To_String (Member.Subprogram.Name))
+                          and then Idle.Endpoints.Subprogram_Id
+                                     (Other, Declared) = Id
+                        then
+                           return True;
+                        end if;
+                     end loop;
+                  end loop;
+               end if;
+            end loop;
+            return False;
+         end Registered;
+
+         Result : Node_List;
+
+      begin
+         --  Each interface's set is its members with the ids its own
+         --  package gives them, inherited ones included, which are the
+         --  ids its clients bind. An interface with a member that the
+         --  server registers under another id isn't declared: its clients
+         --  get its caps by position, as before (ADR 0075, section 3).
+
+         for For_Interface of Interfaces loop
+            declare
+               Names   : Unbounded_String;
+               Count   : Natural := 0;
+               Missing : Boolean := False;
+            begin
+               for Member of Idle.Hierarchy.Members (For_Interface) loop
+                  declare
+                     Id : constant Idle.Endpoints.Endpoint_Id :=
+                       Idle.Endpoints.Subprogram_Id
+                         (Member.Owner, Member.Subprogram);
+                  begin
+                     if Registered (Id) then
+                        Names :=
+                          Names
+                          & (if Count = 0 then "" else "," & ASCII.LF & " ")
+                          & Member_Name (Id);
+                        Count := Count + 1;
+                     else
+                        Missing := True;
+                     end if;
+                  end;
+               end loop;
+
+               if not Missing then
+                  Result.Append
+                    (Call
+                       (Server & "Declare_Members",
+                        [F.New_Name (Id (For_Interface)),
+                         F.New_Raw
+                           (case Count is
+                              when 0      => "(1 .. 0 => 0)",
+                              when 1      =>
+                                "(1 => " & To_String (Names) & ")",
+                              when others =>
+                                "(" & To_String (Names) & ")")]));
+               end if;
+            end;
+         end loop;
+         return Result.To_Array;
+      end Member_Declarations;
 
       --------------
       -- Register --

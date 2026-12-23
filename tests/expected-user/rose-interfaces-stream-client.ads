@@ -50,9 +50,13 @@ package Rose.Interfaces.Stream.Client is
      (Item : in out Stream_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Read_Operation (Item : in out Stream_Client) return Boolean;
+
    function Get_Write_Cap
      (Item : in out Stream_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Write_Operation (Item : in out Stream_Client) return Boolean;
 
 private
 

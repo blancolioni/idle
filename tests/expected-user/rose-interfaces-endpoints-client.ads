@@ -43,9 +43,15 @@ package Rose.Interfaces.Endpoints.Client is
      (Item : in out Endpoints_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Find_Operation (Item : in out Endpoints_Client) return Boolean;
+
    function Get_Forget_Cap
      (Item : in out Endpoints_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Forget_Operation
+     (Item : in out Endpoints_Client)
+      return Boolean;
 
 private
 

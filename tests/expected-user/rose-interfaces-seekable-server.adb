@@ -90,6 +90,9 @@ package body Rose.Interfaces.Seekable.Server is
             Seek_Endpoint,
             Handle_Seek'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Seekable.Seekable_Interface,
+            (1 => Seek_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

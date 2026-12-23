@@ -89,6 +89,9 @@ package body Rose.Interfaces.Files.Directory.Server is
             Entry_Count_Endpoint,
             Handle_Entry_Count'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Files.Directory.Directory_Interface,
+            (1 => Entry_Count_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

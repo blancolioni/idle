@@ -134,6 +134,85 @@ package body Rose.Interfaces.Exec.Client is
       return Item.Set_Standard_Output;
    end Get_Set_Standard_Output_Cap;
 
+   ---------------------------
+   -- Has_Install_Operation --
+   ---------------------------
+
+   function Has_Install_Operation (Item : in out Exec_Client) return Boolean is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Install,
+         Rose.Capabilities.Null_Capability);
+   end Has_Install_Operation;
+
+   ----------------------------------
+   -- Has_Launch_Command_Operation --
+   ----------------------------------
+
+   function Has_Launch_Command_Operation
+     (Item : in out Exec_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Launch_Command,
+         Rose.Capabilities.Null_Capability);
+   end Has_Launch_Command_Operation;
+
+   --------------------------
+   -- Has_Launch_Operation --
+   --------------------------
+
+   function Has_Launch_Operation (Item : in out Exec_Client) return Boolean is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Launch,
+         Rose.Capabilities.Null_Capability);
+   end Has_Launch_Operation;
+
+   ----------------------------
+   -- Has_Metadata_Operation --
+   ----------------------------
+
+   function Has_Metadata_Operation
+     (Item : in out Exec_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Metadata,
+         Rose.Capabilities.Null_Capability);
+   end Has_Metadata_Operation;
+
+   ---------------------------------------
+   -- Has_Set_Standard_Output_Operation --
+   ---------------------------------------
+
+   function Has_Set_Standard_Output_Operation
+     (Item : in out Exec_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Set_Standard_Output,
+         Rose.Capabilities.Null_Capability);
+   end Has_Set_Standard_Output_Operation;
+
    -------------
    -- Install --
    -------------
@@ -147,6 +226,7 @@ package body Rose.Interfaces.Exec.Client is
       return Rose.Interfaces.Launch.Launch_Object'Class
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -156,7 +236,12 @@ package body Rose.Interfaces.Exec.Client is
       Rose.System_Calls.Send_Text (Params, Name);
       Rose.System_Calls.Send_Cap (Params, Install_Caps);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Install = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -179,6 +264,7 @@ package body Rose.Interfaces.Exec.Client is
       return Rose.Interfaces.Process.Process_Object'Class
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -186,7 +272,12 @@ package body Rose.Interfaces.Exec.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Launch);
       Rose.System_Calls.Send_Storage_Array (Params, Environment, False);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Launch = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -240,13 +331,19 @@ package body Rose.Interfaces.Exec.Client is
       return Rose.Capabilities.Capability
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Launch_Command);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Launch_Command = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -264,45 +361,72 @@ package body Rose.Interfaces.Exec.Client is
    ----------
 
    procedure Load (Item : in out Exec_Client) is
-      Params : aliased Rose.Invocation.Invocation_Record;
-      Caps   : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index  : Natural := 0;
-      First  : Natural := Natural'Last;
+      Params     : aliased Rose.Invocation.Invocation_Record;
+      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
+      Index      : Natural := 0;
+      First      : Natural := Natural'Last;
+      Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
+        (Launch_Endpoint,
+         Launch_Command_Endpoint,
+         Metadata_Endpoint,
+         Install_Endpoint,
+         Set_Standard_Output_Endpoint);
+      Bind_Error : Rose.Invocation.Invocation_Error;
    begin
-      for Cap of Caps loop
-         if First > Index
-           or else Index - First >= Rose.Invocation.Max_Capabilities
-         then
-            First := Index;
-            Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-            Rose.System_Calls.Send_Word (Params, Natural (0));
-            Rose.System_Calls.Send_Word (Params, First);
-            Rose.System_Calls.Send_Word
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Receive_Caps
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Invoke_Capability (Params);
-            if Params.Control.Flags (Rose.Invocation.Error)
-              and then Params.Control.Error = Rose.Invocation.Interrupted
+      Rose.System_Calls.Bind
+        (Item.Interface_Cap,
+         Bind_Ids (1 .. 4),
+         Caps (1 .. 4),
+         Bind_Error);
+      if Bind_Error = Rose.Invocation.OK then
+         Rose.System_Calls.Bind
+           (Item.Interface_Cap,
+            Bind_Ids (5 .. 5),
+            Caps (5 .. 5),
+            Bind_Error);
+      end if;
+      if Bind_Error /= Rose.Invocation.OK
+        and then Bind_Error /= Rose.Invocation.Invalid_Operation
+      then
+         raise Rose.Interfaces.Objects.Invocation_Error with "Exec.Open";
+      end if;
+      if Bind_Error = Rose.Invocation.Invalid_Operation then
+         for Cap of Caps loop
+            if First > Index
+              or else Index - First >= Rose.Invocation.Max_Capabilities
             then
-               raise Rose.Interfaces.Objects.Interrupted with "Exec.Open";
+               First := Index;
+               Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
+               Rose.System_Calls.Send_Word (Params, Natural (0));
+               Rose.System_Calls.Send_Word (Params, First);
+               Rose.System_Calls.Send_Word
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Receive_Caps
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Invoke_Capability (Params);
+               if Params.Control.Flags (Rose.Invocation.Error)
+                 and then Params.Control.Error = Rose.Invocation.Interrupted
+               then
+                  raise Rose.Interfaces.Objects.Interrupted with "Exec.Open";
+               end if;
+               if Params.Control.Flags (Rose.Invocation.Error) then
+                  raise Rose.Interfaces.Objects.Invocation_Error
+                    with "Exec.Open";
+               end if;
             end if;
-            if Params.Control.Flags (Rose.Invocation.Error) then
-               raise Rose.Interfaces.Objects.Invocation_Error with "Exec.Open";
-            end if;
-         end if;
-         Cap :=
-           Rose.Invocation.Sent_Cap
-             (Params,
-              Rose.Invocation.Capability_Index (Index - First));
-         Index := Index + 1;
-      end loop;
+            Cap :=
+              Rose.Invocation.Sent_Cap
+                (Params,
+                 Rose.Invocation.Capability_Index (Index - First));
+            Index := Index + 1;
+         end loop;
+      end if;
       Item.Launch := Caps (Launch_Index + 1);
       Item.Launch_Command := Caps (Launch_Command_Index + 1);
       Item.Metadata := Caps (Metadata_Index + 1);
@@ -317,6 +441,7 @@ package body Rose.Interfaces.Exec.Client is
 
    overriding function Metadata (Item : in out Exec_Client) return String is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -324,7 +449,12 @@ package body Rose.Interfaces.Exec.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Metadata);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Buffer (Params);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Metadata = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -388,13 +518,19 @@ package body Rose.Interfaces.Exec.Client is
       Output : in out Rose.Interfaces.Stream_Writer.Stream_Writer_Object'Class)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Set_Standard_Output);
       Rose.System_Calls.Send_Cap (Params, Output.Stream_Writer_Cap);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Set_Standard_Output = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then

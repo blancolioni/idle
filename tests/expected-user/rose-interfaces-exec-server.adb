@@ -146,6 +146,18 @@ package body Rose.Interfaces.Exec.Server is
             Set_Standard_Output_Endpoint,
             Handle_Set_Standard_Output'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Exec.Launch_Interface,
+            (Launch_Endpoint,
+             Launch_Command_Endpoint,
+             Metadata_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Exec.Exec_Interface,
+            (Launch_Endpoint,
+             Launch_Command_Endpoint,
+             Metadata_Endpoint,
+             Install_Endpoint,
+             Set_Standard_Output_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

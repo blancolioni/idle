@@ -34,6 +34,8 @@ package Rose.Interfaces.Editor.Client is
      (Item : in out Editor_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Show_Operation (Item : in out Editor_Client) return Boolean;
+
 private
 
    type Editor_Client is

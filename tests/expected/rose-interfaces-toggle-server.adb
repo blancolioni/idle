@@ -74,6 +74,10 @@ package body Rose.Interfaces.Toggle.Server is
          Switch_Endpoint,
          Handle_Switch'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Toggle_Interface,
+         (Is_On_Endpoint,
+          Switch_Endpoint));
    end Attach_Interface;
 
    -------------------

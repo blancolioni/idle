@@ -59,17 +59,31 @@ package Rose.Interfaces.Exchange.Client is
      (Item : in out Exchange_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Create_Endpoint_Operation
+     (Item : in out Exchange_Client)
+      return Boolean;
+
    function Get_Split_Cap
      (Item : in out Exchange_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Split_Operation (Item : in out Exchange_Client) return Boolean;
 
    function Get_Rename_Cap
      (Item : in out Exchange_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Rename_Operation
+     (Item : in out Exchange_Client)
+      return Boolean;
+
    function Get_Partner_Cap
      (Item : in out Exchange_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Partner_Operation
+     (Item : in out Exchange_Client)
+      return Boolean;
 
 private
 

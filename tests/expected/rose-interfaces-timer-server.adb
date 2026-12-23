@@ -55,6 +55,7 @@ package body Rose.Interfaces.Timer.Server is
          Set_Timer_Endpoint,
          Handle_Set_Timer'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members (Timer_Interface, (1 => Set_Timer_Endpoint));
    end Attach_Interface;
 
    -------------------

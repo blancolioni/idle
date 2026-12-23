@@ -34,6 +34,8 @@ package Rose.Interfaces.Named.Client is
      (Item : in out Named_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Badge_Operation (Item : in out Named_Client) return Boolean;
+
 private
 
    type Named_Client is

@@ -119,6 +119,12 @@ package body Rose.Interfaces.Slices.Server is
             Position_Endpoint,
             Handle_Position'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Slices.Slices_Interface,
+            (Read_Endpoint,
+             Read_Storage_Endpoint,
+             Read_Count_Endpoint,
+             Position_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

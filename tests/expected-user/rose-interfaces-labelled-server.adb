@@ -99,6 +99,10 @@ package body Rose.Interfaces.Labelled.Server is
             Set_Label_Endpoint,
             Handle_Set_Label'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Labelled.Labelled_Interface,
+            (Badge_Endpoint,
+             Set_Label_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

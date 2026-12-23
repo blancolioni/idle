@@ -113,6 +113,11 @@ package body Rose.Interfaces.Launch.Server is
             Metadata_Endpoint,
             Handle_Metadata'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Launch.Launch_Interface,
+            (Launch_Endpoint,
+             Launch_Command_Endpoint,
+             Metadata_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

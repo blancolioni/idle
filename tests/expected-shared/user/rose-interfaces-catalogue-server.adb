@@ -110,6 +110,11 @@ package body Rose.Interfaces.Catalogue.Server is
             Find_Endpoint,
             Handle_Find'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Catalogue.Catalogue_Interface,
+            (Total_Endpoint,
+             Resize_Endpoint,
+             Find_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

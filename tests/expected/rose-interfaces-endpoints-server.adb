@@ -71,6 +71,10 @@ package body Rose.Interfaces.Endpoints.Server is
          Forget_Endpoint,
          Handle_Forget'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Endpoints_Interface,
+         (Find_Endpoint,
+          Forget_Endpoint));
    end Attach_Interface;
 
    -------------------

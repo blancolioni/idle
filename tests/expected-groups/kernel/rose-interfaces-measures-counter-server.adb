@@ -128,6 +128,14 @@ package body Rose.Interfaces.Measures.Counter.Server is
          Twin_Endpoint,
          Handle_Twin'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members (Named_Interface, (1 => Badge_Endpoint));
+      Rose.Server.Declare_Members
+        (Counter_Interface,
+         (Badge_Endpoint,
+          Increment_Endpoint,
+          Value_Endpoint,
+          Label_Endpoint,
+          Twin_Endpoint));
    end Attach_Interface;
 
    -------------------

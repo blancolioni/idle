@@ -80,12 +80,18 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
      (Item : in out Transactional_Writable_File_Client)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Commit);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Commit = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -337,52 +343,243 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       return Item.Write;
    end Get_Write_Cap;
 
+   --------------------------
+   -- Has_Commit_Operation --
+   --------------------------
+
+   function Has_Commit_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Commit,
+         Rose.Capabilities.Null_Capability);
+   end Has_Commit_Operation;
+
+   -------------------------------
+   -- Has_New_Version_Operation --
+   -------------------------------
+
+   function Has_New_Version_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.New_Version,
+         Rose.Capabilities.Null_Capability);
+   end Has_New_Version_Operation;
+
+   -------------------------------
+   -- Has_Open_Reader_Operation --
+   -------------------------------
+
+   function Has_Open_Reader_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Open_Reader,
+         Rose.Capabilities.Null_Capability);
+   end Has_Open_Reader_Operation;
+
+   ----------------------------------------
+   -- Has_Open_Seekable_Reader_Operation --
+   ----------------------------------------
+
+   function Has_Open_Seekable_Reader_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Open_Seekable_Reader,
+         Rose.Capabilities.Null_Capability);
+   end Has_Open_Seekable_Reader_Operation;
+
+   ---------------------------
+   -- Has_Release_Operation --
+   ---------------------------
+
+   function Has_Release_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Release,
+         Rose.Capabilities.Null_Capability);
+   end Has_Release_Operation;
+
+   ----------------------------
+   -- Has_Rollback_Operation --
+   ----------------------------
+
+   function Has_Rollback_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Rollback,
+         Rose.Capabilities.Null_Capability);
+   end Has_Rollback_Operation;
+
+   ------------------------
+   -- Has_Size_Operation --
+   ------------------------
+
+   function Has_Size_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Size,
+         Rose.Capabilities.Null_Capability);
+   end Has_Size_Operation;
+
+   ----------------------------
+   -- Has_Truncate_Operation --
+   ----------------------------
+
+   function Has_Truncate_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Truncate,
+         Rose.Capabilities.Null_Capability);
+   end Has_Truncate_Operation;
+
+   -------------------------
+   -- Has_Write_Operation --
+   -------------------------
+
+   function Has_Write_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Write,
+         Rose.Capabilities.Null_Capability);
+   end Has_Write_Operation;
+
    ----------
    -- Load --
    ----------
 
    procedure Load (Item : in out Transactional_Writable_File_Client) is
-      Params : aliased Rose.Invocation.Invocation_Record;
-      Caps   : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index  : Natural := 0;
-      First  : Natural := Natural'Last;
+      Params     : aliased Rose.Invocation.Invocation_Record;
+      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
+      Index      : Natural := 0;
+      First      : Natural := Natural'Last;
+      Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
+        (Size_Endpoint,
+         Open_Reader_Endpoint,
+         Open_Seekable_Reader_Endpoint,
+         Write_Endpoint,
+         Truncate_Endpoint,
+         New_Version_Endpoint,
+         Commit_Endpoint,
+         Rollback_Endpoint,
+         Release_Endpoint);
+      Bind_Error : Rose.Invocation.Invocation_Error;
    begin
-      for Cap of Caps loop
-         if First > Index
-           or else Index - First >= Rose.Invocation.Max_Capabilities
-         then
-            First := Index;
-            Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-            Rose.System_Calls.Send_Word (Params, Natural (0));
-            Rose.System_Calls.Send_Word (Params, First);
-            Rose.System_Calls.Send_Word
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Receive_Caps
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Invoke_Capability (Params);
-            if Params.Control.Flags (Rose.Invocation.Error)
-              and then Params.Control.Error = Rose.Invocation.Interrupted
+      Rose.System_Calls.Bind
+        (Item.Interface_Cap,
+         Bind_Ids (1 .. 4),
+         Caps (1 .. 4),
+         Bind_Error);
+      if Bind_Error = Rose.Invocation.OK then
+         Rose.System_Calls.Bind
+           (Item.Interface_Cap,
+            Bind_Ids (5 .. 8),
+            Caps (5 .. 8),
+            Bind_Error);
+      end if;
+      if Bind_Error = Rose.Invocation.OK then
+         Rose.System_Calls.Bind
+           (Item.Interface_Cap,
+            Bind_Ids (9 .. 9),
+            Caps (9 .. 9),
+            Bind_Error);
+      end if;
+      if Bind_Error /= Rose.Invocation.OK
+        and then Bind_Error /= Rose.Invocation.Invalid_Operation
+      then
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with "Transactional_Writable_File.Open";
+      end if;
+      if Bind_Error = Rose.Invocation.Invalid_Operation then
+         for Cap of Caps loop
+            if First > Index
+              or else Index - First >= Rose.Invocation.Max_Capabilities
             then
-               raise Rose.Interfaces.Objects.Interrupted
-                 with "Transactional_Writable_File.Open";
+               First := Index;
+               Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
+               Rose.System_Calls.Send_Word (Params, Natural (0));
+               Rose.System_Calls.Send_Word (Params, First);
+               Rose.System_Calls.Send_Word
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Receive_Caps
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Invoke_Capability (Params);
+               if Params.Control.Flags (Rose.Invocation.Error)
+                 and then Params.Control.Error = Rose.Invocation.Interrupted
+               then
+                  raise Rose.Interfaces.Objects.Interrupted
+                    with "Transactional_Writable_File.Open";
+               end if;
+               if Params.Control.Flags (Rose.Invocation.Error) then
+                  raise Rose.Interfaces.Objects.Invocation_Error
+                    with "Transactional_Writable_File.Open";
+               end if;
             end if;
-            if Params.Control.Flags (Rose.Invocation.Error) then
-               raise Rose.Interfaces.Objects.Invocation_Error
-                 with "Transactional_Writable_File.Open";
-            end if;
-         end if;
-         Cap :=
-           Rose.Invocation.Sent_Cap
-             (Params,
-              Rose.Invocation.Capability_Index (Index - First));
-         Index := Index + 1;
-      end loop;
+            Cap :=
+              Rose.Invocation.Sent_Cap
+                (Params,
+                 Rose.Invocation.Capability_Index (Index - First));
+            Index := Index + 1;
+         end loop;
+      end if;
       Item.Size := Caps (Size_Index + 1);
       Item.Open_Reader := Caps (Open_Reader_Index + 1);
       Item.Open_Seekable_Reader := Caps (Open_Seekable_Reader_Index + 1);
@@ -406,13 +603,19 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
           .Transactional_Writable_File_Object'Class
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.New_Version);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.New_Version = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -483,13 +686,19 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       return Rose.Interfaces.File_Reader.File_Reader_Object'Class
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Open_Reader);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Open_Reader = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -514,13 +723,19 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
         Rose.Interfaces.Seekable_File_Reader.Seekable_File_Reader_Object'Class
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Open_Seekable_Reader);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Open_Seekable_Reader = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -543,12 +758,18 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
      (Item : in out Transactional_Writable_File_Client)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Release);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Release = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -602,12 +823,18 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
      (Item : in out Transactional_Writable_File_Client)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Rollback);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Rollback = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -629,13 +856,19 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       return System.Storage_Elements.Storage_Count
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Size);
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Size = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -736,13 +969,19 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       Size : System.Storage_Elements.Storage_Count)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Truncate);
       Rose.System_Calls.Send_Storage_Offset (Params, Size);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Truncate = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -801,13 +1040,19 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       Buffer_Storage : System.Storage_Elements.Storage_Array
         (1 .. Buffer'Length)
         with Import, Address => Buffer'Address;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Write);
       Rose.System_Calls.Send_Storage_Array (Params, Buffer_Storage, False);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Write = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then

@@ -55,6 +55,9 @@ package body Rose.Interfaces.Files.Directory.Server is
          Entry_Count_Endpoint,
          Handle_Entry_Count'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Directory_Interface,
+         (1 => Entry_Count_Endpoint));
    end Attach_Interface;
 
    -------------------

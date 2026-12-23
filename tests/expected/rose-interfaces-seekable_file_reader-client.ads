@@ -40,13 +40,25 @@ package Rose.Interfaces.Seekable_File_Reader.Client is
      (Item : Seekable_File_Reader_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Read_Operation
+     (Item : Seekable_File_Reader_Client)
+      return Boolean;
+
    function Get_Release_Cap
      (Item : Seekable_File_Reader_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Release_Operation
+     (Item : Seekable_File_Reader_Client)
+      return Boolean;
+
    function Get_Seek_Cap
      (Item : Seekable_File_Reader_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Seek_Operation
+     (Item : Seekable_File_Reader_Client)
+      return Boolean;
 
    function Has_Error return Boolean;
 

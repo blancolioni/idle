@@ -55,6 +55,7 @@ package body Rose.Interfaces.Boolean_Out.Server is
          Get_Endpoint,
          Handle_Get'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members (Boolean_Out_Interface, (1 => Get_Endpoint));
    end Attach_Interface;
 
    -------------------

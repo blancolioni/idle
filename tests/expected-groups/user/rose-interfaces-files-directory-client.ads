@@ -36,6 +36,10 @@ package Rose.Interfaces.Files.Directory.Client is
      (Item : in out Directory_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Entry_Count_Operation
+     (Item : in out Directory_Client)
+      return Boolean;
+
 private
 
    type Directory_Client is

@@ -126,6 +126,13 @@ package body Rose.Interfaces.Listing.Server is
             Now_Endpoint,
             Handle_Now'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Listing.Listing_Interface,
+            (Add_Endpoint,
+             Rename_Endpoint,
+             Find_Endpoint,
+             Get_Endpoint,
+             Now_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

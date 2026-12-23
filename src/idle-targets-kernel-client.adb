@@ -125,6 +125,10 @@ package body Idle.Targets.Kernel.Client is
       --  member: Item, or for the user target an in out Item, as the
       --  object type declares it.
 
+      function Bind_Aggregate return String;
+      --  An aggregate of the endpoint id constants of the subprograms, in
+      --  the order of their index constants.
+
       function Load_Declarations return Syn.Node_Array;
       function Load_Statements
         (Interface_Cap : String;
@@ -439,6 +443,12 @@ package body Idle.Targets.Kernel.Client is
 
          procedure Add_Getter (Name, Component : String);
 
+         procedure Add_Has (Component : String);
+         --  Has_<Component>_Operation: True if the server has the
+         --  subprogram Component, whose cap is null if the interface was
+         --  bound and the server doesn't have it (Rose ADR 0075, section
+         --  3). For the user target, the caps are got first.
+
          ----------------
          -- Add_Getter --
          ----------------
@@ -474,10 +484,46 @@ package body Idle.Targets.Kernel.Client is
             end if;
          end Add_Getter;
 
+         -------------
+         -- Add_Has --
+         -------------
+
+         procedure Add_Has (Component : String) is
+            Name          : constant String :=
+              "Has_" & Component & "_Operation";
+            Specification : constant not null Syn.Node_Access :=
+              F.New_Function
+                (Name, F.New_Name ("Boolean"),
+                 [(if User
+                   then F.New_Parameter
+                          ("Item", F.New_Name (Client_Type),
+                           Syn.In_Out_Mode)
+                   else Client_Parameter)]);
+            Has_Cap       : constant not null Syn.Node_Access :=
+              F.New_Call
+                ("Rose.Capabilities.""/=""",
+                 [F.New_Name ("Item." & Component),
+                  F.New_Name ("Rose.Capabilities.Null_Capability")]);
+         begin
+            Public_Part.Append (Specification);
+            if User then
+               Bodies.Add
+                 (Name,
+                  F.New_Subprogram_Body
+                    (Specification => Specification,
+                     Statements    =>
+                       [Load_If_Closed, F.New_Return (Has_Cap)]));
+            else
+               Bodies.Add
+                 (Name, F.New_Expression_Function (Specification, Has_Cap));
+            end if;
+         end Add_Has;
+
       begin
          Add_Getter ("Get_Interface_Cap", "Interface_Cap");
          for Subprogram of Subprograms loop
             Add_Getter (Cap_Getter (Name (Subprogram)), Name (Subprogram));
+            Add_Has (Name (Subprogram));
          end loop;
       end Add_Getters;
 
@@ -1005,8 +1051,28 @@ package body Idle.Targets.Kernel.Client is
               (Call (System_Calls & "Receive_Buffer", [Params]));
          end if;
 
+         --  A subprogram that the server doesn't have was bound as the
+         --  null cap (Rose ADR 0075, section 3): it fails as a refused
+         --  call would, with Invalid_Operation, and nothing is invoked.
+
+         Declarations.Append
+           (F.New_Use ("Rose.Capabilities.Capability", Use_Type => True));
          Statements.Append
-           (Call (System_Calls & "Invoke_Capability", [Params]));
+           (F.New_If
+              (Condition =>
+                 F.New_Binary
+                   (F.New_Name ("Item." & Subprogram_Name), "=",
+                    F.New_Name ("Rose.Capabilities.Null_Capability")),
+               Then_Part =>
+                 [F.New_Assignment
+                    (F.New_Call ("Params.Control.Flags",
+                                 [F.New_Name ("Rose.Invocation.Error")]),
+                     F.New_Name ("True")),
+                  F.New_Assignment
+                    (F.New_Name ("Params.Control.Error"),
+                     F.New_Name ("Rose.Invocation.Invalid_Operation"))],
+               Else_Part =>
+                 [Call (System_Calls & "Invoke_Capability", [Params])]));
          if User then
             for Statement of Raise_On_Error (Subprogram_Name) loop
                Statements.Append (Statement);
@@ -1248,6 +1314,26 @@ package body Idle.Targets.Kernel.Client is
                Statements    => Statements.To_Array));
       end Add_Subprogram;
 
+      --------------------
+      -- Bind_Aggregate --
+      --------------------
+
+      function Bind_Aggregate return String is
+         Result : Unbounded_String;
+      begin
+         for Subprogram of Subprograms loop
+            Result :=
+              Result
+              & (if Result = Null_Unbounded_String
+                 then ""
+                 else "," & ASCII.LF & " ")
+              & Endpoint_Name (Subprogram);
+         end loop;
+         return (if Natural (Subprograms.Length) = 1
+                 then "(1 => " & To_String (Result) & ")"
+                 else "(" & To_String (Result) & ")");
+      end Bind_Aggregate;
+
       ----------
       -- Call --
       ----------
@@ -1371,9 +1457,18 @@ package body Idle.Targets.Kernel.Client is
               ("Index", F.New_Name ("Natural"), F.New_Integer_Literal (0)),
             --  The index of the subprogram whose cap is next.
             F.New_Object
-              ("First", F.New_Name ("Natural"), F.New_Name ("Natural'Last"))];
+              ("First", F.New_Name ("Natural"), F.New_Name ("Natural'Last")),
             --  The index of the subprogram whose cap is Params.Caps (0),
             --  or Natural'Last before the first page.
+            F.New_Object
+              ("Bind_Ids",
+               F.New_Name (System_Calls & "Endpoint_Id_Array"),
+               F.New_Raw (Bind_Aggregate),
+               Is_Constant => True),
+            --  The endpoint ids of the subprograms, in the same order as
+            --  Caps, which Load_Statements binds (rose#2022).
+            F.New_Object
+              ("Bind_Error", F.New_Name ("Rose.Invocation.Invocation_Error"))];
       end Load_Declarations;
 
       ---------------------
@@ -1385,6 +1480,21 @@ package body Idle.Targets.Kernel.Client is
          Client        : String)
          return Syn.Node_Array
       is
+         Max_Bind_Ids : constant := 4;
+         --  Rose.Invocation.Max_Bind_Ids: the ids that one bind names.
+
+         function Image (Value : Positive) return String;
+         --  Value without the leading space of Positive'Image.
+
+         function Slice (First, Last : Positive) return String
+         is (" (" & Image (First) & " .. " & Image (Last) & ")");
+
+         function Image (Value : Positive) return String is
+            Text : constant String := Positive'Image (Value);
+         begin
+            return Text (Text'First + 1 .. Text'Last);
+         end Image;
+
          Params : constant not null Syn.Node_Access := F.New_Name ("Params");
          Index  : constant not null Syn.Node_Access := F.New_Name ("Index");
          First  : constant not null Syn.Node_Access := F.New_Name ("First");
@@ -1409,11 +1519,7 @@ package body Idle.Targets.Kernel.Client is
             Call (System_Calls & "Receive_Caps", [Params, Count]),
             Call (System_Calls & "Invoke_Capability", [Params])]
            & (if User then Raise_On_Error ("Open") else Syn.No_Nodes);
-      begin
-         if Subprograms.Is_Empty then
-            return Syn.No_Nodes;
-         end if;
-         return
+         Positional : constant Syn.Node_Array :=
            [F.New_For_Of_Loop
               ("Cap", F.New_Name ("Caps"),
                [F.New_If
@@ -1431,7 +1537,81 @@ package body Idle.Targets.Kernel.Client is
                           [F.New_Binary (Index, "-", First)]))),
                 F.New_Assignment
                   (Index,
-                   F.New_Binary (Index, "+", F.New_Integer_Literal (1)))])]
+                   F.New_Binary (Index, "+", F.New_Integer_Literal (1)))])];
+         --  The request by position, for a server that declared no
+         --  members.
+
+         Bind_Count : constant Natural := Natural (Subprograms.Length);
+         Binds      : Node_List;
+         Error      : constant String := "Bind_Error";
+
+         function Bind (First, Last : Positive)
+           return not null Syn.Node_Access
+         is (Call (System_Calls & "Bind",
+                   [F.New_Name (Interface_Cap),
+                    F.New_Name ("Bind_Ids" & Slice (First, Last)),
+                    F.New_Name ("Caps" & Slice (First, Last)),
+                    F.New_Name (Error)]));
+
+         function Is_Error (Value : String) return not null Syn.Node_Access
+         is (F.New_Binary
+               (F.New_Name (Error), "=",
+                F.New_Name ("Rose.Invocation." & Value)));
+
+      begin
+         if Subprograms.Is_Empty then
+            return Syn.No_Nodes;
+         end if;
+
+         --  Bind the subprograms' caps by endpoint id, four to a call
+         --  (Rose ADR 0075, section 3). The kernel answers, and the server
+         --  isn't called. A server that declared no members makes the
+         --  first call fail with Invalid_Operation, and then the caps are
+         --  asked for by position.
+
+         Tests_Error := True;
+         for First in 1 .. Bind_Count loop
+            if (First - 1) mod Max_Bind_Ids = 0 then
+               declare
+                  Last : constant Positive :=
+                    Natural'Min (Bind_Count, First + Max_Bind_Ids - 1);
+               begin
+                  if First = 1 then
+                     Binds.Append (Bind (First, Last));
+                  else
+                     Binds.Append
+                       (F.New_If
+                          (Condition => Is_Error ("OK"),
+                           Then_Part => [Bind (First, Last)]));
+                  end if;
+               end;
+            end if;
+         end loop;
+
+         if User then
+            Binds.Append
+              (F.New_If
+                 (Condition =>
+                    F.New_Binary
+                      (F.New_Binary
+                         (F.New_Name (Error), "/=",
+                          F.New_Name ("Rose.Invocation.OK")),
+                       "and then",
+                       F.New_Binary
+                         (F.New_Name (Error), "/=",
+                          F.New_Name ("Rose.Invocation.Invalid_Operation"))),
+                  Then_Part =>
+                    [F.New_Raise
+                       (F.New_Name
+                          ("Rose.Interfaces.Objects.Invocation_Error"),
+                        F.New_String_Literal (Ada_Name & ".Open"))]));
+         end if;
+
+         return
+           Binds.To_Array
+           & [F.New_If
+                (Condition => Is_Error ("Invalid_Operation"),
+                 Then_Part => Positional)]
            & [for Subprogram of Subprograms =>
                 F.New_Assignment
                   (F.New_Name (Client & "." & Name (Subprogram)),

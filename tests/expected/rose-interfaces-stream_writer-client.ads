@@ -28,6 +28,8 @@ package Rose.Interfaces.Stream_Writer.Client is
      (Item : Stream_Writer_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Write_Operation (Item : Stream_Writer_Client) return Boolean;
+
    function Has_Error return Boolean;
 
    function Get_Last_Error return Rose.Invocation.Invocation_Error;

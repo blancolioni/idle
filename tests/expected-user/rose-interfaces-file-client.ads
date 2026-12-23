@@ -48,13 +48,23 @@ package Rose.Interfaces.File.Client is
      (Item : in out File_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Size_Operation (Item : in out File_Client) return Boolean;
+
    function Get_Open_Reader_Cap
      (Item : in out File_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Open_Reader_Operation
+     (Item : in out File_Client)
+      return Boolean;
+
    function Get_Open_Seekable_Reader_Cap
      (Item : in out File_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Open_Seekable_Reader_Operation
+     (Item : in out File_Client)
+      return Boolean;
 
 private
 

@@ -89,6 +89,11 @@ package body Rose.Interfaces.Flags.Server is
          Toggle_Endpoint,
          Handle_Toggle'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Flags_Interface,
+         (Is_Set_Endpoint,
+          Query_Endpoint,
+          Toggle_Endpoint));
    end Attach_Interface;
 
    -------------------

@@ -31,6 +31,8 @@ package Rose.Interfaces.Timer.Client is
      (Item : Timer_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Set_Timer_Operation (Item : Timer_Client) return Boolean;
+
    function Has_Error return Boolean;
 
    function Get_Last_Error return Rose.Invocation.Invocation_Error;

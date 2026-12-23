@@ -41,21 +41,31 @@ package Rose.Interfaces.Measures.Counter.Client is
      (Item : Counter_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Badge_Operation (Item : Counter_Client) return Boolean;
+
    function Get_Increment_Cap
      (Item : Counter_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Increment_Operation (Item : Counter_Client) return Boolean;
 
    function Get_Value_Cap
      (Item : Counter_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Value_Operation (Item : Counter_Client) return Boolean;
+
    function Get_Label_Cap
      (Item : Counter_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Label_Operation (Item : Counter_Client) return Boolean;
+
    function Get_Twin_Cap
      (Item : Counter_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Twin_Operation (Item : Counter_Client) return Boolean;
 
    function Has_Error return Boolean;
 

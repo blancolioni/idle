@@ -25,6 +25,8 @@ package Rose.Interfaces.Files.Directory.Client is
      (Item : Directory_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Entry_Count_Operation (Item : Directory_Client) return Boolean;
+
    function Has_Error return Boolean;
 
    function Get_Last_Error return Rose.Invocation.Invocation_Error;

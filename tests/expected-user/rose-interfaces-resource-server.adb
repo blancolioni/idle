@@ -102,6 +102,9 @@ package body Rose.Interfaces.Resource.Server is
             Release_Endpoint,
             Handle_Release'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Resource.Resource_Interface,
+            (1 => Release_Endpoint));
       end if;
       Slot := Free_Slot (Table);
       if Slot = Natural (Table.Attached.Length) then

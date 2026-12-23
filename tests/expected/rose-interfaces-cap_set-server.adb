@@ -87,6 +87,11 @@ package body Rose.Interfaces.Cap_Set.Server is
          Length_Endpoint,
          Handle_Length'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Cap_Set_Interface,
+         (Append_Endpoint,
+          Get_Cap_Endpoint,
+          Length_Endpoint));
    end Attach_Interface;
 
    -------------------

@@ -35,9 +35,13 @@ package Rose.Interfaces.Toggle.Client is
      (Item : in out Toggle_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Is_On_Operation (Item : in out Toggle_Client) return Boolean;
+
    function Get_Switch_Cap
      (Item : in out Toggle_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Switch_Operation (Item : in out Toggle_Client) return Boolean;
 
 private
 

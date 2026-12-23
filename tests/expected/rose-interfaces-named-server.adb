@@ -55,6 +55,7 @@ package body Rose.Interfaces.Named.Server is
          Badge_Endpoint,
          Handle_Badge'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members (Named_Interface, (1 => Badge_Endpoint));
    end Attach_Interface;
 
    -------------------

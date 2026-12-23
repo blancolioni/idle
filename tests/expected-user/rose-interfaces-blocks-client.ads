@@ -42,9 +42,13 @@ package Rose.Interfaces.Blocks.Client is
      (Item : in out Blocks_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Size_Operation (Item : in out Blocks_Client) return Boolean;
+
    function Get_Put_Cap
      (Item : in out Blocks_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Put_Operation (Item : in out Blocks_Client) return Boolean;
 
 private
 

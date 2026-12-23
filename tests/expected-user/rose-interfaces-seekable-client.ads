@@ -37,6 +37,8 @@ package Rose.Interfaces.Seekable.Client is
      (Item : in out Seekable_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Seek_Operation (Item : in out Seekable_Client) return Boolean;
+
 private
 
    type Seekable_Client is

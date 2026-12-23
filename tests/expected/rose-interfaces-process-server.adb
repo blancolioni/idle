@@ -200,6 +200,27 @@ package body Rose.Interfaces.Process.Server is
          Publish_Interface_Endpoint,
          Handle_Publish_Interface'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Segment_Interface,
+         (Add_Segment_Endpoint,
+          Add_Nonpersistent_Segment_Endpoint));
+      Rose.Server.Declare_Members
+        (Server_Interface,
+         (1 => Published_Interface_Endpoint));
+      Rose.Server.Declare_Members
+        (Cap_Interface,
+         (Destroy_Endpoint,
+          Get_Object_Id_Endpoint));
+      Rose.Server.Declare_Members
+        (Process_Interface,
+         (Add_Segment_Endpoint,
+          Add_Nonpersistent_Segment_Endpoint,
+          Published_Interface_Endpoint,
+          Destroy_Endpoint,
+          Get_Object_Id_Endpoint,
+          Heap_Interface_Endpoint,
+          Exit_Process_Endpoint,
+          Publish_Interface_Endpoint));
    end Attach_Interface;
 
    -------------------
