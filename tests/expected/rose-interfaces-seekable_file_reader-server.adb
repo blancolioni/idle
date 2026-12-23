@@ -124,6 +124,22 @@ package body Rose.Interfaces.Seekable_File_Reader.Server is
          Seek_Endpoint,
          Handle_Seek'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Stream_Reader_Interface,
+         (1 => Read_Endpoint));
+      Rose.Server.Declare_Members
+        (Resource_Interface,
+         (1 => Release_Endpoint));
+      Rose.Server.Declare_Members
+        (File_Reader_Interface,
+         (Read_Endpoint,
+          Release_Endpoint));
+      Rose.Server.Declare_Members (Seekable_Interface, (1 => Seek_Endpoint));
+      Rose.Server.Declare_Members
+        (Seekable_File_Reader_Interface,
+         (Read_Endpoint,
+          Release_Endpoint,
+          Seek_Endpoint));
    end Attach_Interface;
 
    -------------------

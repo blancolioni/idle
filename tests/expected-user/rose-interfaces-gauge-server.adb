@@ -158,6 +158,25 @@ package body Rose.Interfaces.Gauge.Server is
             16#3E0F_A7AD_9812_58AB#,
             Handle_Badge'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Gauge.Named_Interface,
+            (1 => Badge_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Gauge.Counter_Interface,
+            (Badge_Endpoint,
+             Increment_Endpoint,
+             Value_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Gauge.Labelled_Interface,
+            (16#3E0F_A7AD_9812_58AB#,
+             Set_Label_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Gauge.Gauge_Interface,
+            (Badge_Endpoint,
+             Increment_Endpoint,
+             Value_Endpoint,
+             Set_Label_Endpoint,
+             Reset_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

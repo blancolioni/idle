@@ -107,6 +107,11 @@ package body Rose.Interfaces.Cap_Set.Server is
             Length_Endpoint,
             Handle_Length'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Cap_Set.Cap_Set_Interface,
+            (Append_Endpoint,
+             Get_Cap_Endpoint,
+             Length_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

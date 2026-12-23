@@ -31,11 +31,17 @@ package body Rose.Interfaces.Exchange.Client is
       Send    : out Rose.Capabilities.Capability)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Create_Endpoint);
       Rose.System_Calls.Send_Word (Params, Id);
       Rose.System_Calls.Receive_Caps (Params, 2);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Create_Endpoint = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -97,11 +103,53 @@ package body Rose.Interfaces.Exchange.Client is
       return Rose.Capabilities.Capability
    is (Item.Split);
 
+   -----------------------------------
+   -- Has_Create_Endpoint_Operation --
+   -----------------------------------
+
+   function Has_Create_Endpoint_Operation
+     (Item : Exchange_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Create_Endpoint,
+      Rose.Capabilities.Null_Capability));
+
    ---------------
    -- Has_Error --
    ---------------
 
    function Has_Error return Boolean is (Last_Error /= Rose.Invocation.OK);
+
+   ---------------------------
+   -- Has_Partner_Operation --
+   ---------------------------
+
+   function Has_Partner_Operation
+     (Item : Exchange_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Partner,
+      Rose.Capabilities.Null_Capability));
+
+   --------------------------
+   -- Has_Rename_Operation --
+   --------------------------
+
+   function Has_Rename_Operation
+     (Item : Exchange_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Rename,
+      Rose.Capabilities.Null_Capability));
+
+   -------------------------
+   -- Has_Split_Operation --
+   -------------------------
+
+   function Has_Split_Operation
+     (Item : Exchange_Client)
+      return Boolean
+   is (Rose.Capabilities."/=" (Item.Split, Rose.Capabilities.Null_Capability));
 
    ----------
    -- Open --
@@ -111,39 +159,52 @@ package body Rose.Interfaces.Exchange.Client is
      (Client        : out Exchange_Client;
       Interface_Cap : Rose.Capabilities.Capability)
    is
-      Params : aliased Rose.Invocation.Invocation_Record;
-      Caps   : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index  : Natural := 0;
-      First  : Natural := Natural'Last;
+      Params     : aliased Rose.Invocation.Invocation_Record;
+      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
+      Index      : Natural := 0;
+      First      : Natural := Natural'Last;
+      Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
+        (Create_Endpoint_Endpoint,
+         Split_Endpoint,
+         Rename_Endpoint,
+         Partner_Endpoint);
+      Bind_Error : Rose.Invocation.Invocation_Error;
    begin
       Client.Is_Open := False;
       Client.Interface_Cap := Interface_Cap;
-      for Cap of Caps loop
-         if First > Index
-           or else Index - First >= Rose.Invocation.Max_Capabilities
-         then
-            First := Index;
-            Rose.System_Calls.Initialize_Send (Params, Interface_Cap);
-            Rose.System_Calls.Send_Word (Params, Natural (0));
-            Rose.System_Calls.Send_Word (Params, First);
-            Rose.System_Calls.Send_Word
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Receive_Caps
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Invoke_Capability (Params);
-         end if;
-         Cap :=
-           Rose.Invocation.Sent_Cap
-             (Params,
-              Rose.Invocation.Capability_Index (Index - First));
-         Index := Index + 1;
-      end loop;
+      Rose.System_Calls.Bind
+        (Interface_Cap,
+         Bind_Ids (1 .. 4),
+         Caps (1 .. 4),
+         Bind_Error);
+      if Bind_Error = Rose.Invocation.Invalid_Operation then
+         for Cap of Caps loop
+            if First > Index
+              or else Index - First >= Rose.Invocation.Max_Capabilities
+            then
+               First := Index;
+               Rose.System_Calls.Initialize_Send (Params, Interface_Cap);
+               Rose.System_Calls.Send_Word (Params, Natural (0));
+               Rose.System_Calls.Send_Word (Params, First);
+               Rose.System_Calls.Send_Word
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Receive_Caps
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Invoke_Capability (Params);
+            end if;
+            Cap :=
+              Rose.Invocation.Sent_Cap
+                (Params,
+                 Rose.Invocation.Capability_Index (Index - First));
+            Index := Index + 1;
+         end loop;
+      end if;
       Client.Create_Endpoint := Caps (Create_Endpoint_Index + 1);
       Client.Split := Caps (Split_Index + 1);
       Client.Rename := Caps (Rename_Index + 1);
@@ -182,12 +243,18 @@ package body Rose.Interfaces.Exchange.Client is
       Label_Last : out Natural)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Partner);
       Rose.System_Calls.Receive_Buffer (Params, Label'Length);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Partner = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -211,6 +278,7 @@ package body Rose.Interfaces.Exchange.Client is
       Name_Last : out Natural)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Rename);
       Rose.System_Calls.Send_Cap (Params, Cap);
@@ -218,7 +286,12 @@ package body Rose.Interfaces.Exchange.Client is
       Params.Control.Flags (Rose.Invocation.Writable_Buffer) := True;
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Rename = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -242,11 +315,17 @@ package body Rose.Interfaces.Exchange.Client is
       return Rose.Capabilities.Capability
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Split);
       Rose.System_Calls.Send_Cap (Params, Whole);
       Rose.System_Calls.Receive_Caps (Params, 2);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Split = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;

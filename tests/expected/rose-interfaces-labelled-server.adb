@@ -71,6 +71,10 @@ package body Rose.Interfaces.Labelled.Server is
          Set_Label_Endpoint,
          Handle_Set_Label'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Labelled_Interface,
+         (Badge_Endpoint,
+          Set_Label_Endpoint));
    end Attach_Interface;
 
    -------------------

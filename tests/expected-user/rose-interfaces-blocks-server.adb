@@ -100,6 +100,10 @@ package body Rose.Interfaces.Blocks.Server is
             Put_Endpoint,
             Handle_Put'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Blocks.Blocks_Interface,
+            (Size_Endpoint,
+             Put_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

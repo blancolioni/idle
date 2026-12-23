@@ -101,6 +101,10 @@ package body Rose.Interfaces.Toggle.Server is
             Switch_Endpoint,
             Handle_Switch'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Toggle.Toggle_Interface,
+            (Is_On_Endpoint,
+             Switch_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

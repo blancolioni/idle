@@ -166,6 +166,24 @@ package body Rose.Interfaces.Lease.Server is
             Remaining_Endpoint,
             Handle_Remaining'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Lease.Named_Interface,
+            (1 => Badge_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Lease.Counter_Interface,
+            (Badge_Endpoint,
+             Increment_Endpoint,
+             Value_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Lease.Resource_Interface,
+            (1 => Release_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Lease.Lease_Interface,
+            (Badge_Endpoint,
+             Increment_Endpoint,
+             Value_Endpoint,
+             Release_Endpoint,
+             Remaining_Endpoint));
       end if;
       Slot := Free_Slot (Table);
       if Slot = Natural (Table.Attached.Length) then

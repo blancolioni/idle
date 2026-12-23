@@ -55,6 +55,9 @@ package body Rose.Interfaces.Stream_Reader.Server is
          Read_Endpoint,
          Handle_Read'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Stream_Reader_Interface,
+         (1 => Read_Endpoint));
    end Attach_Interface;
 
    -------------------

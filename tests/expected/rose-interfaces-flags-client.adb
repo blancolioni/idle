@@ -71,6 +71,37 @@ package body Rose.Interfaces.Flags.Client is
 
    function Has_Error return Boolean is (Last_Error /= Rose.Invocation.OK);
 
+   --------------------------
+   -- Has_Is_Set_Operation --
+   --------------------------
+
+   function Has_Is_Set_Operation
+     (Item : Flags_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Is_Set,
+      Rose.Capabilities.Null_Capability));
+
+   -------------------------
+   -- Has_Query_Operation --
+   -------------------------
+
+   function Has_Query_Operation
+     (Item : Flags_Client)
+      return Boolean
+   is (Rose.Capabilities."/=" (Item.Query, Rose.Capabilities.Null_Capability));
+
+   --------------------------
+   -- Has_Toggle_Operation --
+   --------------------------
+
+   function Has_Toggle_Operation
+     (Item : Flags_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Toggle,
+      Rose.Capabilities.Null_Capability));
+
    ------------
    -- Is_Set --
    ------------
@@ -82,12 +113,18 @@ package body Rose.Interfaces.Flags.Client is
       return Boolean
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Is_Set);
       Rose.System_Calls.Send_Text (Params, Name);
       Rose.System_Calls.Send_Word (Params, Natural (Boolean'Pos (Default)));
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Is_Set = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -103,39 +140,51 @@ package body Rose.Interfaces.Flags.Client is
      (Client        : out Flags_Client;
       Interface_Cap : Rose.Capabilities.Capability)
    is
-      Params : aliased Rose.Invocation.Invocation_Record;
-      Caps   : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index  : Natural := 0;
-      First  : Natural := Natural'Last;
+      Params     : aliased Rose.Invocation.Invocation_Record;
+      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
+      Index      : Natural := 0;
+      First      : Natural := Natural'Last;
+      Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
+        (Is_Set_Endpoint,
+         Query_Endpoint,
+         Toggle_Endpoint);
+      Bind_Error : Rose.Invocation.Invocation_Error;
    begin
       Client.Is_Open := False;
       Client.Interface_Cap := Interface_Cap;
-      for Cap of Caps loop
-         if First > Index
-           or else Index - First >= Rose.Invocation.Max_Capabilities
-         then
-            First := Index;
-            Rose.System_Calls.Initialize_Send (Params, Interface_Cap);
-            Rose.System_Calls.Send_Word (Params, Natural (0));
-            Rose.System_Calls.Send_Word (Params, First);
-            Rose.System_Calls.Send_Word
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Receive_Caps
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Invoke_Capability (Params);
-         end if;
-         Cap :=
-           Rose.Invocation.Sent_Cap
-             (Params,
-              Rose.Invocation.Capability_Index (Index - First));
-         Index := Index + 1;
-      end loop;
+      Rose.System_Calls.Bind
+        (Interface_Cap,
+         Bind_Ids (1 .. 3),
+         Caps (1 .. 3),
+         Bind_Error);
+      if Bind_Error = Rose.Invocation.Invalid_Operation then
+         for Cap of Caps loop
+            if First > Index
+              or else Index - First >= Rose.Invocation.Max_Capabilities
+            then
+               First := Index;
+               Rose.System_Calls.Initialize_Send (Params, Interface_Cap);
+               Rose.System_Calls.Send_Word (Params, Natural (0));
+               Rose.System_Calls.Send_Word (Params, First);
+               Rose.System_Calls.Send_Word
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Receive_Caps
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Invoke_Capability (Params);
+            end if;
+            Cap :=
+              Rose.Invocation.Sent_Cap
+                (Params,
+                 Rose.Invocation.Capability_Index (Index - First));
+            Index := Index + 1;
+         end loop;
+      end if;
       Client.Is_Set := Caps (Is_Set_Index + 1);
       Client.Query := Caps (Query_Index + 1);
       Client.Toggle := Caps (Toggle_Index + 1);
@@ -171,11 +220,17 @@ package body Rose.Interfaces.Flags.Client is
       Count   : out Natural)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Query);
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Receive_Words (Params, 2);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Query = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -190,11 +245,17 @@ package body Rose.Interfaces.Flags.Client is
 
    procedure Toggle (Item : Flags_Client; Value : in out Boolean) is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Toggle);
       Rose.System_Calls.Send_Word (Params, Natural (Boolean'Pos (Value)));
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Toggle = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;

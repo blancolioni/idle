@@ -40,9 +40,13 @@ package Rose.Interfaces.Shelf.Client is
      (Item : in out Shelf_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Put_Operation (Item : in out Shelf_Client) return Boolean;
+
    function Get_Get_Cap
      (Item : in out Shelf_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Get_Operation (Item : in out Shelf_Client) return Boolean;
 
 private
 

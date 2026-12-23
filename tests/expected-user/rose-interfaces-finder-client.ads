@@ -35,6 +35,8 @@ package Rose.Interfaces.Finder.Client is
      (Item : in out Finder_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Get_Operation (Item : in out Finder_Client) return Boolean;
+
 private
 
    type Finder_Client is

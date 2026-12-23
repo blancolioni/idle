@@ -68,33 +68,57 @@ package Rose.Interfaces.Process.Client is
      (Item : Process_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Add_Segment_Operation (Item : Process_Client) return Boolean;
+
    function Get_Add_Nonpersistent_Segment_Cap
      (Item : Process_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Add_Nonpersistent_Segment_Operation
+     (Item : Process_Client)
+      return Boolean;
 
    function Get_Published_Interface_Cap
      (Item : Process_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Published_Interface_Operation
+     (Item : Process_Client)
+      return Boolean;
+
    function Get_Destroy_Cap
      (Item : Process_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Destroy_Operation (Item : Process_Client) return Boolean;
 
    function Get_Get_Object_Id_Cap
      (Item : Process_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Get_Object_Id_Operation (Item : Process_Client) return Boolean;
+
    function Get_Heap_Interface_Cap
      (Item : Process_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Heap_Interface_Operation
+     (Item : Process_Client)
+      return Boolean;
 
    function Get_Exit_Process_Cap
      (Item : Process_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Exit_Process_Operation (Item : Process_Client) return Boolean;
+
    function Get_Publish_Interface_Cap
      (Item : Process_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Publish_Interface_Operation
+     (Item : Process_Client)
+      return Boolean;
 
    function Has_Error return Boolean;
 

@@ -103,37 +103,73 @@ package Rose.Interfaces.Transactional_Writable_File.Client is
      (Item : in out Transactional_Writable_File_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Size_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean;
+
    function Get_Open_Reader_Cap
      (Item : in out Transactional_Writable_File_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Open_Reader_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean;
 
    function Get_Open_Seekable_Reader_Cap
      (Item : in out Transactional_Writable_File_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Open_Seekable_Reader_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean;
+
    function Get_Write_Cap
      (Item : in out Transactional_Writable_File_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Write_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean;
 
    function Get_Truncate_Cap
      (Item : in out Transactional_Writable_File_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Truncate_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean;
+
    function Get_New_Version_Cap
      (Item : in out Transactional_Writable_File_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_New_Version_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean;
 
    function Get_Commit_Cap
      (Item : in out Transactional_Writable_File_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Commit_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean;
+
    function Get_Rollback_Cap
      (Item : in out Transactional_Writable_File_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Rollback_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean;
+
    function Get_Release_Cap
      (Item : in out Transactional_Writable_File_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Release_Operation
+     (Item : in out Transactional_Writable_File_Client)
+      return Boolean;
 
 private
 

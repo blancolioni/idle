@@ -46,17 +46,25 @@ package Rose.Interfaces.Slices.Client is
      (Item : Slices_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Read_Operation (Item : Slices_Client) return Boolean;
+
    function Get_Read_Storage_Cap
      (Item : Slices_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Read_Storage_Operation (Item : Slices_Client) return Boolean;
 
    function Get_Read_Count_Cap
      (Item : Slices_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Read_Count_Operation (Item : Slices_Client) return Boolean;
+
    function Get_Position_Cap
      (Item : Slices_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Position_Operation (Item : Slices_Client) return Boolean;
 
    function Has_Error return Boolean;
 

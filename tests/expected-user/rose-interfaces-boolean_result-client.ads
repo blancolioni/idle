@@ -36,6 +36,10 @@ package Rose.Interfaces.Boolean_Result.Client is
      (Item : in out Boolean_Result_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Is_Ready_Operation
+     (Item : in out Boolean_Result_Client)
+      return Boolean;
+
 private
 
    type Boolean_Result_Client is

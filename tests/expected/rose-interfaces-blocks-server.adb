@@ -71,6 +71,10 @@ package body Rose.Interfaces.Blocks.Server is
          Put_Endpoint,
          Handle_Put'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Blocks_Interface,
+         (Size_Endpoint,
+          Put_Endpoint));
    end Attach_Interface;
 
    -------------------

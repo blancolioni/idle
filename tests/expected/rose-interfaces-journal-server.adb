@@ -239,6 +239,51 @@ package body Rose.Interfaces.Journal.Server is
          Release_Endpoint,
          Handle_Release'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (File_Interface,
+         (Size_Endpoint,
+          Open_Reader_Endpoint,
+          Open_Seekable_Reader_Endpoint));
+      Rose.Server.Declare_Members
+        (Stream_Writer_Interface,
+         (1 => Write_Endpoint));
+      Rose.Server.Declare_Members
+        (Writable_File_Interface,
+         (Size_Endpoint,
+          Open_Reader_Endpoint,
+          Open_Seekable_Reader_Endpoint,
+          Write_Endpoint,
+          Truncate_Endpoint,
+          New_Version_Endpoint));
+      Rose.Server.Declare_Members
+        (Transactional_Interface,
+         (Commit_Endpoint,
+          Rollback_Endpoint));
+      Rose.Server.Declare_Members
+        (Resource_Interface,
+         (1 => Release_Endpoint));
+      Rose.Server.Declare_Members
+        (Transactional_Writable_File_Interface,
+         (Size_Endpoint,
+          Open_Reader_Endpoint,
+          Open_Seekable_Reader_Endpoint,
+          Write_Endpoint,
+          Truncate_Endpoint,
+          New_Version_Endpoint,
+          Commit_Endpoint,
+          Rollback_Endpoint,
+          Release_Endpoint));
+      Rose.Server.Declare_Members
+        (Journal_Interface,
+         (Size_Endpoint,
+          Open_Reader_Endpoint,
+          Open_Seekable_Reader_Endpoint,
+          Write_Endpoint,
+          Truncate_Endpoint,
+          New_Version_Endpoint,
+          Commit_Endpoint,
+          Rollback_Endpoint,
+          Release_Endpoint));
    end Attach_Interface;
 
    -------------------

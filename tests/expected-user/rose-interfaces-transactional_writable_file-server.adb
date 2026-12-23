@@ -240,6 +240,44 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
             Release_Endpoint,
             Handle_Release'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Transactional_Writable_File.File_Interface,
+            (Size_Endpoint,
+             Open_Reader_Endpoint,
+             Open_Seekable_Reader_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Transactional_Writable_File
+              .Stream_Writer_Interface,
+            (1 => Write_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Transactional_Writable_File
+              .Writable_File_Interface,
+            (Size_Endpoint,
+             Open_Reader_Endpoint,
+             Open_Seekable_Reader_Endpoint,
+             Write_Endpoint,
+             Truncate_Endpoint,
+             New_Version_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Transactional_Writable_File
+              .Transactional_Interface,
+            (Commit_Endpoint,
+             Rollback_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Transactional_Writable_File.Resource_Interface,
+            (1 => Release_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Transactional_Writable_File
+              .Transactional_Writable_File_Interface,
+            (Size_Endpoint,
+             Open_Reader_Endpoint,
+             Open_Seekable_Reader_Endpoint,
+             Write_Endpoint,
+             Truncate_Endpoint,
+             New_Version_Endpoint,
+             Commit_Endpoint,
+             Rollback_Endpoint,
+             Release_Endpoint));
       end if;
       Slot := Free_Slot (Table);
       if Slot = Natural (Table.Attached.Length) then

@@ -57,21 +57,31 @@ package Rose.Interfaces.Signed.Client is
      (Item : Signed_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Clamp_Operation (Item : Signed_Client) return Boolean;
+
    function Get_Position_Cap
      (Item : Signed_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Position_Operation (Item : Signed_Client) return Boolean;
 
    function Get_Offset_Cap
      (Item : Signed_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Offset_Operation (Item : Signed_Client) return Boolean;
+
    function Get_Difference_Cap
      (Item : Signed_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Difference_Operation (Item : Signed_Client) return Boolean;
+
    function Get_Bounds_Cap
      (Item : Signed_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Bounds_Operation (Item : Signed_Client) return Boolean;
 
    function Has_Error return Boolean;
 

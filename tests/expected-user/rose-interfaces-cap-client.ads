@@ -36,9 +36,15 @@ package Rose.Interfaces.Cap.Client is
      (Item : in out Cap_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Destroy_Operation (Item : in out Cap_Client) return Boolean;
+
    function Get_Get_Object_Id_Cap
      (Item : in out Cap_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Get_Object_Id_Operation
+     (Item : in out Cap_Client)
+      return Boolean;
 
 private
 

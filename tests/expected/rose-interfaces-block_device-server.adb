@@ -90,6 +90,11 @@ package body Rose.Interfaces.Block_Device.Server is
          Write_Blocks_Endpoint,
          Handle_Write_Blocks'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Block_Device_Interface,
+         (Get_Parameters_Endpoint,
+          Read_Blocks_Endpoint,
+          Write_Blocks_Endpoint));
    end Attach_Interface;
 
    -------------------

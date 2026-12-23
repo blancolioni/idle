@@ -55,6 +55,9 @@ package body Rose.Interfaces.Boolean_Result.Server is
          Is_Ready_Endpoint,
          Handle_Is_Ready'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Boolean_Result_Interface,
+         (1 => Is_Ready_Endpoint));
    end Attach_Interface;
 
    -------------------

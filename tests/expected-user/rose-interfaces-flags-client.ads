@@ -49,13 +49,19 @@ package Rose.Interfaces.Flags.Client is
      (Item : in out Flags_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Is_Set_Operation (Item : in out Flags_Client) return Boolean;
+
    function Get_Query_Cap
      (Item : in out Flags_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Query_Operation (Item : in out Flags_Client) return Boolean;
+
    function Get_Toggle_Cap
      (Item : in out Flags_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Toggle_Operation (Item : in out Flags_Client) return Boolean;
 
 private
 

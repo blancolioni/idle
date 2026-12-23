@@ -38,6 +38,10 @@ package Rose.Interfaces.Stream_Reader.Client is
      (Item : in out Stream_Reader_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Read_Operation
+     (Item : in out Stream_Reader_Client)
+      return Boolean;
+
 private
 
    type Stream_Reader_Client is

@@ -90,6 +90,9 @@ package body Rose.Interfaces.Finder.Server is
             Get_Endpoint,
             Handle_Get'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Finder.Finder_Interface,
+            (1 => Get_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

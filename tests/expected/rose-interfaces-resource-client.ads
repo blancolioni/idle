@@ -27,6 +27,8 @@ package Rose.Interfaces.Resource.Client is
      (Item : Resource_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Release_Operation (Item : Resource_Client) return Boolean;
+
    function Has_Error return Boolean;
 
    function Get_Last_Error return Rose.Invocation.Invocation_Error;

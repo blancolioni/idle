@@ -89,6 +89,9 @@ package body Rose.Interfaces.Boolean_Result.Server is
             Is_Ready_Endpoint,
             Handle_Is_Ready'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Boolean_Result.Boolean_Result_Interface,
+            (1 => Is_Ready_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

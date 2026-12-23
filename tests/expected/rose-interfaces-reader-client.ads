@@ -29,6 +29,8 @@ package Rose.Interfaces.Reader.Client is
      (Item : Reader_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Read_Operation (Item : Reader_Client) return Boolean;
+
    function Has_Error return Boolean;
 
    function Get_Last_Error return Rose.Invocation.Invocation_Error;

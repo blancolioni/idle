@@ -142,6 +142,16 @@ package body Rose.Interfaces.Measures.Counter.Server is
             Twin_Endpoint,
             Handle_Twin'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Measures.Counter.Named_Interface,
+            (1 => Badge_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Measures.Counter.Counter_Interface,
+            (Badge_Endpoint,
+             Increment_Endpoint,
+             Value_Endpoint,
+             Label_Endpoint,
+             Twin_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

@@ -57,21 +57,33 @@ package Rose.Interfaces.Exec.Client is
      (Item : Exec_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Launch_Operation (Item : Exec_Client) return Boolean;
+
    function Get_Launch_Command_Cap
      (Item : Exec_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Launch_Command_Operation (Item : Exec_Client) return Boolean;
 
    function Get_Metadata_Cap
      (Item : Exec_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Metadata_Operation (Item : Exec_Client) return Boolean;
+
    function Get_Install_Cap
      (Item : Exec_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Install_Operation (Item : Exec_Client) return Boolean;
+
    function Get_Set_Standard_Output_Cap
      (Item : Exec_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Set_Standard_Output_Operation
+     (Item : Exec_Client)
+      return Boolean;
 
    function Has_Error return Boolean;
 

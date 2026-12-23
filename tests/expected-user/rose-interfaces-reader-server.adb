@@ -91,6 +91,9 @@ package body Rose.Interfaces.Reader.Server is
             Read_Endpoint,
             Handle_Read'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Reader.Reader_Interface,
+            (1 => Read_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

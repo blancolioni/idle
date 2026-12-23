@@ -102,6 +102,10 @@ package body Rose.Interfaces.Partner.Server is
             Next_Endpoint,
             Handle_Next'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Partner.Partner_Interface,
+            (Pair_Endpoint,
+             Next_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

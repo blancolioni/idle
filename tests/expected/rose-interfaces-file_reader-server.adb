@@ -89,6 +89,16 @@ package body Rose.Interfaces.File_Reader.Server is
          Release_Endpoint,
          Handle_Release'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Stream_Reader_Interface,
+         (1 => Read_Endpoint));
+      Rose.Server.Declare_Members
+        (Resource_Interface,
+         (1 => Release_Endpoint));
+      Rose.Server.Declare_Members
+        (File_Reader_Interface,
+         (Read_Endpoint,
+          Release_Endpoint));
    end Attach_Interface;
 
    -------------------

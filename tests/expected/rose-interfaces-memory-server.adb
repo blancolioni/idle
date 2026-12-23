@@ -121,6 +121,13 @@ package body Rose.Interfaces.Memory.Server is
          Checkpoint_Endpoint,
          Handle_Checkpoint'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Memory_Interface,
+         (New_Process_Endpoint,
+          Register_Process_Endpoint,
+          Page_Fault_Endpoint,
+          Take_Physical_Memory_Endpoint,
+          Checkpoint_Endpoint));
    end Attach_Interface;
 
    -------------------

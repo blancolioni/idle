@@ -38,6 +38,10 @@ package Rose.Interfaces.Timer.Client is
      (Item : in out Timer_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Set_Timer_Operation
+     (Item : in out Timer_Client)
+      return Boolean;
+
 private
 
    type Timer_Client is

@@ -36,6 +36,8 @@ package Rose.Interfaces.Reader.Client is
      (Item : in out Reader_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Read_Operation (Item : in out Reader_Client) return Boolean;
+
 private
 
    type Reader_Client is

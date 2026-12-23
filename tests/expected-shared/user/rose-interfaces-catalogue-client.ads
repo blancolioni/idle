@@ -49,13 +49,23 @@ package Rose.Interfaces.Catalogue.Client is
      (Item : in out Catalogue_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Total_Operation
+     (Item : in out Catalogue_Client)
+      return Boolean;
+
    function Get_Resize_Cap
      (Item : in out Catalogue_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Resize_Operation
+     (Item : in out Catalogue_Client)
+      return Boolean;
+
    function Get_Find_Cap
      (Item : in out Catalogue_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Find_Operation (Item : in out Catalogue_Client) return Boolean;
 
 private
 

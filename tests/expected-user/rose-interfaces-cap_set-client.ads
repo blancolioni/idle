@@ -45,13 +45,21 @@ package Rose.Interfaces.Cap_Set.Client is
      (Item : in out Cap_Set_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Append_Operation (Item : in out Cap_Set_Client) return Boolean;
+
    function Get_Get_Cap_Cap
      (Item : in out Cap_Set_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Get_Cap_Operation
+     (Item : in out Cap_Set_Client)
+      return Boolean;
+
    function Get_Length_Cap
      (Item : in out Cap_Set_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Length_Operation (Item : in out Cap_Set_Client) return Boolean;
 
 private
 

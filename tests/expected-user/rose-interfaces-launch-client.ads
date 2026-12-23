@@ -45,13 +45,23 @@ package Rose.Interfaces.Launch.Client is
      (Item : in out Launch_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Launch_Operation (Item : in out Launch_Client) return Boolean;
+
    function Get_Launch_Command_Cap
      (Item : in out Launch_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Launch_Command_Operation
+     (Item : in out Launch_Client)
+      return Boolean;
+
    function Get_Metadata_Cap
      (Item : in out Launch_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Metadata_Operation
+     (Item : in out Launch_Client)
+      return Boolean;
 
 private
 

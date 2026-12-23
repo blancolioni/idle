@@ -85,6 +85,19 @@ else
   fail "endpoint ids"
 fi
 
+# The member table (rose#2022): each interface of parents/, in order of
+# its id, with its members' ids, inherited ones included. Gauge has
+# Badge from Named, which Labelled also declares, under its own id.
+
+mkdir -p output/members
+if $idle --member-table -o output/members parents/*.idl \
+   && diff -u expected-members/rose-interfaces-member_table.ads \
+        output/members/rose-interfaces-member_table.ads; then
+  pass "member table"
+else
+  fail "member table"
+fi
+
 # An unknown target is rejected, naming the targets there are.
 
 if $idle --target nonesuch -o output rose/timer.idl \
@@ -804,6 +817,7 @@ work=$(mktemp -d) || exit 1
 trap 'rm -rf "$work"' EXIT
 for file in expected/*.ad[sb] expected-user/*.ad[sb] expected-host/*.ad[sb] \
             expected-groups/*/*.ad[sb] expected-shared/*/*.ad[sb] \
+            expected-members/*.ads \
             typed-roles/expected-*/*.ad[sb] generic/expected-*/*.ad[sb]; do
   if (cd "$work" && gcc -c -gnats -gnat2022 -gnatyabcefhiklmnoprst -gnaty3 \
         -gnatwe "$OLDPWD/$file"); then

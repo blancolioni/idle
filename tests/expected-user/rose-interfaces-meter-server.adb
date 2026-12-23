@@ -135,6 +135,20 @@ package body Rose.Interfaces.Meter.Server is
             Reset_Endpoint,
             Handle_Reset'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Meter.Named_Interface,
+            (1 => Badge_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Meter.Counter_Interface,
+            (Badge_Endpoint,
+             Increment_Endpoint,
+             Value_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Meter.Meter_Interface,
+            (Badge_Endpoint,
+             Increment_Endpoint,
+             Value_Endpoint,
+             Reset_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

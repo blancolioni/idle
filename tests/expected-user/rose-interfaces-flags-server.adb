@@ -110,6 +110,11 @@ package body Rose.Interfaces.Flags.Server is
             Toggle_Endpoint,
             Handle_Toggle'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Flags.Flags_Interface,
+            (Is_Set_Endpoint,
+             Query_Endpoint,
+             Toggle_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

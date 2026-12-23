@@ -71,37 +71,57 @@ package Rose.Interfaces.Journal.Client is
      (Item : Journal_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Size_Operation (Item : Journal_Client) return Boolean;
+
    function Get_Open_Reader_Cap
      (Item : Journal_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Open_Reader_Operation (Item : Journal_Client) return Boolean;
 
    function Get_Open_Seekable_Reader_Cap
      (Item : Journal_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Open_Seekable_Reader_Operation
+     (Item : Journal_Client)
+      return Boolean;
+
    function Get_Write_Cap
      (Item : Journal_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Write_Operation (Item : Journal_Client) return Boolean;
 
    function Get_Truncate_Cap
      (Item : Journal_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Truncate_Operation (Item : Journal_Client) return Boolean;
+
    function Get_New_Version_Cap
      (Item : Journal_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_New_Version_Operation (Item : Journal_Client) return Boolean;
 
    function Get_Commit_Cap
      (Item : Journal_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Commit_Operation (Item : Journal_Client) return Boolean;
+
    function Get_Rollback_Cap
      (Item : Journal_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Rollback_Operation (Item : Journal_Client) return Boolean;
+
    function Get_Release_Cap
      (Item : Journal_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Release_Operation (Item : Journal_Client) return Boolean;
 
    function Has_Error return Boolean;
 

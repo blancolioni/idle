@@ -104,6 +104,12 @@ package body Rose.Interfaces.Exchange.Server is
          Partner_Endpoint,
          Handle_Partner'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Exchange_Interface,
+         (Create_Endpoint_Endpoint,
+          Split_Endpoint,
+          Rename_Endpoint,
+          Partner_Endpoint));
    end Attach_Interface;
 
    -------------------

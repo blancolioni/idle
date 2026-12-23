@@ -25,6 +25,8 @@ package Rose.Interfaces.Boolean_Out.Client is
      (Item : Boolean_Out_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Get_Operation (Item : Boolean_Out_Client) return Boolean;
+
    function Has_Error return Boolean;
 
    function Get_Last_Error return Rose.Invocation.Invocation_Error;

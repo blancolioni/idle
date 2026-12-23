@@ -17,6 +17,7 @@ package body Rose.Interfaces.Process.Client is
       Flags         : Rose.Words.Word)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send
         (Params,
@@ -24,7 +25,13 @@ package body Rose.Interfaces.Process.Client is
       Rose.System_Calls.Send_Word (Params, Virtual_Base);
       Rose.System_Calls.Send_Word (Params, Virtual_Bound);
       Rose.System_Calls.Send_Word (Params, Flags);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Add_Nonpersistent_Segment = Rose.Capabilities.Null_Capability
+      then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -44,6 +51,7 @@ package body Rose.Interfaces.Process.Client is
       Flags         : Rose.Words.Word)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Add_Segment);
       Rose.System_Calls.Send_Word (Params, Virtual_Base);
@@ -53,7 +61,12 @@ package body Rose.Interfaces.Process.Client is
          Rose.Interfaces.Region.Client.Get_Interface_Cap (Region));
       Rose.System_Calls.Send_Word (Params, Region_Offset);
       Rose.System_Calls.Send_Word (Params, Flags);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Add_Segment = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -84,9 +97,15 @@ package body Rose.Interfaces.Process.Client is
 
    procedure Destroy (Item : Process_Client) is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Destroy);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Destroy = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -99,10 +118,16 @@ package body Rose.Interfaces.Process.Client is
 
    procedure Exit_Process (Item : Process_Client; Exit_Status : Natural) is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Exit_Process);
       Rose.System_Calls.Send_Word (Params, Exit_Status);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Exit_Process = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -189,10 +214,16 @@ package body Rose.Interfaces.Process.Client is
       return Rose.Objects.Object_Id
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Get_Object_Id);
       Rose.System_Calls.Receive_Words (Params, Rose.Invocation.Word_64_Words);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Get_Object_Id = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -218,11 +249,99 @@ package body Rose.Interfaces.Process.Client is
       return Rose.Capabilities.Capability
    is (Item.Published_Interface);
 
+   ---------------------------------------------
+   -- Has_Add_Nonpersistent_Segment_Operation --
+   ---------------------------------------------
+
+   function Has_Add_Nonpersistent_Segment_Operation
+     (Item : Process_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Add_Nonpersistent_Segment,
+      Rose.Capabilities.Null_Capability));
+
+   -------------------------------
+   -- Has_Add_Segment_Operation --
+   -------------------------------
+
+   function Has_Add_Segment_Operation
+     (Item : Process_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Add_Segment,
+      Rose.Capabilities.Null_Capability));
+
+   ---------------------------
+   -- Has_Destroy_Operation --
+   ---------------------------
+
+   function Has_Destroy_Operation
+     (Item : Process_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Destroy,
+      Rose.Capabilities.Null_Capability));
+
    ---------------
    -- Has_Error --
    ---------------
 
    function Has_Error return Boolean is (Last_Error /= Rose.Invocation.OK);
+
+   --------------------------------
+   -- Has_Exit_Process_Operation --
+   --------------------------------
+
+   function Has_Exit_Process_Operation
+     (Item : Process_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Exit_Process,
+      Rose.Capabilities.Null_Capability));
+
+   ---------------------------------
+   -- Has_Get_Object_Id_Operation --
+   ---------------------------------
+
+   function Has_Get_Object_Id_Operation
+     (Item : Process_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Get_Object_Id,
+      Rose.Capabilities.Null_Capability));
+
+   ----------------------------------
+   -- Has_Heap_Interface_Operation --
+   ----------------------------------
+
+   function Has_Heap_Interface_Operation
+     (Item : Process_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Heap_Interface,
+      Rose.Capabilities.Null_Capability));
+
+   -------------------------------------
+   -- Has_Publish_Interface_Operation --
+   -------------------------------------
+
+   function Has_Publish_Interface_Operation
+     (Item : Process_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Publish_Interface,
+      Rose.Capabilities.Null_Capability));
+
+   ---------------------------------------
+   -- Has_Published_Interface_Operation --
+   ---------------------------------------
+
+   function Has_Published_Interface_Operation
+     (Item : Process_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Published_Interface,
+      Rose.Capabilities.Null_Capability));
 
    --------------------
    -- Heap_Interface --
@@ -233,10 +352,16 @@ package body Rose.Interfaces.Process.Client is
       return Rose.Interfaces.Heap.Client.Heap_Client
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Heap_Interface);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Heap_Interface = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -259,39 +384,63 @@ package body Rose.Interfaces.Process.Client is
      (Client        : out Process_Client;
       Interface_Cap : Rose.Capabilities.Capability)
    is
-      Params : aliased Rose.Invocation.Invocation_Record;
-      Caps   : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index  : Natural := 0;
-      First  : Natural := Natural'Last;
+      Params     : aliased Rose.Invocation.Invocation_Record;
+      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
+      Index      : Natural := 0;
+      First      : Natural := Natural'Last;
+      Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
+        (Add_Segment_Endpoint,
+         Add_Nonpersistent_Segment_Endpoint,
+         Published_Interface_Endpoint,
+         Destroy_Endpoint,
+         Get_Object_Id_Endpoint,
+         Heap_Interface_Endpoint,
+         Exit_Process_Endpoint,
+         Publish_Interface_Endpoint);
+      Bind_Error : Rose.Invocation.Invocation_Error;
    begin
       Client.Is_Open := False;
       Client.Interface_Cap := Interface_Cap;
-      for Cap of Caps loop
-         if First > Index
-           or else Index - First >= Rose.Invocation.Max_Capabilities
-         then
-            First := Index;
-            Rose.System_Calls.Initialize_Send (Params, Interface_Cap);
-            Rose.System_Calls.Send_Word (Params, Natural (0));
-            Rose.System_Calls.Send_Word (Params, First);
-            Rose.System_Calls.Send_Word
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Receive_Caps
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Invoke_Capability (Params);
-         end if;
-         Cap :=
-           Rose.Invocation.Sent_Cap
-             (Params,
-              Rose.Invocation.Capability_Index (Index - First));
-         Index := Index + 1;
-      end loop;
+      Rose.System_Calls.Bind
+        (Interface_Cap,
+         Bind_Ids (1 .. 4),
+         Caps (1 .. 4),
+         Bind_Error);
+      if Bind_Error = Rose.Invocation.OK then
+         Rose.System_Calls.Bind
+           (Interface_Cap,
+            Bind_Ids (5 .. 8),
+            Caps (5 .. 8),
+            Bind_Error);
+      end if;
+      if Bind_Error = Rose.Invocation.Invalid_Operation then
+         for Cap of Caps loop
+            if First > Index
+              or else Index - First >= Rose.Invocation.Max_Capabilities
+            then
+               First := Index;
+               Rose.System_Calls.Initialize_Send (Params, Interface_Cap);
+               Rose.System_Calls.Send_Word (Params, Natural (0));
+               Rose.System_Calls.Send_Word (Params, First);
+               Rose.System_Calls.Send_Word
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Receive_Caps
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Invoke_Capability (Params);
+            end if;
+            Cap :=
+              Rose.Invocation.Sent_Cap
+                (Params,
+                 Rose.Invocation.Capability_Index (Index - First));
+            Index := Index + 1;
+         end loop;
+      end if;
       Client.Add_Segment := Caps (Add_Segment_Index + 1);
       Client.Add_Nonpersistent_Segment :=
         Caps (Add_Nonpersistent_Segment_Index + 1);
@@ -341,10 +490,16 @@ package body Rose.Interfaces.Process.Client is
       Interface_Cap : Rose.Capabilities.Capability)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Publish_Interface);
       Rose.System_Calls.Send_Cap (Params, Interface_Cap);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Publish_Interface = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -360,10 +515,16 @@ package body Rose.Interfaces.Process.Client is
       return Rose.Capabilities.Capability
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Published_Interface);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Published_Interface = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;

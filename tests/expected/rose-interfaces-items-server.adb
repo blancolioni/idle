@@ -87,6 +87,11 @@ package body Rose.Interfaces.Items.Server is
          Single_Endpoint,
          Handle_Single'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Items_Interface,
+         (Pair_Endpoint,
+          Store_Endpoint,
+          Single_Endpoint));
    end Attach_Interface;
 
    -------------------

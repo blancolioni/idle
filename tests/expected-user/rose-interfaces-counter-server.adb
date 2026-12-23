@@ -117,6 +117,14 @@ package body Rose.Interfaces.Counter.Server is
             Value_Endpoint,
             Handle_Value'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Counter.Named_Interface,
+            (1 => Badge_Endpoint));
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Counter.Counter_Interface,
+            (Badge_Endpoint,
+             Increment_Endpoint,
+             Value_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

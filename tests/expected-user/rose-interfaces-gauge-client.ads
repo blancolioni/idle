@@ -65,21 +65,35 @@ package Rose.Interfaces.Gauge.Client is
      (Item : in out Gauge_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Badge_Operation (Item : in out Gauge_Client) return Boolean;
+
    function Get_Increment_Cap
      (Item : in out Gauge_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Increment_Operation
+     (Item : in out Gauge_Client)
+      return Boolean;
 
    function Get_Value_Cap
      (Item : in out Gauge_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Value_Operation (Item : in out Gauge_Client) return Boolean;
+
    function Get_Set_Label_Cap
      (Item : in out Gauge_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Set_Label_Operation
+     (Item : in out Gauge_Client)
+      return Boolean;
+
    function Get_Reset_Cap
      (Item : in out Gauge_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Reset_Operation (Item : in out Gauge_Client) return Boolean;
 
 private
 

@@ -60,21 +60,31 @@ package Rose.Interfaces.Listing.Client is
      (Item : in out Listing_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Add_Operation (Item : in out Listing_Client) return Boolean;
+
    function Get_Rename_Cap
      (Item : in out Listing_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Rename_Operation (Item : in out Listing_Client) return Boolean;
 
    function Get_Find_Cap
      (Item : in out Listing_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Find_Operation (Item : in out Listing_Client) return Boolean;
+
    function Get_Get_Cap
      (Item : in out Listing_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Get_Operation (Item : in out Listing_Client) return Boolean;
+
    function Get_Now_Cap
      (Item : in out Listing_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Now_Operation (Item : in out Listing_Client) return Boolean;
 
 private
 

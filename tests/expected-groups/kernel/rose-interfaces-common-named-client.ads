@@ -25,6 +25,8 @@ package Rose.Interfaces.Common.Named.Client is
      (Item : Named_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Badge_Operation (Item : Named_Client) return Boolean;
+
    function Has_Error return Boolean;
 
    function Get_Last_Error return Rose.Invocation.Invocation_Error;

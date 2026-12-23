@@ -46,13 +46,19 @@ package body Rose.Interfaces.Directory.Client is
       return Natural
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
       end if;
       Rose.System_Calls.Initialize_Send (Params, Item.Directory_Entry_Count);
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Directory_Entry_Count = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -76,6 +82,7 @@ package body Rose.Interfaces.Directory.Client is
       return Rose.Interfaces.Directory.File_Kind
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -83,7 +90,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Directory_Entry_Kind);
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Directory_Entry_Kind = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -108,6 +120,7 @@ package body Rose.Interfaces.Directory.Client is
       return String
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -116,7 +129,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Receive_Words (Params, 1);
       Rose.System_Calls.Receive_Buffer (Params);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Directory_Entry_Name = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -147,6 +165,7 @@ package body Rose.Interfaces.Directory.Client is
       return System.Storage_Elements.Storage_Count
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -154,7 +173,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Directory_Entry_Size);
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Directory_Entry_Size = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -179,6 +203,7 @@ package body Rose.Interfaces.Directory.Client is
       return Natural
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -186,7 +211,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Find_Entry);
       Rose.System_Calls.Send_Text (Params, Name);
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Find_Entry = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -218,6 +248,7 @@ package body Rose.Interfaces.Directory.Client is
       return Rose.Interfaces.Directory.Directory_Object'Class
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -225,7 +256,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Get_Directory);
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Get_Directory = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -363,6 +399,7 @@ package body Rose.Interfaces.Directory.Client is
       return Rose.Interfaces.File.File_Object'Class
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       if not Item.Is_Open then
          Load (Item);
@@ -370,7 +407,12 @@ package body Rose.Interfaces.Directory.Client is
       Rose.System_Calls.Initialize_Send (Params, Item.Get_Ordinary_File);
       Rose.System_Calls.Send_Word (Params, Index);
       Rose.System_Calls.Receive_Caps (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Get_Ordinary_File = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       if Params.Control.Flags (Rose.Invocation.Error)
         and then Params.Control.Error = Rose.Invocation.Interrupted
       then
@@ -385,51 +427,199 @@ package body Rose.Interfaces.Directory.Client is
         (Rose.Invocation.Sent_Cap (Params, 0));
    end Get_Ordinary_File;
 
+   -----------------------------------------
+   -- Has_Directory_Entry_Count_Operation --
+   -----------------------------------------
+
+   function Has_Directory_Entry_Count_Operation
+     (Item : in out Directory_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Directory_Entry_Count,
+         Rose.Capabilities.Null_Capability);
+   end Has_Directory_Entry_Count_Operation;
+
+   ----------------------------------------
+   -- Has_Directory_Entry_Kind_Operation --
+   ----------------------------------------
+
+   function Has_Directory_Entry_Kind_Operation
+     (Item : in out Directory_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Directory_Entry_Kind,
+         Rose.Capabilities.Null_Capability);
+   end Has_Directory_Entry_Kind_Operation;
+
+   ----------------------------------------
+   -- Has_Directory_Entry_Name_Operation --
+   ----------------------------------------
+
+   function Has_Directory_Entry_Name_Operation
+     (Item : in out Directory_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Directory_Entry_Name,
+         Rose.Capabilities.Null_Capability);
+   end Has_Directory_Entry_Name_Operation;
+
+   ----------------------------------------
+   -- Has_Directory_Entry_Size_Operation --
+   ----------------------------------------
+
+   function Has_Directory_Entry_Size_Operation
+     (Item : in out Directory_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Directory_Entry_Size,
+         Rose.Capabilities.Null_Capability);
+   end Has_Directory_Entry_Size_Operation;
+
+   ------------------------------
+   -- Has_Find_Entry_Operation --
+   ------------------------------
+
+   function Has_Find_Entry_Operation
+     (Item : in out Directory_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Find_Entry,
+         Rose.Capabilities.Null_Capability);
+   end Has_Find_Entry_Operation;
+
+   ---------------------------------
+   -- Has_Get_Directory_Operation --
+   ---------------------------------
+
+   function Has_Get_Directory_Operation
+     (Item : in out Directory_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Get_Directory,
+         Rose.Capabilities.Null_Capability);
+   end Has_Get_Directory_Operation;
+
+   -------------------------------------
+   -- Has_Get_Ordinary_File_Operation --
+   -------------------------------------
+
+   function Has_Get_Ordinary_File_Operation
+     (Item : in out Directory_Client)
+      return Boolean
+   is
+   begin
+      if not Item.Is_Open then
+         Load (Item);
+      end if;
+      return Rose.Capabilities."/="
+        (Item.Get_Ordinary_File,
+         Rose.Capabilities.Null_Capability);
+   end Has_Get_Ordinary_File_Operation;
+
    ----------
    -- Load --
    ----------
 
    procedure Load (Item : in out Directory_Client) is
-      Params : aliased Rose.Invocation.Invocation_Record;
-      Caps   : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index  : Natural := 0;
-      First  : Natural := Natural'Last;
+      Params     : aliased Rose.Invocation.Invocation_Record;
+      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
+      Index      : Natural := 0;
+      First      : Natural := Natural'Last;
+      Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
+        (Directory_Entry_Count_Endpoint,
+         Directory_Entry_Name_Endpoint,
+         Directory_Entry_Kind_Endpoint,
+         Directory_Entry_Size_Endpoint,
+         Find_Entry_Endpoint,
+         Get_Ordinary_File_Endpoint,
+         Get_Directory_Endpoint);
+      Bind_Error : Rose.Invocation.Invocation_Error;
    begin
-      for Cap of Caps loop
-         if First > Index
-           or else Index - First >= Rose.Invocation.Max_Capabilities
-         then
-            First := Index;
-            Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-            Rose.System_Calls.Send_Word (Params, Natural (0));
-            Rose.System_Calls.Send_Word (Params, First);
-            Rose.System_Calls.Send_Word
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Receive_Caps
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Invoke_Capability (Params);
-            if Params.Control.Flags (Rose.Invocation.Error)
-              and then Params.Control.Error = Rose.Invocation.Interrupted
+      Rose.System_Calls.Bind
+        (Item.Interface_Cap,
+         Bind_Ids (1 .. 4),
+         Caps (1 .. 4),
+         Bind_Error);
+      if Bind_Error = Rose.Invocation.OK then
+         Rose.System_Calls.Bind
+           (Item.Interface_Cap,
+            Bind_Ids (5 .. 7),
+            Caps (5 .. 7),
+            Bind_Error);
+      end if;
+      if Bind_Error /= Rose.Invocation.OK
+        and then Bind_Error /= Rose.Invocation.Invalid_Operation
+      then
+         raise Rose.Interfaces.Objects.Invocation_Error with "Directory.Open";
+      end if;
+      if Bind_Error = Rose.Invocation.Invalid_Operation then
+         for Cap of Caps loop
+            if First > Index
+              or else Index - First >= Rose.Invocation.Max_Capabilities
             then
-               raise Rose.Interfaces.Objects.Interrupted with "Directory.Open";
+               First := Index;
+               Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
+               Rose.System_Calls.Send_Word (Params, Natural (0));
+               Rose.System_Calls.Send_Word (Params, First);
+               Rose.System_Calls.Send_Word
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Receive_Caps
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Invoke_Capability (Params);
+               if Params.Control.Flags (Rose.Invocation.Error)
+                 and then Params.Control.Error = Rose.Invocation.Interrupted
+               then
+                  raise Rose.Interfaces.Objects.Interrupted
+                    with "Directory.Open";
+               end if;
+               if Params.Control.Flags (Rose.Invocation.Error) then
+                  raise Rose.Interfaces.Objects.Invocation_Error
+                    with "Directory.Open";
+               end if;
             end if;
-            if Params.Control.Flags (Rose.Invocation.Error) then
-               raise Rose.Interfaces.Objects.Invocation_Error
-                 with "Directory.Open";
-            end if;
-         end if;
-         Cap :=
-           Rose.Invocation.Sent_Cap
-             (Params,
-              Rose.Invocation.Capability_Index (Index - First));
-         Index := Index + 1;
-      end loop;
+            Cap :=
+              Rose.Invocation.Sent_Cap
+                (Params,
+                 Rose.Invocation.Capability_Index (Index - First));
+            Index := Index + 1;
+         end loop;
+      end if;
       Item.Directory_Entry_Count := Caps (Directory_Entry_Count_Index + 1);
       Item.Directory_Entry_Name := Caps (Directory_Entry_Name_Index + 1);
       Item.Directory_Entry_Kind := Caps (Directory_Entry_Kind_Index + 1);

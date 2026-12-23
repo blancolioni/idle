@@ -73,6 +73,10 @@ package body Rose.Interfaces.Heap.Server is
          Request_New_Bound_Endpoint,
          Handle_Request_New_Bound'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Heap_Interface,
+         (Current_Bound_Endpoint,
+          Request_New_Bound_Endpoint));
    end Attach_Interface;
 
    -------------------

@@ -94,6 +94,9 @@ package body Rose.Interfaces.Timer.Server is
             Set_Timer_Endpoint,
             Handle_Set_Timer'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Timer.Timer_Interface,
+            (1 => Set_Timer_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

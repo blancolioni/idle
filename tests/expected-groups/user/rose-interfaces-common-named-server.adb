@@ -89,6 +89,9 @@ package body Rose.Interfaces.Common.Named.Server is
             Badge_Endpoint,
             Handle_Badge'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Common.Named.Named_Interface,
+            (1 => Badge_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

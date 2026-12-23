@@ -55,6 +55,9 @@ package body Rose.Interfaces.Stream_Writer.Server is
          Write_Endpoint,
          Handle_Write'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Stream_Writer_Interface,
+         (1 => Write_Endpoint));
    end Attach_Interface;
 
    -------------------

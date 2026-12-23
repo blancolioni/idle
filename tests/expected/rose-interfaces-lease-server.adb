@@ -146,6 +146,22 @@ package body Rose.Interfaces.Lease.Server is
          Remaining_Endpoint,
          Handle_Remaining'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members (Named_Interface, (1 => Badge_Endpoint));
+      Rose.Server.Declare_Members
+        (Counter_Interface,
+         (Badge_Endpoint,
+          Increment_Endpoint,
+          Value_Endpoint));
+      Rose.Server.Declare_Members
+        (Resource_Interface,
+         (1 => Release_Endpoint));
+      Rose.Server.Declare_Members
+        (Lease_Interface,
+         (Badge_Endpoint,
+          Increment_Endpoint,
+          Value_Endpoint,
+          Release_Endpoint,
+          Remaining_Endpoint));
    end Attach_Interface;
 
    -------------------

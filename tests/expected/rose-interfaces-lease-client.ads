@@ -40,21 +40,31 @@ package Rose.Interfaces.Lease.Client is
      (Item : Lease_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Badge_Operation (Item : Lease_Client) return Boolean;
+
    function Get_Increment_Cap
      (Item : Lease_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Increment_Operation (Item : Lease_Client) return Boolean;
 
    function Get_Value_Cap
      (Item : Lease_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Value_Operation (Item : Lease_Client) return Boolean;
+
    function Get_Release_Cap
      (Item : Lease_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Release_Operation (Item : Lease_Client) return Boolean;
+
    function Get_Remaining_Cap
      (Item : Lease_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Remaining_Operation (Item : Lease_Client) return Boolean;
 
    function Has_Error return Boolean;
 

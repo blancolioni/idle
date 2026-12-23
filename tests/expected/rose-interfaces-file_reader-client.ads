@@ -34,9 +34,13 @@ package Rose.Interfaces.File_Reader.Client is
      (Item : File_Reader_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Read_Operation (Item : File_Reader_Client) return Boolean;
+
    function Get_Release_Cap
      (Item : File_Reader_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Release_Operation (Item : File_Reader_Client) return Boolean;
 
    function Has_Error return Boolean;
 

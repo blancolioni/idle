@@ -98,6 +98,10 @@ package body Rose.Interfaces.Endpoints.Server is
             Forget_Endpoint,
             Handle_Forget'Access,
             Owns'Access);
+         Rose.Server.Declare_Members
+           (Rose.Interfaces.Endpoints.Endpoints_Interface,
+            (Find_Endpoint,
+             Forget_Endpoint));
       end if;
       Table.Attached.Append (Attached_Object'(others => <>));
       Table.Attached (Table.Attached.Last_Index).Object :=

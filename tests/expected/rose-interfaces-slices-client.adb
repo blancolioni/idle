@@ -79,6 +79,48 @@ package body Rose.Interfaces.Slices.Client is
 
    function Has_Error return Boolean is (Last_Error /= Rose.Invocation.OK);
 
+   ----------------------------
+   -- Has_Position_Operation --
+   ----------------------------
+
+   function Has_Position_Operation
+     (Item : Slices_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Position,
+      Rose.Capabilities.Null_Capability));
+
+   ------------------------------
+   -- Has_Read_Count_Operation --
+   ------------------------------
+
+   function Has_Read_Count_Operation
+     (Item : Slices_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Read_Count,
+      Rose.Capabilities.Null_Capability));
+
+   ------------------------
+   -- Has_Read_Operation --
+   ------------------------
+
+   function Has_Read_Operation
+     (Item : Slices_Client)
+      return Boolean
+   is (Rose.Capabilities."/=" (Item.Read, Rose.Capabilities.Null_Capability));
+
+   --------------------------------
+   -- Has_Read_Storage_Operation --
+   --------------------------------
+
+   function Has_Read_Storage_Operation
+     (Item : Slices_Client)
+      return Boolean
+   is (Rose.Capabilities."/="
+     (Item.Read_Storage,
+      Rose.Capabilities.Null_Capability));
+
    ----------
    -- Open --
    ----------
@@ -87,39 +129,52 @@ package body Rose.Interfaces.Slices.Client is
      (Client        : out Slices_Client;
       Interface_Cap : Rose.Capabilities.Capability)
    is
-      Params : aliased Rose.Invocation.Invocation_Record;
-      Caps   : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index  : Natural := 0;
-      First  : Natural := Natural'Last;
+      Params     : aliased Rose.Invocation.Invocation_Record;
+      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
+      Index      : Natural := 0;
+      First      : Natural := Natural'Last;
+      Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
+        (Read_Endpoint,
+         Read_Storage_Endpoint,
+         Read_Count_Endpoint,
+         Position_Endpoint);
+      Bind_Error : Rose.Invocation.Invocation_Error;
    begin
       Client.Is_Open := False;
       Client.Interface_Cap := Interface_Cap;
-      for Cap of Caps loop
-         if First > Index
-           or else Index - First >= Rose.Invocation.Max_Capabilities
-         then
-            First := Index;
-            Rose.System_Calls.Initialize_Send (Params, Interface_Cap);
-            Rose.System_Calls.Send_Word (Params, Natural (0));
-            Rose.System_Calls.Send_Word (Params, First);
-            Rose.System_Calls.Send_Word
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Receive_Caps
-              (Params,
-               Natural'Min
-                 (Rose.Invocation.Max_Capabilities,
-                  Subprogram_Count - First));
-            Rose.System_Calls.Invoke_Capability (Params);
-         end if;
-         Cap :=
-           Rose.Invocation.Sent_Cap
-             (Params,
-              Rose.Invocation.Capability_Index (Index - First));
-         Index := Index + 1;
-      end loop;
+      Rose.System_Calls.Bind
+        (Interface_Cap,
+         Bind_Ids (1 .. 4),
+         Caps (1 .. 4),
+         Bind_Error);
+      if Bind_Error = Rose.Invocation.Invalid_Operation then
+         for Cap of Caps loop
+            if First > Index
+              or else Index - First >= Rose.Invocation.Max_Capabilities
+            then
+               First := Index;
+               Rose.System_Calls.Initialize_Send (Params, Interface_Cap);
+               Rose.System_Calls.Send_Word (Params, Natural (0));
+               Rose.System_Calls.Send_Word (Params, First);
+               Rose.System_Calls.Send_Word
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Receive_Caps
+                 (Params,
+                  Natural'Min
+                    (Rose.Invocation.Max_Capabilities,
+                     Subprogram_Count - First));
+               Rose.System_Calls.Invoke_Capability (Params);
+            end if;
+            Cap :=
+              Rose.Invocation.Sent_Cap
+                (Params,
+                 Rose.Invocation.Capability_Index (Index - First));
+            Index := Index + 1;
+         end loop;
+      end if;
       Client.Read := Caps (Read_Index + 1);
       Client.Read_Storage := Caps (Read_Storage_Index + 1);
       Client.Read_Count := Caps (Read_Count_Index + 1);
@@ -156,10 +211,16 @@ package body Rose.Interfaces.Slices.Client is
       Offset : out System.Storage_Elements.Storage_Offset)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Position);
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Position = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -179,12 +240,18 @@ package body Rose.Interfaces.Slices.Client is
       Last   : out System.Storage_Elements.Storage_Offset)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
       use type System.Storage_Elements.Storage_Offset;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Read);
       Rose.System_Calls.Receive_Buffer (Params, Buffer'Length);
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Read = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -205,11 +272,17 @@ package body Rose.Interfaces.Slices.Client is
       Count  : out System.Storage_Elements.Storage_Count)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Read_Count);
       Rose.System_Calls.Receive_Buffer (Params, Buffer'Length);
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Read_Count = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;
@@ -230,12 +303,18 @@ package body Rose.Interfaces.Slices.Client is
       Last : out System.Storage_Elements.Storage_Offset)
    is
       Params : aliased Rose.Invocation.Invocation_Record;
+      use type Rose.Capabilities.Capability;
       use type System.Storage_Elements.Storage_Offset;
    begin
       Rose.System_Calls.Initialize_Send (Params, Item.Read_Storage);
       Rose.System_Calls.Receive_Buffer (Params, Data'Length);
       Rose.System_Calls.Receive_Words (Params, 1);
-      Rose.System_Calls.Invoke_Capability (Params);
+      if Item.Read_Storage = Rose.Capabilities.Null_Capability then
+         Params.Control.Flags (Rose.Invocation.Error) := True;
+         Params.Control.Error := Rose.Invocation.Invalid_Operation;
+      else
+         Rose.System_Calls.Invoke_Capability (Params);
+      end if;
       Last_Error := Rose.Invocation.OK;
       if Params.Control.Flags (Rose.Invocation.Error) then
          Last_Error := Params.Control.Error;

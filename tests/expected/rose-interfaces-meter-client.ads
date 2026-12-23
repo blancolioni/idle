@@ -35,17 +35,25 @@ package Rose.Interfaces.Meter.Client is
      (Item : Meter_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Badge_Operation (Item : Meter_Client) return Boolean;
+
    function Get_Increment_Cap
      (Item : Meter_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Increment_Operation (Item : Meter_Client) return Boolean;
 
    function Get_Value_Cap
      (Item : Meter_Client)
       return Rose.Capabilities.Capability;
 
+   function Has_Value_Operation (Item : Meter_Client) return Boolean;
+
    function Get_Reset_Cap
      (Item : Meter_Client)
       return Rose.Capabilities.Capability;
+
+   function Has_Reset_Operation (Item : Meter_Client) return Boolean;
 
    function Has_Error return Boolean;
 

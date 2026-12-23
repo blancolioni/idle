@@ -104,6 +104,12 @@ package body Rose.Interfaces.Slices.Server is
          Position_Endpoint,
          Handle_Position'Access,
          Owns_Identifier'Access);
+      Rose.Server.Declare_Members
+        (Slices_Interface,
+         (Read_Endpoint,
+          Read_Storage_Endpoint,
+          Read_Count_Endpoint,
+          Position_Endpoint));
    end Attach_Interface;
 
    -------------------
