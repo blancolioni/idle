@@ -212,7 +212,9 @@ package body Rose.Interfaces.Lease.Client is
       Interface_Cap : Rose.Capabilities.Capability)
    is
       Params     : aliased Rose.Invocation.Invocation_Record;
-      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
+      Caps       : Rose.Capabilities.Capability_Array
+        (1 .. Subprogram_Count) :=
+        (others => Rose.Capabilities.Null_Capability);
       Index      : Natural := 0;
       First      : Natural := Natural'Last;
       Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
@@ -225,6 +227,7 @@ package body Rose.Interfaces.Lease.Client is
    begin
       Client.Is_Open := False;
       Client.Interface_Cap := Interface_Cap;
+      Last_Error := Rose.Invocation.OK;
       Rose.System_Calls.Bind
         (Interface_Cap,
          Bind_Ids (1 .. 4),
@@ -237,10 +240,16 @@ package body Rose.Interfaces.Lease.Client is
             Caps (5 .. 5),
             Bind_Error);
       end if;
+      if Bind_Error /= Rose.Invocation.OK
+        and then Bind_Error /= Rose.Invocation.Invalid_Operation
+      then
+         Last_Error := Bind_Error;
+      end if;
       if Bind_Error = Rose.Invocation.Invalid_Operation then
          for Cap of Caps loop
-            if First > Index
-              or else Index - First >= Rose.Invocation.Max_Capabilities
+            if Last_Error = Rose.Invocation.OK
+              and then (First > Index
+                or else Index - First >= Rose.Invocation.Max_Capabilities)
             then
                First := Index;
                Rose.System_Calls.Initialize_Send (Params, Interface_Cap);
@@ -257,11 +266,16 @@ package body Rose.Interfaces.Lease.Client is
                     (Rose.Invocation.Max_Capabilities,
                      Subprogram_Count - First));
                Rose.System_Calls.Invoke_Capability (Params);
+               if Params.Control.Flags (Rose.Invocation.Error) then
+                  Last_Error := Params.Control.Error;
+               end if;
             end if;
-            Cap :=
-              Rose.Invocation.Sent_Cap
-                (Params,
-                 Rose.Invocation.Capability_Index (Index - First));
+            if Last_Error = Rose.Invocation.OK then
+               Cap :=
+                 Rose.Invocation.Sent_Cap
+                   (Params,
+                    Rose.Invocation.Capability_Index (Index - First));
+            end if;
             Index := Index + 1;
          end loop;
       end if;
@@ -270,7 +284,7 @@ package body Rose.Interfaces.Lease.Client is
       Client.Value := Caps (Value_Index + 1);
       Client.Release := Caps (Release_Index + 1);
       Client.Remaining := Caps (Remaining_Index + 1);
-      Client.Is_Open := True;
+      Client.Is_Open := Last_Error = Rose.Invocation.OK;
    end Open;
 
    ------------------

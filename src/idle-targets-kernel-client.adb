@@ -142,7 +142,9 @@ package body Idle.Targets.Kernel.Client is
       --  index of the first cap of the page, and the number of caps
       --  wanted. Load_Declarations are the
       --  objects that Load_Statements use. For the user target, a failed
-      --  invocation raises Invocation_Error. An interface without
+      --  invocation raises Invocation_Error. For the kernel target, it
+      --  sets Last_Error, and the caps not received are null; Open then
+      --  leaves the client closed (#184). An interface without
       --  subprograms needs neither.
 
       procedure Add_Cap_Functions;
@@ -601,11 +603,19 @@ package body Idle.Targets.Kernel.Client is
                     (F.New_Name ("Client.Is_Open"), F.New_Name ("False")),
                   F.New_Assignment
                     (F.New_Name ("Client.Interface_Cap"),
-                     F.New_Name ("Interface_Cap"))]
+                     F.New_Name ("Interface_Cap")),
+                  F.New_Assignment
+                    (F.New_Name ("Last_Error"),
+                     F.New_Name ("Rose.Invocation.OK"))]
                  & Load_Statements ("Interface_Cap", "Client")
                  & [F.New_Assignment
                       (F.New_Name ("Client.Is_Open"),
-                       F.New_Name ("True"))]));
+                       F.New_Binary
+                         (F.New_Name ("Last_Error"), "=",
+                          F.New_Name ("Rose.Invocation.OK")))]));
+         --  A client that the interface cap refused is left closed, with
+         --  Last_Error saying why, so that Close doesn't release it
+         --  through caps it never got (#184).
       end Add_Open;
 
       ----------------------
@@ -1450,9 +1460,14 @@ package body Idle.Targets.Kernel.Client is
                  ("Rose.Capabilities.Capability_Array",
                   [F.New_Binary
                      (F.New_Integer_Literal (1), "..",
-                      F.New_Name (Count_Name))])),
+                      F.New_Name (Count_Name))]),
+               (if User then null
+                else F.New_Raw
+                       ("(others => Rose.Capabilities.Null_Capability)"))),
             --  The caps of the subprograms, in the order of their index
-            --  constants, from 1.
+            --  constants, from 1. For the kernel target, null until
+            --  received, so that a failed open leaves no stale cap in the
+            --  client (#184); the user target raises instead.
             F.New_Object
               ("Index", F.New_Name ("Natural"), F.New_Integer_Literal (0)),
             --  The index of the subprogram whose cap is next.
@@ -1519,22 +1534,47 @@ package body Idle.Targets.Kernel.Client is
             Call (System_Calls & "Receive_Caps", [Params, Count]),
             Call (System_Calls & "Invoke_Capability", [Params])]
            & (if User then Raise_On_Error ("Open") else Syn.No_Nodes);
+         --  The kernel target notes a refusal, and then asks for no more
+         --  pages, and reads no caps from a reply that has none: they stay
+         --  null (#184).
+         function No_Error return not null Syn.Node_Access
+         is (F.New_Binary
+               (F.New_Name ("Last_Error"), "=",
+                F.New_Name ("Rose.Invocation.OK")));
+         Page_Refused : constant Syn.Node_Array :=
+           (if User then Syn.No_Nodes
+            else
+              [F.New_If
+                 (Condition =>
+                    F.New_Call ("Params.Control.Flags",
+                                [F.New_Name ("Rose.Invocation.Error")]),
+                  Then_Part =>
+                    [F.New_Assignment
+                       (F.New_Name ("Last_Error"),
+                        F.New_Name ("Params.Control.Error"))])]);
+         Page_Wanted : constant not null Syn.Node_Access :=
+           F.New_Binary
+             (F.New_Binary (First, ">", Index),
+              "or else",
+              F.New_Binary
+                (F.New_Binary (Index, "-", First), ">=", Max));
+         Take_Cap : constant not null Syn.Node_Access :=
+           F.New_Assignment
+             (F.New_Name ("Cap"),
+              Sent_Cap (F.New_Call
+                    ("Rose.Invocation.Capability_Index",
+                     [F.New_Binary (Index, "-", First)])));
          Positional : constant Syn.Node_Array :=
            [F.New_For_Of_Loop
               ("Cap", F.New_Name ("Caps"),
                [F.New_If
                   (Condition =>
-                     F.New_Binary
-                       (F.New_Binary (First, ">", Index),
-                        "or else",
-                        F.New_Binary
-                          (F.New_Binary (Index, "-", First), ">=", Max)),
-                   Then_Part => Get_Page),
-                F.New_Assignment
-                  (F.New_Name ("Cap"),
-                   Sent_Cap (F.New_Call
-                         ("Rose.Invocation.Capability_Index",
-                          [F.New_Binary (Index, "-", First)]))),
+                     (if User then Page_Wanted
+                      else F.New_Binary (No_Error, "and then", Page_Wanted)),
+                   Then_Part => Get_Page & Page_Refused),
+                (if User then Take_Cap
+                 else F.New_If (Condition => No_Error,
+                                Then_Part => [Take_Cap])),
                 F.New_Assignment
                   (Index,
                    F.New_Binary (Index, "+", F.New_Integer_Literal (1)))])];
@@ -1605,6 +1645,23 @@ package body Idle.Targets.Kernel.Client is
                        (F.New_Name
                           ("Rose.Interfaces.Objects.Invocation_Error"),
                         F.New_String_Literal (Ada_Name & ".Open"))]));
+         else
+            --  A refused bind leaves the caps null, and the client closed
+            --  (#184).
+            Binds.Append
+              (F.New_If
+                 (Condition =>
+                    F.New_Binary
+                      (F.New_Binary
+                         (F.New_Name (Error), "/=",
+                          F.New_Name ("Rose.Invocation.OK")),
+                       "and then",
+                       F.New_Binary
+                         (F.New_Name (Error), "/=",
+                          F.New_Name ("Rose.Invocation.Invalid_Operation"))),
+                  Then_Part =>
+                    [F.New_Assignment
+                       (F.New_Name ("Last_Error"), F.New_Name (Error))]));
          end if;
 
          return
