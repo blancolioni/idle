@@ -29,6 +29,8 @@ package Rose.Core.Tally_Metadata is
      & ASCII.LF
      & "role Language.Test_Library"
      & ASCII.LF
+     & "role Language.Other_Library"
+     & ASCII.LF
      & "cap Counter_Service Measures.Counter 0"
      & ASCII.LF
      & "member Measures.Counter_Service 0"
@@ -41,11 +43,17 @@ package Rose.Core.Tally_Metadata is
      & ASCII.LF
      & "library Language.Test_Library Language.Test"
      & ASCII.LF
+     & "cap Other_Library Files.Directory 2"
+     & ASCII.LF
+     & "member Language.Other_Library 2"
+     & ASCII.LF
+     & "library Language.Other_Library Language.Other 2"
+     & ASCII.LF
      & "argument Label"
      & ASCII.LF
      & "type interface Common.Named"
      & ASCII.LF
-     & "place cap 2"
+     & "place cap 3"
      & ASCII.LF
      & "help what to count"
      & ASCII.LF
@@ -53,7 +61,7 @@ package Rose.Core.Tally_Metadata is
      & ASCII.LF
      & "type interface Common.Named"
      & ASCII.LF
-     & "place cap 3"
+     & "place cap 4"
      & ASCII.LF
      & "default Measures.Standard_Input"
      & ASCII.LF

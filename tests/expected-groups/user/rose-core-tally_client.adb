@@ -10,6 +10,7 @@ package body Rose.Core.Tally_Client is
      (Endpoint        : Rose.Capabilities.Capability;
       Counter_Service : Rose.Capabilities.Capability;
       Test_Library    : Rose.Capabilities.Capability;
+      Other_Library   : Rose.Capabilities.Capability;
       Label           : Rose.Capabilities.Capability;
       Source          : Rose.Capabilities.Capability)
    is
@@ -24,6 +25,10 @@ package body Rose.Core.Tally_Client is
         (Launch_Call,
          "Language.Test_Library",
          Test_Library);
+      Rose.Command_Line.Launch_Client.Cap_Argument
+        (Launch_Call,
+         "Language.Other_Library",
+         Other_Library);
       Rose.Command_Line.Launch_Client.Cap_Argument
         (Launch_Call,
          "Label",

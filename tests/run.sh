@@ -415,6 +415,7 @@ fi
 if $idle --check groups/common-named.idl groups/measures-counter.idl \
      groups/measures-counter_service.idl groups/measures-standard_input.idl \
      groups/files-directory.idl groups/language-test_library.idl \
+     groups/language-other_library.idl \
      2> output/groups/check.txt \
    && diff -u expected-groups/check.txt output/groups/check.txt; then
   pass "check of interfaces in groups"
@@ -773,7 +774,7 @@ fi
 # Commands, packages and roles that break the rules. Each command finds
 # its package beside it, in command-errors/, and its roles in commands/.
 
-if $idle --target kernel -I commands -I rose -I groups -o output      command-errors/rose-core-bad.idl command-errors/nowhere-thing.idl      command-errors/bad_role.idl command-errors/bad_category.idl command-errors/rose-core-modes.idl      command-errors/rose-core-unserved.idl      command-errors/rose-core-lists.idl      command-errors/rose-core-optional.idl command-errors/optional_role.idl      command-errors/grouped_log.idl command-errors/bad_library.idl      command-errors/library_category.idl command-errors/library_parents.idl      command-errors/library_type.idl command-errors/rose-core-noisy.idl command-errors/rose-core-loud.idl command-errors/rose-core.idl 2> output/diagnostics.txt; then
+if $idle --target kernel -I commands -I rose -I groups -o output      command-errors/rose-core-bad.idl command-errors/nowhere-thing.idl      command-errors/bad_role.idl command-errors/bad_category.idl command-errors/rose-core-modes.idl      command-errors/rose-core-unserved.idl      command-errors/rose-core-lists.idl      command-errors/rose-core-optional.idl command-errors/optional_role.idl      command-errors/grouped_log.idl command-errors/bad_library.idl      command-errors/library_category.idl command-errors/library_parents.idl      command-errors/library_type.idl command-errors/bad_major.idl      command-errors/bad_major_part.idl command-errors/major_no_library.idl      command-errors/rose-core-noisy.idl command-errors/rose-core-loud.idl command-errors/rose-core.idl 2> output/diagnostics.txt; then
   fail "command errors (expected errors)"
 elif diff -u command-errors/expected.txt output/diagnostics.txt; then
   pass "command errors"

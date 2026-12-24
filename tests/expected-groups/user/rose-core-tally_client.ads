@@ -6,6 +6,7 @@ package Rose.Core.Tally_Client is
      (Endpoint        : Rose.Capabilities.Capability;
       Counter_Service : Rose.Capabilities.Capability;
       Test_Library    : Rose.Capabilities.Capability;
+      Other_Library   : Rose.Capabilities.Capability;
       Label           : Rose.Capabilities.Capability;
       Source          : Rose.Capabilities.Capability);
 

@@ -177,6 +177,10 @@ package Idle.Commands is
       --  The package whose directory in the library that role gives, as
       --  Language.Raven, or "" if it is not a library role (Rose ADR
       --  0062).
+      Major     : Unbounded_String;
+      --  The major of that package that the command is built against, as
+      --  1 or 0.4, or "" for a library of Rose's base system, which has
+      --  no major (Rose ADR 0077, section 9).
       Optional  : Boolean := False;
       --  The command names that role "optional Role": the shell asks for
       --  it only under a sudo that names its category, and otherwise

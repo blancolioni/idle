@@ -1,0 +1,2 @@
+role Bad_Major : Files.Directory
+  with Library => "Language.Test", Major => "01";
