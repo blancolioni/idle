@@ -1,0 +1,6 @@
+--  A library role of a package that isn't part of Rose (Rose ADR 0077,
+--  section 9): it names the major of the package that the command is
+--  built against, and the launcher binds it to that major's directory.
+
+role Language.Other_Library : Files.Directory
+  with Library => "Language.Other", Major => "2";

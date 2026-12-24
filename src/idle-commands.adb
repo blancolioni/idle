@@ -87,7 +87,9 @@ package body Idle.Commands is
       --  value is not a package name, as in Language.Raven, and a library
       --  role that also has a Category, that inherits other roles, or
       --  that is not one member of type Files.Directory: the library is
-      --  public and read-only (Rose ADR 0050).
+      --  public and read-only (Rose ADR 0050). Report a Major aspect that
+      --  is not a major, "1" or "0.4" below 1.0.0, and one on a role with
+      --  no Library (Rose ADR 0077, section 9).
 
       procedure Check_Members;
       procedure Check_Package;
@@ -644,8 +646,51 @@ package body Idle.Commands is
       -------------------
 
       procedure Check_Library is
+
+         function Is_Major (Text : String) return Boolean;
+         --  Text is a number with no leading zero, as in 1, or 0.MINOR,
+         --  as in 0.4, the major of a version below 1.0.0: as Rose's
+         --  scripts/package-format.py has it.
+
+         --------------
+         -- Is_Major --
+         --------------
+
+         function Is_Major (Text : String) return Boolean is
+
+            function Is_Number (Part : String) return Boolean
+            is (Part /= ""
+                and then (for all Ch of Part => Ch in '0' .. '9')
+                and then (Part = "0" or else Part (Part'First) /= '0'));
+
+         begin
+            if Text'Length > 2
+              and then Text (Text'First .. Text'First + 1) = "0."
+            then
+               return Is_Number (Text (Text'First + 2 .. Text'Last));
+            else
+               return Is_Number (Text) and then Text /= "0";
+            end if;
+         end Is_Major;
+
       begin
          for Aspect of Item.Aspects loop
+            if Same (To_String (Aspect.Name), "Major")
+              and then Aspect.Value.Kind = Idle.Syntax.String_Value
+            then
+               if not Is_Major (To_String (Aspect.Value.Text)) then
+                  Error (Aspect.Value.Position,
+                         "a major is a number, as in ""1"", or 0.MINOR"
+                         & " below 1.0.0, as in ""0.4""");
+               end if;
+
+               if not Has_Aspect (Item.Aspects, "Library") then
+                  Error (Aspect.Position,
+                         "only a library role has a major: the major of"
+                         & " the package that its Library names");
+               end if;
+            end if;
+
             if Same (To_String (Aspect.Name), "Library")
               and then Aspect.Value.Kind = Idle.Syntax.String_Value
             then
@@ -986,7 +1031,8 @@ package body Idle.Commands is
          when Role_Unit =>
             Check_Roles;
             Check_Aspects
-              (Item.Aspects, "Category Library", "", "", "a role");
+              (Item.Aspects, "Category Library Major", "", "",
+               "a role");
             Check_Category;
             Check_Library;
             Check_Members;
@@ -1331,6 +1377,9 @@ package body Idle.Commands is
                      Library  =>
                        To_Unbounded_String
                          (Aspect (Role.Aspects, "Library")),
+                     Major    =>
+                       To_Unbounded_String
+                         (Aspect (Role.Aspects, "Major")),
                      Optional =>
                        Item.Optional_Parents.Contains
                          (Idle.Names.Key (To_String (Role.Name))),
@@ -1432,6 +1481,7 @@ package body Idle.Commands is
                   Role     => Null_Unbounded_String,
                   Category => Null_Unbounded_String,
                   Library  => Null_Unbounded_String,
+                  Major    => Null_Unbounded_String,
                   Optional => False,
                   Stream   => No_Stream,
                   Record_Name => Null_Unbounded_String,

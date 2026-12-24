@@ -54,6 +54,9 @@ command-errors/library_category.idl:2:8: error: a library role has no category: 
 command-errors/library_parents.idl:1:38: error: a library role can't inherit other roles
 command-errors/library_parents.idl:1:38: error: a library role is one member of type Files.Directory: the library is read-only
 command-errors/library_type.idl:1:40: error: a library role is one member of type Files.Directory: the library is read-only
+command-errors/bad_major.idl:2:45: error: a major is a number, as in "1", or 0.MINOR below 1.0.0, as in "0.4"
+command-errors/bad_major_part.idl:2:45: error: a major is a number, as in "1", or 0.MINOR below 1.0.0, as in "0.4"
+command-errors/major_no_library.idl:1:46: error: only a library role has a major: the major of the package that its Library names
 command-errors/rose-core-noisy.idl:3:19: error: only Interrupt can be ignored: Terminate always ends a process, and Stop is not yet a signal
 command-errors/rose-core-noisy.idl:3:8: error: a command that ignores a signal needs the Handle_Signal role, whose cap tells the kernel
 command-errors/rose-core-loud.idl:7:11: error: only an in interface argument, and not a list of interfaces or a stream, is given the Interrupt of the process that serves it

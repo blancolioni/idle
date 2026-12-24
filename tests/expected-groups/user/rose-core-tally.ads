@@ -7,5 +7,7 @@ procedure Rose.Core.Tally
      Rose.Interfaces.Measures.Counter.Counter_Object'Class;
    Test_Library    : in out
      Rose.Interfaces.Files.Directory.Directory_Object'Class;
+   Other_Library   : in out
+     Rose.Interfaces.Files.Directory.Directory_Object'Class;
    Label           : in out Rose.Interfaces.Common.Named.Named_Object'Class;
    Source          : in out Rose.Interfaces.Common.Named.Named_Object'Class);

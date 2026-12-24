@@ -1728,12 +1728,17 @@ package body Idle.Targets.Kernel.Commands is
             --  A library role is bound to the library's directory for its
             --  package, by petal and every other launcher (Rose ADR 0062,
             --  section 3). Its one member is its only cap, and a library
-            --  role has no category, so the line is written once.
+            --  role has no category, so the line is written once. A
+            --  package's library role adds the major that the command is
+            --  built against, and the launcher binds the role to that
+            --  major's directory (Rose ADR 0077, section 9).
 
             if Placed.Library /= Null_Unbounded_String then
                Line ("library",
                      To_String (Placed.Role) & " "
-                     & To_String (Placed.Library));
+                     & To_String (Placed.Library)
+                     & (if Placed.Major = Null_Unbounded_String then ""
+                        else " " & To_String (Placed.Major)));
             end if;
          end;
       end loop;
