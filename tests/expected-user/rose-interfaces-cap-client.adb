@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Cap.Client is
 
@@ -55,7 +56,10 @@ package body Rose.Interfaces.Cap.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Cap.Destroy";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Cap.Destroy";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Cap.Destroy",
+              Params);
       end if;
    end Destroy;
 
@@ -136,7 +140,9 @@ package body Rose.Interfaces.Cap.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Cap.Get_Object_Id";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Cap.Get_Object_Id",
+              Params);
       end if;
       return Rose.System_Calls.Get_Object_Id (Params, 0);
    end Get_Object_Id;
@@ -223,7 +229,9 @@ package body Rose.Interfaces.Cap.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Cap.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Cap.Open",
+                       Params);
                end if;
             end if;
             Cap :=

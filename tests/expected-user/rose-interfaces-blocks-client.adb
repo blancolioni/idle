@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Blocks.Client is
 
@@ -158,7 +159,9 @@ package body Rose.Interfaces.Blocks.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Blocks.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Blocks.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -234,7 +237,10 @@ package body Rose.Interfaces.Blocks.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Blocks.Put";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Blocks.Put";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Blocks.Put",
+              Params);
       end if;
    end Put;
 
@@ -266,7 +272,10 @@ package body Rose.Interfaces.Blocks.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Blocks.Size";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Blocks.Size";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Blocks.Size",
+              Params);
       end if;
       return System.Storage_Elements.Storage_Count
         (Rose.System_Calls.Get_Word (Params, 0));

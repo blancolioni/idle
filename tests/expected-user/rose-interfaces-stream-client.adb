@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Stream.Client is
 
@@ -164,7 +165,9 @@ package body Rose.Interfaces.Stream.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Stream.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Stream.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -240,7 +243,10 @@ package body Rose.Interfaces.Stream.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Stream.Read";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Stream.Read";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Stream.Read",
+              Params);
       end if;
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Last :=
@@ -283,7 +289,9 @@ package body Rose.Interfaces.Stream.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Stream.Stream_Reader_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Stream.Stream_Reader_Cap",
+                 Params);
          end if;
          Item.Stream_Reader_Interface_Cap :=
            Rose.Invocation.Sent_Cap (Params, 0);
@@ -317,7 +325,9 @@ package body Rose.Interfaces.Stream.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Stream.Stream_Writer_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Stream.Stream_Writer_Cap",
+                 Params);
          end if;
          Item.Stream_Writer_Interface_Cap :=
            Rose.Invocation.Sent_Cap (Params, 0);
@@ -356,7 +366,10 @@ package body Rose.Interfaces.Stream.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Stream.Write";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Stream.Write";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Stream.Write",
+              Params);
       end if;
    end Write;
 

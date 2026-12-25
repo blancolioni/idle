@@ -1,8 +1,10 @@
 with Ada.Containers.Ordered_Maps;
 with Ada.Containers.Vectors;
+with Ada.Exceptions;
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with Rose.Words;
 with System;
 
@@ -256,13 +258,16 @@ package body Rose.Interfaces.Counter.Server is
             Rose.System_Calls.Send_Cap (Parameters, Result);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Badge;
 
@@ -450,13 +455,16 @@ package body Rose.Interfaces.Counter.Server is
                Parameters.Reply_Cap);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Increment;
 
@@ -491,13 +499,16 @@ package body Rose.Interfaces.Counter.Server is
             Rose.System_Calls.Send_Word (Parameters, Result);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Value;
 

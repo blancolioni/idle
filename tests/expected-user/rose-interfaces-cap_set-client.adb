@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Cap_Set.Client is
 
@@ -36,7 +37,10 @@ package body Rose.Interfaces.Cap_Set.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Cap_Set.Append";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Cap_Set.Append";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Cap_Set.Append",
+              Params);
       end if;
    end Append;
 
@@ -118,7 +122,10 @@ package body Rose.Interfaces.Cap_Set.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Cap_Set.Get_Cap";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Cap_Set.Get_Cap";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Cap_Set.Get_Cap",
+              Params);
       end if;
       return Rose.Invocation.Sent_Cap (Params, 0);
    end Get_Cap;
@@ -238,7 +245,10 @@ package body Rose.Interfaces.Cap_Set.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Cap_Set.Length";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Cap_Set.Length";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Cap_Set.Length",
+              Params);
       end if;
       return Natural (Rose.System_Calls.Get_Word (Params, 0));
    end Length;
@@ -296,7 +306,9 @@ package body Rose.Interfaces.Cap_Set.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Cap_Set.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Cap_Set.Open",
+                       Params);
                end if;
             end if;
             Cap :=

@@ -4,6 +4,7 @@ with Rose.Interfaces.Seekable_File_Reader.Client;
 with Rose.Interfaces.Transactional_Writable_File.Client;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Writable_File.Client is
 
@@ -67,7 +68,9 @@ package body Rose.Interfaces.Writable_File.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Writable_File.File_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Writable_File.File_Cap",
+                 Params);
          end if;
          Item.File_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -348,7 +351,9 @@ package body Rose.Interfaces.Writable_File.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Writable_File.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Writable_File.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -399,7 +404,9 @@ package body Rose.Interfaces.Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Writable_File.New_Version";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Writable_File.New_Version",
+              Params);
       end if;
       return Rose.Interfaces.Transactional_Writable_File.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -474,7 +481,9 @@ package body Rose.Interfaces.Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Writable_File.Open_Reader";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Writable_File.Open_Reader",
+              Params);
       end if;
       return Rose.Interfaces.File_Reader.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -511,7 +520,9 @@ package body Rose.Interfaces.Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Writable_File.Open_Seekable_Reader";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Writable_File.Open_Seekable_Reader",
+              Params);
       end if;
       return Rose.Interfaces.Seekable_File_Reader.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -546,7 +557,9 @@ package body Rose.Interfaces.Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Writable_File.Size";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Writable_File.Size",
+              Params);
       end if;
       return System.Storage_Elements.Storage_Count
         (Rose.System_Calls.Get_Word (Params, 0));
@@ -578,7 +591,9 @@ package body Rose.Interfaces.Writable_File.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Writable_File.Stream_Writer_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Writable_File.Stream_Writer_Cap",
+                 Params);
          end if;
          Item.Stream_Writer_Interface_Cap :=
            Rose.Invocation.Sent_Cap (Params, 0);
@@ -616,7 +631,9 @@ package body Rose.Interfaces.Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Writable_File.Truncate";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Writable_File.Truncate",
+              Params);
       end if;
    end Truncate;
 
@@ -661,7 +678,9 @@ package body Rose.Interfaces.Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Writable_File.Write";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Writable_File.Write",
+              Params);
       end if;
    end Write;
 

@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Boolean_In.Client is
 
@@ -131,7 +132,9 @@ package body Rose.Interfaces.Boolean_In.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Boolean_In.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Boolean_In.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -197,7 +200,10 @@ package body Rose.Interfaces.Boolean_In.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Boolean_In.Set";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Boolean_In.Set";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Boolean_In.Set",
+              Params);
       end if;
    end Set;
 

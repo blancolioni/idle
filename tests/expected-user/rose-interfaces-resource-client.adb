@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Resource.Client is
 
@@ -146,7 +147,9 @@ package body Rose.Interfaces.Resource.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Resource.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Resource.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -212,7 +215,9 @@ package body Rose.Interfaces.Resource.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Resource.Release";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Resource.Release",
+              Params);
       end if;
    end Release;
 

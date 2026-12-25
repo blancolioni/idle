@@ -3,6 +3,7 @@ with Rose.Interfaces.Objects;
 with Rose.Interfaces.Seekable_File_Reader.Client;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Transactional_Writable_File.Client is
 
@@ -100,7 +101,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Transactional_Writable_File.Commit";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Transactional_Writable_File.Commit",
+              Params);
       end if;
    end Commit;
 
@@ -130,7 +133,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Transactional_Writable_File.File_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Transactional_Writable_File.File_Cap",
+                 Params);
          end if;
          Item.File_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -570,7 +575,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Transactional_Writable_File.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Transactional_Writable_File.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -624,7 +631,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Transactional_Writable_File.New_Version";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Transactional_Writable_File.New_Version",
+              Params);
       end if;
       return From_Cap (Rose.Invocation.Sent_Cap (Params, 0));
    end New_Version;
@@ -707,7 +716,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Transactional_Writable_File.Open_Reader";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Transactional_Writable_File.Open_Reader",
+              Params);
       end if;
       return Rose.Interfaces.File_Reader.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -744,7 +755,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Transactional_Writable_File.Open_Seekable_Reader";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Transactional_Writable_File.Open_Seekable_Reader",
+              Params);
       end if;
       return Rose.Interfaces.Seekable_File_Reader.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -778,7 +791,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Transactional_Writable_File.Release";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Transactional_Writable_File.Release",
+              Params);
       end if;
    end Release;
 
@@ -808,7 +823,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Transactional_Writable_File.Resource_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Transactional_Writable_File.Resource_Cap",
+                 Params);
          end if;
          Item.Resource_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -843,7 +860,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Transactional_Writable_File.Rollback";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Transactional_Writable_File.Rollback",
+              Params);
       end if;
    end Rollback;
 
@@ -877,7 +896,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Transactional_Writable_File.Size";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Transactional_Writable_File.Size",
+              Params);
       end if;
       return System.Storage_Elements.Storage_Count
         (Rose.System_Calls.Get_Word (Params, 0));
@@ -909,7 +930,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Transactional_Writable_File.Stream_Writer_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Transactional_Writable_File.Stream_Writer_Cap",
+                 Params);
          end if;
          Item.Stream_Writer_Interface_Cap :=
            Rose.Invocation.Sent_Cap (Params, 0);
@@ -943,7 +966,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Transactional_Writable_File.Transactional_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Transactional_Writable_File.Transactional_Cap",
+                 Params);
          end if;
          Item.Transactional_Interface_Cap :=
            Rose.Invocation.Sent_Cap (Params, 0);
@@ -990,7 +1015,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Transactional_Writable_File.Truncate";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Transactional_Writable_File.Truncate",
+              Params);
       end if;
    end Truncate;
 
@@ -1020,7 +1047,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Transactional_Writable_File.Writable_File_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Transactional_Writable_File.Writable_File_Cap",
+                 Params);
          end if;
          Item.Writable_File_Interface_Cap :=
            Rose.Invocation.Sent_Cap (Params, 0);
@@ -1061,7 +1090,9 @@ package body Rose.Interfaces.Transactional_Writable_File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Transactional_Writable_File.Write";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Transactional_Writable_File.Write",
+              Params);
       end if;
    end Write;
 

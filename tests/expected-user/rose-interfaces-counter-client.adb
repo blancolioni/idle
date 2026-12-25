@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Counter.Client is
 
@@ -36,7 +37,10 @@ package body Rose.Interfaces.Counter.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Counter.Badge";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Counter.Badge";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Counter.Badge",
+              Params);
       end if;
       return Rose.Invocation.Sent_Cap (Params, 0);
    end Badge;
@@ -213,7 +217,9 @@ package body Rose.Interfaces.Counter.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Counter.Increment";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Counter.Increment",
+              Params);
       end if;
    end Increment;
 
@@ -270,7 +276,9 @@ package body Rose.Interfaces.Counter.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Counter.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Counter.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -311,7 +319,9 @@ package body Rose.Interfaces.Counter.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Counter.Named_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Counter.Named_Cap",
+                 Params);
          end if;
          Item.Named_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -378,7 +388,10 @@ package body Rose.Interfaces.Counter.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Counter.Value";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Counter.Value";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Counter.Value",
+              Params);
       end if;
       return Rose.System_Calls.Get_Word (Params, 0);
    end Value;

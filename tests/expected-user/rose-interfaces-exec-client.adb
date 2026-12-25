@@ -3,6 +3,7 @@ with Rose.Interfaces.Objects;
 with Rose.Interfaces.Process.Client;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Exec.Client is
 
@@ -248,7 +249,10 @@ package body Rose.Interfaces.Exec.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Exec.Install";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Exec.Install";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Exec.Install",
+              Params);
       end if;
       return Rose.Interfaces.Launch.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -284,7 +288,10 @@ package body Rose.Interfaces.Exec.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Exec.Launch";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Exec.Launch";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Exec.Launch",
+              Params);
       end if;
       return Rose.Interfaces.Process.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -315,7 +322,9 @@ package body Rose.Interfaces.Exec.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Exec.Launch_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Exec.Launch_Cap",
+                 Params);
          end if;
          Item.Launch_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -351,7 +360,9 @@ package body Rose.Interfaces.Exec.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Exec.Launch_Command";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Exec.Launch_Command",
+              Params);
       end if;
       return Rose.Invocation.Sent_Cap (Params, 0);
    end Launch_Command;
@@ -417,7 +428,9 @@ package body Rose.Interfaces.Exec.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Exec.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Exec.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -461,7 +474,10 @@ package body Rose.Interfaces.Exec.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Exec.Metadata";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Exec.Metadata";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Exec.Metadata",
+              Params);
       end if;
       declare
          Result : String
@@ -539,7 +555,9 @@ package body Rose.Interfaces.Exec.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Exec.Set_Standard_Output";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Exec.Set_Standard_Output",
+              Params);
       end if;
    end Set_Standard_Output;
 

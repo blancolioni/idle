@@ -54,6 +54,9 @@ package body Idle.Targets.Kernel.Server is
       --  True if the body compares a data word with zero.
       Uses_Words     : Boolean := False;
       --  True if the body converts values to Rose.Words types.
+      Has_Handlers   : Boolean := False;
+      --  For the user target, True if the body has a handler that sends an
+      --  exception's message as the reason of an error reply.
       Public_Part    : Node_List;
       Objects        : Node_List;
       Result_Types   : Context_List;
@@ -1776,10 +1779,12 @@ package body Idle.Targets.Kernel.Server is
             --  comes from reading the arguments, is an error reply. A
             --  block's handlers don't cover its own declarations, which
             --  read the arguments, so the handler is on an outer block
-            --  around the one that holds them (#73). The kernel target is
-            --  for programs that can't propagate exceptions, so it has no
-            --  handler.
+            --  around the one that holds them (#73). The reply carries the
+            --  exception's message as its reason, as much of it as fits
+            --  (rose#2184). The kernel target is for programs that can't
+            --  propagate exceptions, so it has no handler.
 
+            Has_Handlers := True;
             Bodies.Add
               (Handle (Subprogram),
                F.New_Subprogram_Body
@@ -1802,7 +1807,14 @@ package body Idle.Targets.Kernel.Server is
                                        [Parameters,
                                         F.New_Name
                                           ("Rose.Invocation"
-                                           & ".Exception_Raised")])])])]));
+                                           & ".Exception_Raised")]),
+                                 Call (System_Calls & "Reasons.Send_Reason",
+                                       [Parameters,
+                                        F.New_Call
+                                          ("Ada.Exceptions"
+                                           & ".Exception_Message",
+                                           [F.New_Name ("E")])])],
+                              Choice => "E")])]));
          else
             Bodies.Add
               (Handle (Subprogram),
@@ -2612,6 +2624,10 @@ package body Idle.Targets.Kernel.Server is
          Body_Context.Add ("Ada.Containers.Vectors");
          Body_Context.Add ("Rose.Interfaces.Objects");
          Body_Context.Add ("System");
+         if Has_Handlers then
+            Body_Context.Add ("Ada.Exceptions");
+            Body_Context.Add ("Rose.System_Calls.Reasons");
+         end if;
       end if;
       if Uses_Words and then not Spec_Context.Contains ("Rose.Words") then
          Body_Context.Add ("Rose.Words");

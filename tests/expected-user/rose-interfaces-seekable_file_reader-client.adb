@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Seekable_File_Reader.Client is
 
@@ -82,7 +83,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Seekable_File_Reader.File_Reader_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Seekable_File_Reader.File_Reader_Cap",
+                 Params);
          end if;
          Item.File_Reader_Interface_Cap :=
            Rose.Invocation.Sent_Cap (Params, 0);
@@ -296,7 +299,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Seekable_File_Reader.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Seekable_File_Reader.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -379,7 +384,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Seekable_File_Reader.Read";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Seekable_File_Reader.Read",
+              Params);
       end if;
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Last :=
@@ -413,7 +420,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Seekable_File_Reader.Release";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Seekable_File_Reader.Release",
+              Params);
       end if;
    end Release;
 
@@ -443,7 +452,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Seekable_File_Reader.Resource_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Seekable_File_Reader.Resource_Cap",
+                 Params);
          end if;
          Item.Resource_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -480,7 +491,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Seekable_File_Reader.Seek";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Seekable_File_Reader.Seek",
+              Params);
       end if;
    end Seek;
 
@@ -510,7 +523,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Seekable_File_Reader.Seekable_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Seekable_File_Reader.Seekable_Cap",
+                 Params);
          end if;
          Item.Seekable_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -552,7 +567,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Seekable_File_Reader.Stream_Reader_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Seekable_File_Reader.Stream_Reader_Cap",
+                 Params);
          end if;
          Item.Stream_Reader_Interface_Cap :=
            Rose.Invocation.Sent_Cap (Params, 0);

@@ -1,9 +1,11 @@
 with Ada.Containers.Ordered_Maps;
 with Ada.Containers.Vectors;
+with Ada.Exceptions;
 with Rose.Interfaces.File;
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with Rose.Texts;
 with System;
 with System.Storage_Elements;
@@ -273,13 +275,16 @@ package body Rose.Interfaces.Directory.Server is
             Rose.System_Calls.Send_Word (Parameters, Result);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Directory_Entry_Count;
 
@@ -318,13 +323,16 @@ package body Rose.Interfaces.Directory.Server is
                Natural (Rose.Interfaces.Directory.File_Kind'Pos (Result)));
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Directory_Entry_Kind;
 
@@ -367,13 +375,16 @@ package body Rose.Interfaces.Directory.Server is
             Rose.System_Calls.Send_Word (Parameters, Last);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Directory_Entry_Name;
 
@@ -410,13 +421,16 @@ package body Rose.Interfaces.Directory.Server is
             Rose.System_Calls.Send_Storage_Offset (Parameters, Result);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Directory_Entry_Size;
 
@@ -454,13 +468,16 @@ package body Rose.Interfaces.Directory.Server is
             Rose.System_Calls.Send_Word (Parameters, Result);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Find_Entry;
 
@@ -499,13 +516,16 @@ package body Rose.Interfaces.Directory.Server is
             end;
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Get_Directory;
 
@@ -721,13 +741,16 @@ package body Rose.Interfaces.Directory.Server is
             end;
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Get_Ordinary_File;
 

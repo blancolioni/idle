@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Meter.Client is
 
@@ -36,7 +37,10 @@ package body Rose.Interfaces.Meter.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Meter.Badge";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Meter.Badge";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Meter.Badge",
+              Params);
       end if;
       return Rose.Invocation.Sent_Cap (Params, 0);
    end Badge;
@@ -91,7 +95,9 @@ package body Rose.Interfaces.Meter.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Meter.Counter_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Meter.Counter_Cap",
+                 Params);
          end if;
          Item.Counter_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -263,7 +269,10 @@ package body Rose.Interfaces.Meter.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Meter.Increment";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Meter.Increment";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Meter.Increment",
+              Params);
       end if;
    end Increment;
 
@@ -320,7 +329,9 @@ package body Rose.Interfaces.Meter.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Meter.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Meter.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -371,7 +382,9 @@ package body Rose.Interfaces.Meter.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Meter.Named_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Meter.Named_Cap",
+                 Params);
          end if;
          Item.Named_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -437,7 +450,10 @@ package body Rose.Interfaces.Meter.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Meter.Reset";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Meter.Reset";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Meter.Reset",
+              Params);
       end if;
    end Reset;
 
@@ -469,7 +485,10 @@ package body Rose.Interfaces.Meter.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Meter.Value";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Meter.Value";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Meter.Value",
+              Params);
       end if;
       return Rose.System_Calls.Get_Word (Params, 0);
    end Value;

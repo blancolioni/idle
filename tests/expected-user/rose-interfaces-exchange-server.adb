@@ -1,9 +1,11 @@
 with Ada.Containers.Ordered_Maps;
 with Ada.Containers.Vectors;
+with Ada.Exceptions;
 with Rose.Interfaces.Exchange.Client;
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with Rose.Texts;
 with Rose.Words;
 with System;
@@ -242,13 +244,16 @@ package body Rose.Interfaces.Exchange.Server is
             Rose.System_Calls.Send_Cap (Parameters, Send);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Create_Endpoint;
 
@@ -398,13 +403,16 @@ package body Rose.Interfaces.Exchange.Server is
             Rose.System_Calls.Send_Word (Parameters, Label_Last);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Partner;
 
@@ -454,7 +462,7 @@ package body Rose.Interfaces.Exchange.Server is
             Rose.System_Calls.Send_Word (Parameters, Name_Last);
          end;
       exception
-         when others =>
+         when E : others =>
             for Cap of Received (1 .. Received_Count) loop
                Rose.System_Calls.Delete_Cap (Cap);
             end loop;
@@ -464,6 +472,9 @@ package body Rose.Interfaces.Exchange.Server is
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Rename;
 
@@ -510,7 +521,7 @@ package body Rose.Interfaces.Exchange.Server is
             Rose.System_Calls.Send_Cap (Parameters, Result);
          end;
       exception
-         when others =>
+         when E : others =>
             for Cap of Received (1 .. Received_Count) loop
                Rose.System_Calls.Delete_Cap (Cap);
             end loop;
@@ -520,6 +531,9 @@ package body Rose.Interfaces.Exchange.Server is
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Split;
 

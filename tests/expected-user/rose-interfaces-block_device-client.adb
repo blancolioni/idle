@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with Rose.Words;
 
 package body Rose.Interfaces.Block_Device.Client is
@@ -99,7 +100,9 @@ package body Rose.Interfaces.Block_Device.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Block_Device.Get_Parameters";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Block_Device.Get_Parameters",
+              Params);
       end if;
       Block_Count :=
         Rose.Interfaces.Block_Device.Block_Address_Type
@@ -244,7 +247,9 @@ package body Rose.Interfaces.Block_Device.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Block_Device.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Block_Device.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -325,7 +330,9 @@ package body Rose.Interfaces.Block_Device.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Block_Device.Read_Blocks";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Block_Device.Read_Blocks",
+              Params);
       end if;
       Rose.System_Calls.Copy_Received_Buffer (Blocks'Length, Blocks'Address);
    end Read_Blocks;
@@ -364,7 +371,9 @@ package body Rose.Interfaces.Block_Device.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Block_Device.Write_Blocks";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Block_Device.Write_Blocks",
+              Params);
       end if;
    end Write_Blocks;
 

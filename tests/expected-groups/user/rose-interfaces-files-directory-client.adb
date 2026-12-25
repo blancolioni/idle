@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Files.Directory.Client is
 
@@ -60,7 +61,9 @@ package body Rose.Interfaces.Files.Directory.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Files.Directory.Entry_Count";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Files.Directory.Entry_Count",
+              Params);
       end if;
       return Natural (Rose.System_Calls.Get_Word (Params, 0));
    end Entry_Count;
@@ -167,7 +170,9 @@ package body Rose.Interfaces.Files.Directory.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Files.Directory.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Files.Directory.Open",
+                       Params);
                end if;
             end if;
             Cap :=

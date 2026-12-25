@@ -2,6 +2,7 @@ with Rose.Interfaces.Cap.Client;
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Timer.Client is
 
@@ -122,7 +123,9 @@ package body Rose.Interfaces.Timer.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Timer.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Timer.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -195,7 +198,10 @@ package body Rose.Interfaces.Timer.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Timer.Set_Timer";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Timer.Set_Timer";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Timer.Set_Timer",
+              Params);
       end if;
       return Rose.Interfaces.Cap.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));

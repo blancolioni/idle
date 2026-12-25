@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Signed.Client is
 
@@ -39,7 +40,10 @@ package body Rose.Interfaces.Signed.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Signed.Bounds";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Signed.Bounds";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Signed.Bounds",
+              Params);
       end if;
       Low := Rose.System_Calls.Get_Integer_64 (Params, 0);
       High :=
@@ -80,7 +84,10 @@ package body Rose.Interfaces.Signed.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Signed.Clamp";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Signed.Clamp";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Signed.Clamp",
+              Params);
       end if;
       return Rose.System_Calls.Get_Integer_32 (Params, 0);
    end Clamp;
@@ -135,7 +142,9 @@ package body Rose.Interfaces.Signed.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Signed.Difference";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Signed.Difference",
+              Params);
       end if;
       return Rose.System_Calls.Get_Integer_64 (Params, 0);
    end Difference;
@@ -376,7 +385,9 @@ package body Rose.Interfaces.Signed.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Signed.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Signed.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -423,7 +434,10 @@ package body Rose.Interfaces.Signed.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Signed.Offset";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Signed.Offset";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Signed.Offset",
+              Params);
       end if;
       Delta_X := Rose.System_Calls.Get_Integer_32 (Params, 0);
    end Offset;
@@ -495,7 +509,10 @@ package body Rose.Interfaces.Signed.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Signed.Position";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Signed.Position";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Signed.Position",
+              Params);
       end if;
       X := Rose.System_Calls.Get_Integer_32 (Params, 0);
       Y := Rose.System_Calls.Get_Integer_32 (Params, 1);

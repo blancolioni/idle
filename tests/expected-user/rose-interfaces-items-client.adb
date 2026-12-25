@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Items.Client is
 
@@ -189,7 +190,9 @@ package body Rose.Interfaces.Items.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Items.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Items.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -269,7 +272,10 @@ package body Rose.Interfaces.Items.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Items.Pair";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Items.Pair";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Items.Pair",
+              Params);
       end if;
       return Rose.Invocation.Sent_Cap (Params, 0);
    end Pair;
@@ -299,7 +305,10 @@ package body Rose.Interfaces.Items.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Items.Single";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Items.Single";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Items.Single",
+              Params);
       end if;
    end Single;
 
@@ -338,7 +347,10 @@ package body Rose.Interfaces.Items.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Items.Store";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Items.Store";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Items.Store",
+              Params);
       end if;
    end Store;
 

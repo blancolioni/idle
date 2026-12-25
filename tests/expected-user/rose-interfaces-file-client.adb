@@ -3,6 +3,7 @@ with Rose.Interfaces.Objects;
 with Rose.Interfaces.Seekable_File_Reader.Client;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.File.Client is
 
@@ -197,7 +198,9 @@ package body Rose.Interfaces.File.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "File.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("File.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -273,7 +276,9 @@ package body Rose.Interfaces.File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "File.Open_Reader";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("File.Open_Reader",
+              Params);
       end if;
       return Rose.Interfaces.File_Reader.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -310,7 +315,9 @@ package body Rose.Interfaces.File.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "File.Open_Seekable_Reader";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("File.Open_Seekable_Reader",
+              Params);
       end if;
       return Rose.Interfaces.Seekable_File_Reader.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -344,7 +351,10 @@ package body Rose.Interfaces.File.Client is
          raise Rose.Interfaces.Objects.Interrupted with "File.Size";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "File.Size";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("File.Size",
+              Params);
       end if;
       return System.Storage_Elements.Storage_Count
         (Rose.System_Calls.Get_Word (Params, 0));

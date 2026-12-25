@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with Rose.Words;
 
 package body Rose.Interfaces.Toggle.Client is
@@ -129,7 +130,10 @@ package body Rose.Interfaces.Toggle.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Toggle.Is_On";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Toggle.Is_On";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Toggle.Is_On",
+              Params);
       end if;
       return Rose.System_Calls.Get_Word_32 (Params, 0) /= 0;
    end Is_On;
@@ -185,7 +189,9 @@ package body Rose.Interfaces.Toggle.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Toggle.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Toggle.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -254,7 +260,10 @@ package body Rose.Interfaces.Toggle.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Toggle.Switch";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Toggle.Switch";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Toggle.Switch",
+              Params);
       end if;
    end Switch;
 

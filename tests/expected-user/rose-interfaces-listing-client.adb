@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with System.Storage_Elements;
 
 package body Rose.Interfaces.Listing.Client is
@@ -39,7 +40,10 @@ package body Rose.Interfaces.Listing.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Listing.Add";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Listing.Add";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Listing.Add",
+              Params);
       end if;
    end Add;
 
@@ -91,7 +95,10 @@ package body Rose.Interfaces.Listing.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Listing.Find";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Listing.Find";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Listing.Find",
+              Params);
       end if;
       declare
          Received : System.Storage_Elements.Storage_Array
@@ -146,7 +153,10 @@ package body Rose.Interfaces.Listing.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Listing.Get";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Listing.Get";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Listing.Get",
+              Params);
       end if;
       declare
          Received : System.Storage_Elements.Storage_Array
@@ -389,7 +399,9 @@ package body Rose.Interfaces.Listing.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Listing.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Listing.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -436,7 +448,10 @@ package body Rose.Interfaces.Listing.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Listing.Now";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Listing.Now";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Listing.Now",
+              Params);
       end if;
       declare
          Received : System.Storage_Elements.Storage_Array
@@ -518,7 +533,10 @@ package body Rose.Interfaces.Listing.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Listing.Rename";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Listing.Rename";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Listing.Rename",
+              Params);
       end if;
    end Rename;
 

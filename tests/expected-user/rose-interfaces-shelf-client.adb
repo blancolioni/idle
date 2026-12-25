@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with System.Storage_Elements;
 
 package body Rose.Interfaces.Shelf.Client is
@@ -63,7 +64,10 @@ package body Rose.Interfaces.Shelf.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Shelf.Get";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Shelf.Get";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Shelf.Get",
+              Params);
       end if;
       declare
          Received : System.Storage_Elements.Storage_Array
@@ -195,7 +199,9 @@ package body Rose.Interfaces.Shelf.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Shelf.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Shelf.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -269,7 +275,10 @@ package body Rose.Interfaces.Shelf.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Shelf.Put";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Shelf.Put";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Shelf.Put",
+              Params);
       end if;
    end Put;
 
