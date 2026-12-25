@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with System.Storage_Elements;
 
 package body Rose.Interfaces.Editor.Client is
@@ -128,7 +129,9 @@ package body Rose.Interfaces.Editor.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Editor.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Editor.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -199,7 +202,10 @@ package body Rose.Interfaces.Editor.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Editor.Show";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Editor.Show";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Editor.Show",
+              Params);
       end if;
    end Show;
 

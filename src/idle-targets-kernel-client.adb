@@ -54,6 +54,9 @@ package body Idle.Targets.Kernel.Client is
       Tests_Error  : Boolean := False;
       --  For the user target, True if the body checks the error of an
       --  invocation (Raise_On_Error).
+      Raises_Failure : Boolean := False;
+      --  True if the body raises Invocation_Error with the reason of an
+      --  error reply (Raise_On_Error).
       Public_Part  : Node_List;
       Components   : Node_List;
       Body_Specs   : Node_List;
@@ -1693,6 +1696,7 @@ package body Idle.Targets.Kernel.Client is
 
       begin
          Tests_Error := True;
+         Raises_Failure := True;
          return
            [F.New_If
               (Condition =>
@@ -1710,7 +1714,10 @@ package body Idle.Targets.Kernel.Client is
                Then_Part =>
                  [F.New_Raise
                     (F.New_Name ("Rose.Interfaces.Objects.Invocation_Error"),
-                     F.New_String_Literal (Message))])];
+                     F.New_Call
+                       (System_Calls & "Reasons.Failure_Message",
+                        [F.New_String_Literal (Message),
+                         F.New_Name ("Params")]))])];
       end Raise_On_Error;
 
       --------------
@@ -1914,6 +1921,9 @@ package body Idle.Targets.Kernel.Client is
       if User then
          Body_Context.Add ("Rose.Interfaces.Objects");
          Body_Context.Add ("Rose.Invocation");
+         if Raises_Failure then
+            Body_Context.Add ("Rose.System_Calls.Reasons");
+         end if;
       end if;
       if Uses_Words and then not Spec_Context.Contains ("Rose.Words") then
          Body_Context.Add ("Rose.Words");

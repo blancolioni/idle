@@ -2,6 +2,7 @@ with Rose.Interfaces.File.Client;
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Directory.Client is
 
@@ -67,7 +68,9 @@ package body Rose.Interfaces.Directory.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Directory.Directory_Entry_Count";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Directory.Directory_Entry_Count",
+              Params);
       end if;
       return Natural (Rose.System_Calls.Get_Word (Params, 0));
    end Directory_Entry_Count;
@@ -104,7 +107,9 @@ package body Rose.Interfaces.Directory.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Directory.Directory_Entry_Kind";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Directory.Directory_Entry_Kind",
+              Params);
       end if;
       return Rose.Interfaces.Directory.File_Kind'Val
         (Rose.System_Calls.Get_Word (Params, 0));
@@ -143,7 +148,9 @@ package body Rose.Interfaces.Directory.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Directory.Directory_Entry_Name";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Directory.Directory_Entry_Name",
+              Params);
       end if;
       declare
          Result : String
@@ -187,7 +194,9 @@ package body Rose.Interfaces.Directory.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Directory.Directory_Entry_Size";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Directory.Directory_Entry_Size",
+              Params);
       end if;
       return System.Storage_Elements.Storage_Count
         (Rose.System_Calls.Get_Word (Params, 0));
@@ -224,7 +233,9 @@ package body Rose.Interfaces.Directory.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Directory.Find_Entry";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Directory.Find_Entry",
+              Params);
       end if;
       return Natural (Rose.System_Calls.Get_Word (Params, 0));
    end Find_Entry;
@@ -270,7 +281,9 @@ package body Rose.Interfaces.Directory.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Directory.Get_Directory";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Directory.Get_Directory",
+              Params);
       end if;
       return From_Cap (Rose.Invocation.Sent_Cap (Params, 0));
    end Get_Directory;
@@ -421,7 +434,9 @@ package body Rose.Interfaces.Directory.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Directory.Get_Ordinary_File";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Directory.Get_Ordinary_File",
+              Params);
       end if;
       return Rose.Interfaces.File.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -610,7 +625,9 @@ package body Rose.Interfaces.Directory.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Directory.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Directory.Open",
+                       Params);
                end if;
             end if;
             Cap :=

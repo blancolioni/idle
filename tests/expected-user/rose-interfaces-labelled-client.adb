@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Labelled.Client is
 
@@ -36,7 +37,10 @@ package body Rose.Interfaces.Labelled.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Labelled.Badge";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Labelled.Badge";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Labelled.Badge",
+              Params);
       end if;
       return Rose.Invocation.Sent_Cap (Params, 0);
    end Badge;
@@ -198,7 +202,9 @@ package body Rose.Interfaces.Labelled.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Labelled.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Labelled.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -271,7 +277,9 @@ package body Rose.Interfaces.Labelled.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Labelled.Set_Label";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Labelled.Set_Label",
+              Params);
       end if;
    end Set_Label;
 

@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with Rose.Words;
 
 package body Rose.Interfaces.Boolean_Result.Client is
@@ -113,7 +114,9 @@ package body Rose.Interfaces.Boolean_Result.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Boolean_Result.Is_Ready";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Boolean_Result.Is_Ready",
+              Params);
       end if;
       return Rose.System_Calls.Get_Word_32 (Params, 0) /= 0;
    end Is_Ready;
@@ -170,7 +173,9 @@ package body Rose.Interfaces.Boolean_Result.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Boolean_Result.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Boolean_Result.Open",
+                       Params);
                end if;
             end if;
             Cap :=

@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.File_Reader.Client is
 
@@ -216,7 +217,9 @@ package body Rose.Interfaces.File_Reader.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "File_Reader.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("File_Reader.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -293,7 +296,9 @@ package body Rose.Interfaces.File_Reader.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "File_Reader.Read";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("File_Reader.Read",
+              Params);
       end if;
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Last :=
@@ -326,7 +331,9 @@ package body Rose.Interfaces.File_Reader.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "File_Reader.Release";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("File_Reader.Release",
+              Params);
       end if;
    end Release;
 
@@ -356,7 +363,9 @@ package body Rose.Interfaces.File_Reader.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "File_Reader.Resource_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("File_Reader.Resource_Cap",
+                 Params);
          end if;
          Item.Resource_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -389,7 +398,9 @@ package body Rose.Interfaces.File_Reader.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "File_Reader.Stream_Reader_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("File_Reader.Stream_Reader_Cap",
+                 Params);
          end if;
          Item.Stream_Reader_Interface_Cap :=
            Rose.Invocation.Sent_Cap (Params, 0);

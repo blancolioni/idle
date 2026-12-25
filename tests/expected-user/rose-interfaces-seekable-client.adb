@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Seekable.Client is
 
@@ -122,7 +123,9 @@ package body Rose.Interfaces.Seekable.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Seekable.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Seekable.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -191,7 +194,10 @@ package body Rose.Interfaces.Seekable.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Seekable.Seek";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Seekable.Seek";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Seekable.Seek",
+              Params);
       end if;
    end Seek;
 

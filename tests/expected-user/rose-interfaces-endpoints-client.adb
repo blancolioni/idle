@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with Rose.Words;
 
 package body Rose.Interfaces.Endpoints.Client is
@@ -62,7 +63,10 @@ package body Rose.Interfaces.Endpoints.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Endpoints.Find";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Endpoints.Find";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Endpoints.Find",
+              Params);
       end if;
       return Natural (Rose.System_Calls.Get_Word (Params, 0));
    end Find;
@@ -96,7 +100,9 @@ package body Rose.Interfaces.Endpoints.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Endpoints.Forget";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Endpoints.Forget",
+              Params);
       end if;
    end Forget;
 
@@ -234,7 +240,9 @@ package body Rose.Interfaces.Endpoints.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Endpoints.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Endpoints.Open",
+                       Params);
                end if;
             end if;
             Cap :=

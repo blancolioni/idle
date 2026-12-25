@@ -2,6 +2,7 @@ with Rose.Interfaces.Objects;
 with Rose.Interfaces.Process.Client;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Launch.Client is
 
@@ -168,7 +169,10 @@ package body Rose.Interfaces.Launch.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Launch.Launch";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Launch.Launch";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Launch.Launch",
+              Params);
       end if;
       return Rose.Interfaces.Process.Client.From_Cap
         (Rose.Invocation.Sent_Cap (Params, 0));
@@ -213,7 +217,9 @@ package body Rose.Interfaces.Launch.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Launch.Launch_Command";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Launch.Launch_Command",
+              Params);
       end if;
       return Rose.Invocation.Sent_Cap (Params, 0);
    end Launch_Command;
@@ -270,7 +276,9 @@ package body Rose.Interfaces.Launch.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Launch.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Launch.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -312,7 +320,10 @@ package body Rose.Interfaces.Launch.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Launch.Metadata";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Launch.Metadata";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Launch.Metadata",
+              Params);
       end if;
       declare
          Result : String

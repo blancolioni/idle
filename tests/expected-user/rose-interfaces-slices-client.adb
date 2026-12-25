@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Slices.Client is
 
@@ -220,7 +221,9 @@ package body Rose.Interfaces.Slices.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Slices.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Slices.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -298,7 +301,10 @@ package body Rose.Interfaces.Slices.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Slices.Position";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Slices.Position";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Slices.Position",
+              Params);
       end if;
       Offset :=
         Ada.Streams.Stream_Element_Offset
@@ -336,7 +342,10 @@ package body Rose.Interfaces.Slices.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Slices.Read";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Slices.Read";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Slices.Read",
+              Params);
       end if;
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Last :=
@@ -375,7 +384,9 @@ package body Rose.Interfaces.Slices.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Slices.Read_Count";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Slices.Read_Count",
+              Params);
       end if;
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Count :=
@@ -415,7 +426,9 @@ package body Rose.Interfaces.Slices.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Slices.Read_Storage";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Slices.Read_Storage",
+              Params);
       end if;
       Rose.System_Calls.Copy_Received_Buffer (Data'Length, Data'Address);
       Last :=

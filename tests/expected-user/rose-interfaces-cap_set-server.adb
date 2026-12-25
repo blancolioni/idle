@@ -1,8 +1,10 @@
 with Ada.Containers.Ordered_Maps;
 with Ada.Containers.Vectors;
+with Ada.Exceptions;
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with System;
 
 package body Rose.Interfaces.Cap_Set.Server is
@@ -230,7 +232,7 @@ package body Rose.Interfaces.Cap_Set.Server is
                Parameters.Reply_Cap);
          end;
       exception
-         when others =>
+         when E : others =>
             for Cap of Received (1 .. Received_Count) loop
                Rose.System_Calls.Delete_Cap (Cap);
             end loop;
@@ -240,6 +242,9 @@ package body Rose.Interfaces.Cap_Set.Server is
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Append;
 
@@ -276,13 +281,16 @@ package body Rose.Interfaces.Cap_Set.Server is
             Rose.System_Calls.Send_Cap (Parameters, Result);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Get_Cap;
 
@@ -404,13 +412,16 @@ package body Rose.Interfaces.Cap_Set.Server is
             Rose.System_Calls.Send_Word (Parameters, Result);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Length;
 

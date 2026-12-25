@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Reader.Client is
 
@@ -118,7 +119,9 @@ package body Rose.Interfaces.Reader.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Reader.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Reader.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -190,7 +193,10 @@ package body Rose.Interfaces.Reader.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Reader.Read";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Reader.Read";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Reader.Read",
+              Params);
       end if;
       Rose.System_Calls.Copy_Received_Buffer (Buffer'Length, Buffer'Address);
       Last :=

@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Lease.Client is
 
@@ -36,7 +37,10 @@ package body Rose.Interfaces.Lease.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Lease.Badge";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Lease.Badge";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Lease.Badge",
+              Params);
       end if;
       return Rose.Invocation.Sent_Cap (Params, 0);
    end Badge;
@@ -107,7 +111,9 @@ package body Rose.Interfaces.Lease.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Lease.Counter_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Lease.Counter_Cap",
+                 Params);
          end if;
          Item.Counter_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -345,7 +351,10 @@ package body Rose.Interfaces.Lease.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Lease.Increment";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Lease.Increment";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Lease.Increment",
+              Params);
       end if;
    end Increment;
 
@@ -419,7 +428,9 @@ package body Rose.Interfaces.Lease.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Lease.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Lease.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -462,7 +473,9 @@ package body Rose.Interfaces.Lease.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Lease.Named_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Lease.Named_Cap",
+                 Params);
          end if;
          Item.Named_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -531,7 +544,10 @@ package body Rose.Interfaces.Lease.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Lease.Release";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Lease.Release";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Lease.Release",
+              Params);
       end if;
    end Release;
 
@@ -563,7 +579,10 @@ package body Rose.Interfaces.Lease.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Lease.Remaining";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Lease.Remaining";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Lease.Remaining",
+              Params);
       end if;
       return Rose.System_Calls.Get_Word (Params, 0);
    end Remaining;
@@ -594,7 +613,9 @@ package body Rose.Interfaces.Lease.Client is
          end if;
          if Params.Control.Flags (Rose.Invocation.Error) then
             raise Rose.Interfaces.Objects.Invocation_Error
-              with "Lease.Resource_Cap";
+              with Rose.System_Calls.Reasons.Failure_Message
+                ("Lease.Resource_Cap",
+                 Params);
          end if;
          Item.Resource_Interface_Cap := Rose.Invocation.Sent_Cap (Params, 0);
       end if;
@@ -629,7 +650,10 @@ package body Rose.Interfaces.Lease.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Lease.Value";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Lease.Value";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Lease.Value",
+              Params);
       end if;
       return Rose.System_Calls.Get_Word (Params, 0);
    end Value;

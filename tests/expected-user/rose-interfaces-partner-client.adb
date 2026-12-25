@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Partner.Client is
 
@@ -150,7 +151,9 @@ package body Rose.Interfaces.Partner.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Partner.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Partner.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -193,7 +196,10 @@ package body Rose.Interfaces.Partner.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Partner.Next";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Partner.Next";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Partner.Next",
+              Params);
       end if;
       return From_Cap (Rose.Invocation.Sent_Cap (Params, 0));
    end Next;
@@ -257,7 +263,10 @@ package body Rose.Interfaces.Partner.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Partner.Pair";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Partner.Pair";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Partner.Pair",
+              Params);
       end if;
       Open (Other, Rose.Invocation.Sent_Cap (Params, 0));
    end Pair;

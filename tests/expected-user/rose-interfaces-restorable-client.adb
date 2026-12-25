@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Restorable.Client is
 
@@ -122,7 +123,9 @@ package body Rose.Interfaces.Restorable.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Restorable.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Restorable.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -197,7 +200,9 @@ package body Rose.Interfaces.Restorable.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Restorable.Restored";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Restorable.Restored",
+              Params);
       end if;
    end Restored;
 

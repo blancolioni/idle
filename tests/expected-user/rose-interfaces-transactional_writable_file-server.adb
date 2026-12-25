@@ -1,11 +1,13 @@
 with Ada.Containers.Ordered_Maps;
 with Ada.Containers.Vectors;
+with Ada.Exceptions;
 with Ada.Streams;
 with Rose.Interfaces.File_Reader;
 with Rose.Interfaces.Objects;
 with Rose.Interfaces.Seekable_File_Reader;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with System;
 with System.Storage_Elements;
 
@@ -668,13 +670,16 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
                Parameters.Reply_Cap);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Commit;
 
@@ -1398,13 +1403,16 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
             end;
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_New_Version;
 
@@ -1441,13 +1449,16 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
             end;
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Open_Reader;
 
@@ -1487,13 +1498,16 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
             end;
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Open_Seekable_Reader;
 
@@ -1527,13 +1541,16 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
                Parameters.Reply_Cap);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Release;
 
@@ -1566,13 +1583,16 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
                Parameters.Reply_Cap);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Rollback;
 
@@ -1607,13 +1627,16 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
             Rose.System_Calls.Send_Storage_Offset (Parameters, Result);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Size;
 
@@ -1649,13 +1672,16 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
                Parameters.Reply_Cap);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Truncate;
 
@@ -1692,13 +1718,16 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
                Parameters.Reply_Cap);
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Write;
 

@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with System.Storage_Elements;
 
 package body Rose.Interfaces.Finder.Client is
@@ -71,7 +72,10 @@ package body Rose.Interfaces.Finder.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Finder.Get";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Finder.Get";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Finder.Get",
+              Params);
       end if;
       declare
          Received : System.Storage_Elements.Storage_Array
@@ -173,7 +177,9 @@ package body Rose.Interfaces.Finder.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Finder.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Finder.Open",
+                       Params);
                end if;
             end if;
             Cap :=

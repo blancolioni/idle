@@ -1,9 +1,11 @@
 with Ada.Containers.Ordered_Maps;
 with Ada.Containers.Vectors;
+with Ada.Exceptions;
 with Rose.Interfaces.Objects;
 with Rose.Interfaces.Partner.Client;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with System;
 
 package body Rose.Interfaces.Partner.Server is
@@ -287,13 +289,16 @@ package body Rose.Interfaces.Partner.Server is
             end;
          end;
       exception
-         when others =>
+         when E : others =>
             Rose.System_Calls.Initialize_Reply
               (Parameters,
                Parameters.Reply_Cap);
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Next;
 
@@ -339,7 +344,7 @@ package body Rose.Interfaces.Partner.Server is
             Rose.System_Calls.Send_Cap (Parameters, Peer.Partner_Cap);
          end;
       exception
-         when others =>
+         when E : others =>
             for Cap of Received (1 .. Received_Count) loop
                Rose.System_Calls.Delete_Cap (Cap);
             end loop;
@@ -349,6 +354,9 @@ package body Rose.Interfaces.Partner.Server is
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Exception_Raised);
+            Rose.System_Calls.Reasons.Send_Reason
+              (Parameters,
+               Ada.Exceptions.Exception_Message (E));
       end;
    end Handle_Pair;
 

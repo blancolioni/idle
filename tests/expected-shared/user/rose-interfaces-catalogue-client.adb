@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with Rose.Words;
 with System.Storage_Elements;
 
@@ -65,7 +66,10 @@ package body Rose.Interfaces.Catalogue.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Catalogue.Find";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Catalogue.Find";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Catalogue.Find",
+              Params);
       end if;
       declare
          Received : System.Storage_Elements.Storage_Array
@@ -246,7 +250,9 @@ package body Rose.Interfaces.Catalogue.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Catalogue.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Catalogue.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -324,7 +330,9 @@ package body Rose.Interfaces.Catalogue.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Catalogue.Resize";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Catalogue.Resize",
+              Params);
       end if;
       Done :=
         Rose.Interfaces.Core.Units.Percent
@@ -359,7 +367,10 @@ package body Rose.Interfaces.Catalogue.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Catalogue.Total";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Catalogue.Total";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Catalogue.Total",
+              Params);
       end if;
       return Rose.Interfaces.Core.Units.Bytes
         (Rose.System_Calls.Get_Word_64 (Params, 0));

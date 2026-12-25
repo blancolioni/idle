@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Flags.Client is
 
@@ -171,7 +172,10 @@ package body Rose.Interfaces.Flags.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Flags.Is_Set";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Flags.Is_Set";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Flags.Is_Set",
+              Params);
       end if;
       return Rose.System_Calls.Get_Word_32 (Params, 0) /= 0;
    end Is_Set;
@@ -228,7 +232,9 @@ package body Rose.Interfaces.Flags.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Flags.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Flags.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -306,7 +312,10 @@ package body Rose.Interfaces.Flags.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Flags.Query";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Flags.Query";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Flags.Query",
+              Params);
       end if;
       Trusted := Rose.System_Calls.Get_Word_32 (Params, 0) /= 0;
       Count := Natural (Rose.System_Calls.Get_Word (Params, 1));
@@ -341,7 +350,10 @@ package body Rose.Interfaces.Flags.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Flags.Toggle";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Flags.Toggle";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Flags.Toggle",
+              Params);
       end if;
       Value := Rose.System_Calls.Get_Word_32 (Params, 0) /= 0;
    end Toggle;

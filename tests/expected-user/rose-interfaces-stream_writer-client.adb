@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 with System.Storage_Elements;
 
 package body Rose.Interfaces.Stream_Writer.Client is
@@ -124,7 +125,9 @@ package body Rose.Interfaces.Stream_Writer.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Stream_Writer.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Stream_Writer.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -206,7 +209,9 @@ package body Rose.Interfaces.Stream_Writer.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Stream_Writer.Write";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Stream_Writer.Write",
+              Params);
       end if;
    end Write;
 

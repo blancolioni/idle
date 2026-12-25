@@ -1,6 +1,7 @@
 with Rose.Interfaces.Objects;
 with Rose.Invocation;
 with Rose.System_Calls;
+with Rose.System_Calls.Reasons;
 
 package body Rose.Interfaces.Exchange.Client is
 
@@ -57,7 +58,9 @@ package body Rose.Interfaces.Exchange.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Exchange.Create_Endpoint";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Exchange.Create_Endpoint",
+              Params);
       end if;
       Receive := Rose.Invocation.Sent_Cap (Params, 0);
       Send := Rose.Invocation.Sent_Cap (Params, 1);
@@ -272,7 +275,9 @@ package body Rose.Interfaces.Exchange.Client is
                end if;
                if Params.Control.Flags (Rose.Invocation.Error) then
                   raise Rose.Interfaces.Objects.Invocation_Error
-                    with "Exchange.Open";
+                    with Rose.System_Calls.Reasons.Failure_Message
+                      ("Exchange.Open",
+                       Params);
                end if;
             end if;
             Cap :=
@@ -354,7 +359,9 @@ package body Rose.Interfaces.Exchange.Client is
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
          raise Rose.Interfaces.Objects.Invocation_Error
-           with "Exchange.Partner";
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Exchange.Partner",
+              Params);
       end if;
       Open (Other, Rose.Invocation.Sent_Cap (Params, 0));
       declare
@@ -403,7 +410,10 @@ package body Rose.Interfaces.Exchange.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Exchange.Rename";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Exchange.Rename";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Exchange.Rename",
+              Params);
       end if;
       Cap := Rose.Invocation.Sent_Cap (Params, 0);
       declare
@@ -450,7 +460,10 @@ package body Rose.Interfaces.Exchange.Client is
          raise Rose.Interfaces.Objects.Interrupted with "Exchange.Split";
       end if;
       if Params.Control.Flags (Rose.Invocation.Error) then
-         raise Rose.Interfaces.Objects.Invocation_Error with "Exchange.Split";
+         raise Rose.Interfaces.Objects.Invocation_Error
+           with Rose.System_Calls.Reasons.Failure_Message
+             ("Exchange.Split",
+              Params);
       end if;
       Part := Rose.Invocation.Sent_Cap (Params, 0);
       return Rose.Invocation.Sent_Cap (Params, 1);
