@@ -23,7 +23,7 @@ package body Rose.Interfaces.Exec.Client.Conversions is
             Item.Metadata);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (1));
+         Rose.System_Calls.Send_Endpoint (Params, Launch_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Launch.Client.Open

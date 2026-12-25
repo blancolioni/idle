@@ -23,7 +23,7 @@ package body Rose.Interfaces.Transactional_Writable_File.Client.Conversions is
             Item.Open_Seekable_Reader);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (1));
+         Rose.System_Calls.Send_Endpoint (Params, File_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.File.Client.Open
@@ -49,7 +49,7 @@ package body Rose.Interfaces.Transactional_Writable_File.Client.Conversions is
          Rose.Interfaces.Resource.Client.Open_Cap_Set (Result, Item.Release);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (5));
+         Rose.System_Calls.Send_Endpoint (Params, Resource_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Resource.Client.Open
@@ -77,7 +77,7 @@ package body Rose.Interfaces.Transactional_Writable_File.Client.Conversions is
             Item.Write);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (2));
+         Rose.System_Calls.Send_Endpoint (Params, Stream_Writer_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Stream_Writer.Client.Open
@@ -106,7 +106,7 @@ package body Rose.Interfaces.Transactional_Writable_File.Client.Conversions is
             Item.Rollback);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (4));
+         Rose.System_Calls.Send_Endpoint (Params, Transactional_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Transactional.Client.Open
@@ -139,7 +139,7 @@ package body Rose.Interfaces.Transactional_Writable_File.Client.Conversions is
             Item.New_Version);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (3));
+         Rose.System_Calls.Send_Endpoint (Params, Writable_File_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Writable_File.Client.Open

@@ -72,7 +72,7 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
         and then Item.Interface_Cap /= Rose.Capabilities.Null_Capability
       then
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (3));
+         Rose.System_Calls.Send_Endpoint (Params, File_Reader_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          if Params.Control.Flags (Rose.Invocation.Error)
@@ -250,10 +250,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
    ----------
 
    procedure Load (Item : in out Seekable_File_Reader_Client) is
-      Params     : aliased Rose.Invocation.Invocation_Record;
-      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index      : Natural := 0;
-      First      : Natural := Natural'Last;
+      Caps       : Rose.Capabilities.Capability_Array
+        (1 .. Subprogram_Count) :=
+        (others => Rose.Capabilities.Null_Capability);
       Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
         (Read_Endpoint,
          Release_Endpoint,
@@ -265,51 +264,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
          Bind_Ids (1 .. 3),
          Caps (1 .. 3),
          Bind_Error);
-      if Bind_Error /= Rose.Invocation.OK
-        and then Bind_Error /= Rose.Invocation.Invalid_Operation
-      then
+      if Bind_Error /= Rose.Invocation.OK then
          raise Rose.Interfaces.Objects.Invocation_Error
            with "Seekable_File_Reader.Open";
-      end if;
-      if Bind_Error = Rose.Invocation.Invalid_Operation then
-         for Cap of Caps loop
-            if First > Index
-              or else Index - First >= Rose.Invocation.Max_Capabilities
-            then
-               First := Index;
-               Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-               Rose.System_Calls.Send_Word (Params, Natural (0));
-               Rose.System_Calls.Send_Word (Params, First);
-               Rose.System_Calls.Send_Word
-                 (Params,
-                  Natural'Min
-                    (Rose.Invocation.Max_Capabilities,
-                     Subprogram_Count - First));
-               Rose.System_Calls.Receive_Caps
-                 (Params,
-                  Natural'Min
-                    (Rose.Invocation.Max_Capabilities,
-                     Subprogram_Count - First));
-               Rose.System_Calls.Invoke_Capability (Params);
-               if Params.Control.Flags (Rose.Invocation.Error)
-                 and then Params.Control.Error = Rose.Invocation.Interrupted
-               then
-                  raise Rose.Interfaces.Objects.Interrupted
-                    with "Seekable_File_Reader.Open";
-               end if;
-               if Params.Control.Flags (Rose.Invocation.Error) then
-                  raise Rose.Interfaces.Objects.Invocation_Error
-                    with Rose.System_Calls.Reasons.Failure_Message
-                      ("Seekable_File_Reader.Open",
-                       Params);
-               end if;
-            end if;
-            Cap :=
-              Rose.Invocation.Sent_Cap
-                (Params,
-                 Rose.Invocation.Capability_Index (Index - First));
-            Index := Index + 1;
-         end loop;
       end if;
       Item.Read := Caps (Read_Index + 1);
       Item.Release := Caps (Release_Index + 1);
@@ -441,7 +398,7 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
         and then Item.Interface_Cap /= Rose.Capabilities.Null_Capability
       then
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (2));
+         Rose.System_Calls.Send_Endpoint (Params, Resource_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          if Params.Control.Flags (Rose.Invocation.Error)
@@ -512,7 +469,7 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
         and then Item.Interface_Cap /= Rose.Capabilities.Null_Capability
       then
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (4));
+         Rose.System_Calls.Send_Endpoint (Params, Seekable_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          if Params.Control.Flags (Rose.Invocation.Error)
@@ -556,7 +513,7 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
         and then Item.Interface_Cap /= Rose.Capabilities.Null_Capability
       then
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (1));
+         Rose.System_Calls.Send_Endpoint (Params, Stream_Reader_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          if Params.Control.Flags (Rose.Invocation.Error)

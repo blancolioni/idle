@@ -136,133 +136,64 @@ package body Rose.Interfaces.File_Reader.Server is
    procedure Handle_Get_File_Reader_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
-      use type Rose.Capabilities.Capability;
-      Cap        : Rose.Capabilities.Capability;
+      use type Rose.Objects.Endpoint_Id;
       Identifier : constant Rose.Objects.Capability_Identifier :=
         Parameters.Identifier;
-      Ancestor   : Natural := 0;
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
+      Ancestor   : constant Rose.Objects.Endpoint_Id :=
+        Rose.Objects.Endpoint_Id
+          (Rose.System_Calls.Get_Word_64 (Parameters, 0));
    begin
-      if Parameters.Control.Flags (Rose.Invocation.Send_Words) then
-         Ancestor := Natural (Parameters.Data (0));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
       if Local_Owns /= null and then not Local_Owns (Identifier) then
          Rose.System_Calls.Send_Error
            (Parameters,
             Rose.Invocation.Invalid_Object);
       else
-         if Ancestor = 0 then
-            if First >= 2 then
-               Rose.System_Calls.Send_Error
-                 (Parameters,
-                  Rose.Invocation.Invalid_Operation);
-            else
-               if 0 in First .. (First + Page - 1) then
-                  if Read_Cap = Rose.Capabilities.Null_Capability then
-                     if not Rose.Server.Has_Instance
-                       (Server_Instance,
-                        Read_Endpoint,
-                        Identifier)
-                     then
-                        Rose.Server.Set_Instance_Cap
-                          (Server_Instance,
-                           Read_Endpoint,
-                           Identifier,
-                           Rose.Server.Create_Endpoint
-                             (Read_Endpoint,
-                              Identifier));
-                     end if;
-                     Cap :=
-                       Rose.Server.Get_Instance_Cap
-                         (Server_Instance,
-                          Read_Endpoint,
-                          Identifier);
-                  else
-                     Cap := Read_Cap;
-                  end if;
-                  Rose.System_Calls.Send_Cap (Parameters, Cap);
-               end if;
-               if 1 in First .. (First + Page - 1) then
-                  if Release_Cap = Rose.Capabilities.Null_Capability then
-                     if not Rose.Server.Has_Instance
-                       (Server_Instance,
-                        Release_Endpoint,
-                        Identifier)
-                     then
-                        Rose.Server.Set_Instance_Cap
-                          (Server_Instance,
-                           Release_Endpoint,
-                           Identifier,
-                           Rose.Server.Create_Endpoint
-                             (Release_Endpoint,
-                              Identifier));
-                     end if;
-                     Cap :=
-                       Rose.Server.Get_Instance_Cap
-                         (Server_Instance,
-                          Release_Endpoint,
-                          Identifier);
-                  else
-                     Cap := Release_Cap;
-                  end if;
-                  Rose.System_Calls.Send_Cap (Parameters, Cap);
-               end if;
-            end if;
-         else
-            if Ancestor = 1 then
-               if not Rose.Server.Has_Instance
+         if Ancestor = Stream_Reader_Interface then
+            if not Rose.Server.Has_Instance
+              (Server_Instance,
+               Stream_Reader_Interface,
+               Identifier)
+            then
+               Rose.Server.Set_Instance_Cap
                  (Server_Instance,
                   Stream_Reader_Interface,
+                  Identifier,
+                  Rose.Server.Create_Endpoint
+                    (Stream_Reader_Interface,
+                     Identifier));
+            end if;
+            Rose.System_Calls.Send_Cap
+              (Parameters,
+               Rose.Server.Get_Instance_Cap
+                 (Server_Instance,
+                  Stream_Reader_Interface,
+                  Identifier));
+         else
+            if Ancestor = Resource_Interface then
+               if not Rose.Server.Has_Instance
+                 (Server_Instance,
+                  Resource_Interface,
                   Identifier)
                then
                   Rose.Server.Set_Instance_Cap
                     (Server_Instance,
-                     Stream_Reader_Interface,
+                     Resource_Interface,
                      Identifier,
                      Rose.Server.Create_Endpoint
-                       (Stream_Reader_Interface,
+                       (Resource_Interface,
                         Identifier));
                end if;
                Rose.System_Calls.Send_Cap
                  (Parameters,
                   Rose.Server.Get_Instance_Cap
                     (Server_Instance,
-                     Stream_Reader_Interface,
+                     Resource_Interface,
                      Identifier));
             else
-               if Ancestor = 2 then
-                  if not Rose.Server.Has_Instance
-                    (Server_Instance,
-                     Resource_Interface,
-                     Identifier)
-                  then
-                     Rose.Server.Set_Instance_Cap
-                       (Server_Instance,
-                        Resource_Interface,
-                        Identifier,
-                        Rose.Server.Create_Endpoint
-                          (Resource_Interface,
-                           Identifier));
-                  end if;
-                  Rose.System_Calls.Send_Cap
-                    (Parameters,
-                     Rose.Server.Get_Instance_Cap
-                       (Server_Instance,
-                        Resource_Interface,
-                        Identifier));
-               else
-                  Rose.System_Calls.Send_Error
-                    (Parameters,
-                     Rose.Invocation.Invalid_Operation);
-               end if;
+               Rose.System_Calls.Send_Error
+                 (Parameters,
+                  Rose.Invocation.Invalid_Operation);
             end if;
          end if;
       end if;
@@ -275,57 +206,11 @@ package body Rose.Interfaces.File_Reader.Server is
    procedure Handle_Get_Resource_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
-      use type Rose.Capabilities.Capability;
-      Cap        : Rose.Capabilities.Capability;
-      Identifier : constant Rose.Objects.Capability_Identifier :=
-        Parameters.Identifier;
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
    begin
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
-      if Local_Owns /= null and then not Local_Owns (Identifier) then
-         Rose.System_Calls.Send_Error
-           (Parameters,
-            Rose.Invocation.Invalid_Object);
-      else
-         if First >= 1 then
-            Rose.System_Calls.Send_Error
-              (Parameters,
-               Rose.Invocation.Invalid_Operation);
-         else
-            if 0 in First .. (First + Page - 1) then
-               if Release_Cap = Rose.Capabilities.Null_Capability then
-                  if not Rose.Server.Has_Instance
-                    (Server_Instance,
-                     Release_Endpoint,
-                     Identifier)
-                  then
-                     Rose.Server.Set_Instance_Cap
-                       (Server_Instance,
-                        Release_Endpoint,
-                        Identifier,
-                        Rose.Server.Create_Endpoint
-                          (Release_Endpoint,
-                           Identifier));
-                  end if;
-                  Cap :=
-                    Rose.Server.Get_Instance_Cap
-                      (Server_Instance,
-                       Release_Endpoint,
-                       Identifier);
-               else
-                  Cap := Release_Cap;
-               end if;
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-         end if;
-      end if;
+      Rose.System_Calls.Send_Error
+        (Parameters,
+         Rose.Invocation.Invalid_Operation);
    end Handle_Get_Resource_Interface;
 
    ----------------------------------------
@@ -335,57 +220,11 @@ package body Rose.Interfaces.File_Reader.Server is
    procedure Handle_Get_Stream_Reader_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
-      use type Rose.Capabilities.Capability;
-      Cap        : Rose.Capabilities.Capability;
-      Identifier : constant Rose.Objects.Capability_Identifier :=
-        Parameters.Identifier;
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
    begin
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
-      if Local_Owns /= null and then not Local_Owns (Identifier) then
-         Rose.System_Calls.Send_Error
-           (Parameters,
-            Rose.Invocation.Invalid_Object);
-      else
-         if First >= 1 then
-            Rose.System_Calls.Send_Error
-              (Parameters,
-               Rose.Invocation.Invalid_Operation);
-         else
-            if 0 in First .. (First + Page - 1) then
-               if Read_Cap = Rose.Capabilities.Null_Capability then
-                  if not Rose.Server.Has_Instance
-                    (Server_Instance,
-                     Read_Endpoint,
-                     Identifier)
-                  then
-                     Rose.Server.Set_Instance_Cap
-                       (Server_Instance,
-                        Read_Endpoint,
-                        Identifier,
-                        Rose.Server.Create_Endpoint
-                          (Read_Endpoint,
-                           Identifier));
-                  end if;
-                  Cap :=
-                    Rose.Server.Get_Instance_Cap
-                      (Server_Instance,
-                       Read_Endpoint,
-                       Identifier);
-               else
-                  Cap := Read_Cap;
-               end if;
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-         end if;
-      end if;
+      Rose.System_Calls.Send_Error
+        (Parameters,
+         Rose.Invocation.Invalid_Operation);
    end Handle_Get_Stream_Reader_Interface;
 
    -----------------

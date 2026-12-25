@@ -23,7 +23,7 @@ package body Rose.Interfaces.Gauge.Client.Conversions is
             Item.Value);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (2));
+         Rose.System_Calls.Send_Endpoint (Params, Counter_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Counter.Client.Open
@@ -52,7 +52,7 @@ package body Rose.Interfaces.Gauge.Client.Conversions is
             Item.Set_Label);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (3));
+         Rose.System_Calls.Send_Endpoint (Params, Labelled_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Labelled.Client.Open
@@ -78,7 +78,7 @@ package body Rose.Interfaces.Gauge.Client.Conversions is
          Rose.Interfaces.Named.Client.Open_Cap_Set (Result, Item.Badge);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (1));
+         Rose.System_Calls.Send_Endpoint (Params, Named_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Named.Client.Open

@@ -213,190 +213,41 @@ package body Rose.Interfaces.Exec.Server is
    procedure Handle_Get_Exec_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
-      use type Rose.Capabilities.Capability;
-      Cap        : Rose.Capabilities.Capability;
+      use type Rose.Objects.Endpoint_Id;
       Identifier : constant Rose.Objects.Capability_Identifier :=
         Parameters.Identifier;
-      Ancestor   : Natural := 0;
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
+      Ancestor   : constant Rose.Objects.Endpoint_Id :=
+        Rose.Objects.Endpoint_Id
+          (Rose.System_Calls.Get_Word_64 (Parameters, 0));
    begin
-      if Parameters.Control.Flags (Rose.Invocation.Send_Words) then
-         Ancestor := Natural (Parameters.Data (0));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
       if Local_Owns /= null and then not Local_Owns (Identifier) then
          Rose.System_Calls.Send_Error
            (Parameters,
             Rose.Invocation.Invalid_Object);
       else
-         if Ancestor = 0 then
-            if First >= 5 then
-               Rose.System_Calls.Send_Error
-                 (Parameters,
-                  Rose.Invocation.Invalid_Operation);
-            else
-               if 0 in First .. (First + Page - 1) then
-                  if Launch_Cap = Rose.Capabilities.Null_Capability then
-                     if not Rose.Server.Has_Instance
-                       (Server_Instance,
-                        Launch_Endpoint,
-                        Identifier)
-                     then
-                        Rose.Server.Set_Instance_Cap
-                          (Server_Instance,
-                           Launch_Endpoint,
-                           Identifier,
-                           Rose.Server.Create_Endpoint
-                             (Launch_Endpoint,
-                              Identifier));
-                     end if;
-                     Cap :=
-                       Rose.Server.Get_Instance_Cap
-                         (Server_Instance,
-                          Launch_Endpoint,
-                          Identifier);
-                  else
-                     Cap := Launch_Cap;
-                  end if;
-                  Rose.System_Calls.Send_Cap (Parameters, Cap);
-               end if;
-               if 1 in First .. (First + Page - 1) then
-                  if Launch_Command_Cap = Rose.Capabilities.Null_Capability
-                  then
-                     if not Rose.Server.Has_Instance
-                       (Server_Instance,
-                        Launch_Command_Endpoint,
-                        Identifier)
-                     then
-                        Rose.Server.Set_Instance_Cap
-                          (Server_Instance,
-                           Launch_Command_Endpoint,
-                           Identifier,
-                           Rose.Server.Create_Endpoint
-                             (Launch_Command_Endpoint,
-                              Identifier));
-                     end if;
-                     Cap :=
-                       Rose.Server.Get_Instance_Cap
-                         (Server_Instance,
-                          Launch_Command_Endpoint,
-                          Identifier);
-                  else
-                     Cap := Launch_Command_Cap;
-                  end if;
-                  Rose.System_Calls.Send_Cap (Parameters, Cap);
-               end if;
-               if 2 in First .. (First + Page - 1) then
-                  if Metadata_Cap = Rose.Capabilities.Null_Capability then
-                     if not Rose.Server.Has_Instance
-                       (Server_Instance,
-                        Metadata_Endpoint,
-                        Identifier)
-                     then
-                        Rose.Server.Set_Instance_Cap
-                          (Server_Instance,
-                           Metadata_Endpoint,
-                           Identifier,
-                           Rose.Server.Create_Endpoint
-                             (Metadata_Endpoint,
-                              Identifier));
-                     end if;
-                     Cap :=
-                       Rose.Server.Get_Instance_Cap
-                         (Server_Instance,
-                          Metadata_Endpoint,
-                          Identifier);
-                  else
-                     Cap := Metadata_Cap;
-                  end if;
-                  Rose.System_Calls.Send_Cap (Parameters, Cap);
-               end if;
-               if 3 in First .. (First + Page - 1) then
-                  if Install_Cap = Rose.Capabilities.Null_Capability then
-                     if not Rose.Server.Has_Instance
-                       (Server_Instance,
-                        Install_Endpoint,
-                        Identifier)
-                     then
-                        Rose.Server.Set_Instance_Cap
-                          (Server_Instance,
-                           Install_Endpoint,
-                           Identifier,
-                           Rose.Server.Create_Endpoint
-                             (Install_Endpoint,
-                              Identifier));
-                     end if;
-                     Cap :=
-                       Rose.Server.Get_Instance_Cap
-                         (Server_Instance,
-                          Install_Endpoint,
-                          Identifier);
-                  else
-                     Cap := Install_Cap;
-                  end if;
-                  Rose.System_Calls.Send_Cap (Parameters, Cap);
-               end if;
-               if 4 in First .. (First + Page - 1) then
-                  if Set_Standard_Output_Cap = Rose.Capabilities
-                    .Null_Capability
-                  then
-                     if not Rose.Server.Has_Instance
-                       (Server_Instance,
-                        Set_Standard_Output_Endpoint,
-                        Identifier)
-                     then
-                        Rose.Server.Set_Instance_Cap
-                          (Server_Instance,
-                           Set_Standard_Output_Endpoint,
-                           Identifier,
-                           Rose.Server.Create_Endpoint
-                             (Set_Standard_Output_Endpoint,
-                              Identifier));
-                     end if;
-                     Cap :=
-                       Rose.Server.Get_Instance_Cap
-                         (Server_Instance,
-                          Set_Standard_Output_Endpoint,
-                          Identifier);
-                  else
-                     Cap := Set_Standard_Output_Cap;
-                  end if;
-                  Rose.System_Calls.Send_Cap (Parameters, Cap);
-               end if;
-            end if;
-         else
-            if Ancestor = 1 then
-               if not Rose.Server.Has_Instance
+         if Ancestor = Launch_Interface then
+            if not Rose.Server.Has_Instance
+              (Server_Instance,
+               Launch_Interface,
+               Identifier)
+            then
+               Rose.Server.Set_Instance_Cap
                  (Server_Instance,
                   Launch_Interface,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Server_Instance,
-                     Launch_Interface,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Launch_Interface,
-                        Identifier));
-               end if;
-               Rose.System_Calls.Send_Cap
-                 (Parameters,
-                  Rose.Server.Get_Instance_Cap
-                    (Server_Instance,
-                     Launch_Interface,
-                     Identifier));
-            else
-               Rose.System_Calls.Send_Error
-                 (Parameters,
-                  Rose.Invocation.Invalid_Operation);
+                  Identifier,
+                  Rose.Server.Create_Endpoint (Launch_Interface, Identifier));
             end if;
+            Rose.System_Calls.Send_Cap
+              (Parameters,
+               Rose.Server.Get_Instance_Cap
+                 (Server_Instance,
+                  Launch_Interface,
+                  Identifier));
+         else
+            Rose.System_Calls.Send_Error
+              (Parameters,
+               Rose.Invocation.Invalid_Operation);
          end if;
       end if;
    end Handle_Get_Exec_Interface;
@@ -408,107 +259,11 @@ package body Rose.Interfaces.Exec.Server is
    procedure Handle_Get_Launch_Interface
      (Parameters : in out Rose.Invocation.Invocation_Record)
    is
-      use type Rose.Capabilities.Capability;
-      Cap        : Rose.Capabilities.Capability;
-      Identifier : constant Rose.Objects.Capability_Identifier :=
-        Parameters.Identifier;
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
    begin
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
-      if Local_Owns /= null and then not Local_Owns (Identifier) then
-         Rose.System_Calls.Send_Error
-           (Parameters,
-            Rose.Invocation.Invalid_Object);
-      else
-         if First >= 3 then
-            Rose.System_Calls.Send_Error
-              (Parameters,
-               Rose.Invocation.Invalid_Operation);
-         else
-            if 0 in First .. (First + Page - 1) then
-               if Launch_Cap = Rose.Capabilities.Null_Capability then
-                  if not Rose.Server.Has_Instance
-                    (Server_Instance,
-                     Launch_Endpoint,
-                     Identifier)
-                  then
-                     Rose.Server.Set_Instance_Cap
-                       (Server_Instance,
-                        Launch_Endpoint,
-                        Identifier,
-                        Rose.Server.Create_Endpoint
-                          (Launch_Endpoint,
-                           Identifier));
-                  end if;
-                  Cap :=
-                    Rose.Server.Get_Instance_Cap
-                      (Server_Instance,
-                       Launch_Endpoint,
-                       Identifier);
-               else
-                  Cap := Launch_Cap;
-               end if;
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 1 in First .. (First + Page - 1) then
-               if Launch_Command_Cap = Rose.Capabilities.Null_Capability then
-                  if not Rose.Server.Has_Instance
-                    (Server_Instance,
-                     Launch_Command_Endpoint,
-                     Identifier)
-                  then
-                     Rose.Server.Set_Instance_Cap
-                       (Server_Instance,
-                        Launch_Command_Endpoint,
-                        Identifier,
-                        Rose.Server.Create_Endpoint
-                          (Launch_Command_Endpoint,
-                           Identifier));
-                  end if;
-                  Cap :=
-                    Rose.Server.Get_Instance_Cap
-                      (Server_Instance,
-                       Launch_Command_Endpoint,
-                       Identifier);
-               else
-                  Cap := Launch_Command_Cap;
-               end if;
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 2 in First .. (First + Page - 1) then
-               if Metadata_Cap = Rose.Capabilities.Null_Capability then
-                  if not Rose.Server.Has_Instance
-                    (Server_Instance,
-                     Metadata_Endpoint,
-                     Identifier)
-                  then
-                     Rose.Server.Set_Instance_Cap
-                       (Server_Instance,
-                        Metadata_Endpoint,
-                        Identifier,
-                        Rose.Server.Create_Endpoint
-                          (Metadata_Endpoint,
-                           Identifier));
-                  end if;
-                  Cap :=
-                    Rose.Server.Get_Instance_Cap
-                      (Server_Instance,
-                       Metadata_Endpoint,
-                       Identifier);
-               else
-                  Cap := Metadata_Cap;
-               end if;
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-         end if;
-      end if;
+      Rose.System_Calls.Send_Error
+        (Parameters,
+         Rose.Invocation.Invalid_Operation);
    end Handle_Get_Launch_Interface;
 
    --------------------

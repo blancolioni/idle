@@ -22,7 +22,7 @@ package body Rose.Interfaces.Process.Client.Conversions is
             Item.Get_Object_Id);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (3));
+         Rose.System_Calls.Send_Endpoint (Params, Cap_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Cap.Client.Open
@@ -51,7 +51,7 @@ package body Rose.Interfaces.Process.Client.Conversions is
             Item.Add_Nonpersistent_Segment);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (1));
+         Rose.System_Calls.Send_Endpoint (Params, Segment_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Segment.Client.Open
@@ -79,7 +79,7 @@ package body Rose.Interfaces.Process.Client.Conversions is
             Item.Published_Interface);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (2));
+         Rose.System_Calls.Send_Endpoint (Params, Server_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Server.Client.Open

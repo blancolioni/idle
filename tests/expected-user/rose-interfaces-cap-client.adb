@@ -183,10 +183,9 @@ package body Rose.Interfaces.Cap.Client is
    ----------
 
    procedure Load (Item : in out Cap_Client) is
-      Params     : aliased Rose.Invocation.Invocation_Record;
-      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index      : Natural := 0;
-      First      : Natural := Natural'Last;
+      Caps       : Rose.Capabilities.Capability_Array
+        (1 .. Subprogram_Count) :=
+        (others => Rose.Capabilities.Null_Capability);
       Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
         (Destroy_Endpoint,
          Get_Object_Id_Endpoint);
@@ -197,49 +196,8 @@ package body Rose.Interfaces.Cap.Client is
          Bind_Ids (1 .. 2),
          Caps (1 .. 2),
          Bind_Error);
-      if Bind_Error /= Rose.Invocation.OK
-        and then Bind_Error /= Rose.Invocation.Invalid_Operation
-      then
+      if Bind_Error /= Rose.Invocation.OK then
          raise Rose.Interfaces.Objects.Invocation_Error with "Cap.Open";
-      end if;
-      if Bind_Error = Rose.Invocation.Invalid_Operation then
-         for Cap of Caps loop
-            if First > Index
-              or else Index - First >= Rose.Invocation.Max_Capabilities
-            then
-               First := Index;
-               Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-               Rose.System_Calls.Send_Word (Params, Natural (0));
-               Rose.System_Calls.Send_Word (Params, First);
-               Rose.System_Calls.Send_Word
-                 (Params,
-                  Natural'Min
-                    (Rose.Invocation.Max_Capabilities,
-                     Subprogram_Count - First));
-               Rose.System_Calls.Receive_Caps
-                 (Params,
-                  Natural'Min
-                    (Rose.Invocation.Max_Capabilities,
-                     Subprogram_Count - First));
-               Rose.System_Calls.Invoke_Capability (Params);
-               if Params.Control.Flags (Rose.Invocation.Error)
-                 and then Params.Control.Error = Rose.Invocation.Interrupted
-               then
-                  raise Rose.Interfaces.Objects.Interrupted with "Cap.Open";
-               end if;
-               if Params.Control.Flags (Rose.Invocation.Error) then
-                  raise Rose.Interfaces.Objects.Invocation_Error
-                    with Rose.System_Calls.Reasons.Failure_Message
-                      ("Cap.Open",
-                       Params);
-               end if;
-            end if;
-            Cap :=
-              Rose.Invocation.Sent_Cap
-                (Params,
-                 Rose.Invocation.Capability_Index (Index - First));
-            Index := Index + 1;
-         end loop;
       end if;
       Item.Destroy := Caps (Destroy_Index + 1);
       Item.Get_Object_Id := Caps (Get_Object_Id_Index + 1);
