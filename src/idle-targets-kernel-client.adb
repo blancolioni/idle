@@ -139,16 +139,13 @@ package body Idle.Targets.Kernel.Client is
          return Syn.Node_Array;
       --  Get the caps of the subprograms from the interface cap named
       --  Interface_Cap, and put each in its component of the client
-      --  object named Client. An invocation carries at most
-      --  Rose.Invocation.Max_Capabilities caps (Rose #234), so they come
-      --  in pages: the words 0 (the subprograms, not an ancestor), the
-      --  index of the first cap of the page, and the number of caps
-      --  wanted. Load_Declarations are the
-      --  objects that Load_Statements use. For the user target, a failed
-      --  invocation raises Invocation_Error. For the kernel target, it
-      --  sets Last_Error, and the caps not received are null; Open then
-      --  leaves the client closed (#184). An interface without
-      --  subprograms needs neither.
+      --  object named Client. The kernel binds them by endpoint id (Rose
+      --  ADR 0075), and the server isn't called. Load_Declarations are
+      --  the objects that Load_Statements use. For the user target, a
+      --  refused bind raises Invocation_Error. For the kernel target, it
+      --  sets Last_Error, and the caps are null; Open then leaves the
+      --  client closed (#184). An interface without subprograms needs
+      --  neither.
 
       procedure Add_Cap_Functions;
       procedure Add_Close (Close_Name : String; Release_First : Boolean);
@@ -184,9 +181,9 @@ package body Idle.Targets.Kernel.Client is
 
       --  For the user target: the client's cap for each interface that
       --  its object type implements. Its own is its interface cap. That of
-      --  the Nth ancestor is asked for with the word N, as the kernel
-      --  target's conversions ask for it, the first time it is needed,
-      --  and kept.
+      --  an ancestor is asked for with the ancestor's interface id, as the
+      --  kernel target's conversions ask for it, the first time it is
+      --  needed, and kept.
 
       procedure Add_Cap_Functions is
 
@@ -199,9 +196,8 @@ package body Idle.Targets.Kernel.Client is
                    ("Item", F.New_Name (Client_Type), Syn.In_Out_Mode)],
                 Indicator => Syn.Is_Overriding));
 
-         Own   : constant not null Syn.Node_Access :=
+         Own : constant not null Syn.Node_Access :=
            Specification (To_String (Item.Name));
-         Index : Natural := 0;
 
       begin
          Public_Part.Append (Own);
@@ -211,7 +207,6 @@ package body Idle.Targets.Kernel.Client is
               (Own, F.New_Name ("Item.Interface_Cap")));
 
          for Ancestor of Ancestors loop
-            Index := Index + 1;
             declare
                Ancestor_Name : constant String := To_String (Ancestor.Name);
                Component     : constant not null Syn.Node_Access :=
@@ -247,13 +242,10 @@ package body Idle.Targets.Kernel.Client is
                              [Call (System_Calls & "Initialize_Send",
                                     [Params,
                                      F.New_Name ("Item.Interface_Cap")]),
-                              Call (System_Calls & "Send_Word",
+                              Call (System_Calls & "Send_Endpoint",
                                     [Params,
-                                     F.New_Call
-                                       ("Natural",
-                                        [F.New_Integer_Literal
-                                           (Long_Long_Long_Integer
-                                              (Index))])]),
+                                     F.New_Name
+                                       (Support.Interface_Name (Ancestor))]),
                               Call (System_Calls & "Receive_Caps",
                                     [Params, F.New_Integer_Literal (1)]),
                               Call (System_Calls & "Invoke_Capability",
@@ -565,9 +557,8 @@ package body Idle.Targets.Kernel.Client is
       -- Add_Open --
       --------------
 
-      --  Invoking the interface cap returns a cap for each subprogram, at
-      --  the position given by its index constant in the interface
-      --  package, a page at a time (see Load_Statements).
+      --  The kernel binds the interface cap's subprograms by endpoint id
+      --  (see Load_Statements).
 
       procedure Add_Open is
          Specification : constant not null Syn.Node_Access :=
@@ -1456,28 +1447,16 @@ package body Idle.Targets.Kernel.Client is
          end if;
          return
            [F.New_Object
-              ("Params", F.New_Name (Record_Name), Is_Aliased => True),
-            F.New_Object
               ("Caps",
                F.New_Call
                  ("Rose.Capabilities.Capability_Array",
                   [F.New_Binary
                      (F.New_Integer_Literal (1), "..",
                       F.New_Name (Count_Name))]),
-               (if User then null
-                else F.New_Raw
-                       ("(others => Rose.Capabilities.Null_Capability)"))),
+               F.New_Raw ("(others => Rose.Capabilities.Null_Capability)")),
             --  The caps of the subprograms, in the order of their index
-            --  constants, from 1. For the kernel target, null until
-            --  received, so that a failed open leaves no stale cap in the
-            --  client (#184); the user target raises instead.
-            F.New_Object
-              ("Index", F.New_Name ("Natural"), F.New_Integer_Literal (0)),
-            --  The index of the subprogram whose cap is next.
-            F.New_Object
-              ("First", F.New_Name ("Natural"), F.New_Name ("Natural'Last")),
-            --  The index of the subprogram whose cap is Params.Caps (0),
-            --  or Natural'Last before the first page.
+            --  constants, from 1. Null until bound, so that a refused bind
+            --  leaves no stale cap in the client (#184).
             F.New_Object
               ("Bind_Ids",
                F.New_Name (System_Calls & "Endpoint_Id_Array"),
@@ -1513,77 +1492,6 @@ package body Idle.Targets.Kernel.Client is
             return Text (Text'First + 1 .. Text'Last);
          end Image;
 
-         Params : constant not null Syn.Node_Access := F.New_Name ("Params");
-         Index  : constant not null Syn.Node_Access := F.New_Name ("Index");
-         First  : constant not null Syn.Node_Access := F.New_Name ("First");
-         Max    : constant not null Syn.Node_Access :=
-           F.New_Name ("Rose.Invocation.Max_Capabilities");
-         Count  : constant not null Syn.Node_Access :=
-           F.New_Call
-             ("Natural'Min",
-              [Max, F.New_Binary (F.New_Name (Count_Name), "-", First)]);
-         --  The number of caps in the page that starts at First.
-
-         --  The next page starts at Index, if Index is not in this one.
-         Get_Page : constant Syn.Node_Array :=
-           [F.New_Assignment (First, Index),
-            Call (System_Calls & "Initialize_Send",
-                  [Params, F.New_Name (Interface_Cap)]),
-            Call (System_Calls & "Send_Word",
-                  [Params,
-                   F.New_Call ("Natural", [F.New_Integer_Literal (0)])]),
-            Call (System_Calls & "Send_Word", [Params, First]),
-            Call (System_Calls & "Send_Word", [Params, Count]),
-            Call (System_Calls & "Receive_Caps", [Params, Count]),
-            Call (System_Calls & "Invoke_Capability", [Params])]
-           & (if User then Raise_On_Error ("Open") else Syn.No_Nodes);
-         --  The kernel target notes a refusal, and then asks for no more
-         --  pages, and reads no caps from a reply that has none: they stay
-         --  null (#184).
-         function No_Error return not null Syn.Node_Access
-         is (F.New_Binary
-               (F.New_Name ("Last_Error"), "=",
-                F.New_Name ("Rose.Invocation.OK")));
-         Page_Refused : constant Syn.Node_Array :=
-           (if User then Syn.No_Nodes
-            else
-              [F.New_If
-                 (Condition =>
-                    F.New_Call ("Params.Control.Flags",
-                                [F.New_Name ("Rose.Invocation.Error")]),
-                  Then_Part =>
-                    [F.New_Assignment
-                       (F.New_Name ("Last_Error"),
-                        F.New_Name ("Params.Control.Error"))])]);
-         Page_Wanted : constant not null Syn.Node_Access :=
-           F.New_Binary
-             (F.New_Binary (First, ">", Index),
-              "or else",
-              F.New_Binary
-                (F.New_Binary (Index, "-", First), ">=", Max));
-         Take_Cap : constant not null Syn.Node_Access :=
-           F.New_Assignment
-             (F.New_Name ("Cap"),
-              Sent_Cap (F.New_Call
-                    ("Rose.Invocation.Capability_Index",
-                     [F.New_Binary (Index, "-", First)])));
-         Positional : constant Syn.Node_Array :=
-           [F.New_For_Of_Loop
-              ("Cap", F.New_Name ("Caps"),
-               [F.New_If
-                  (Condition =>
-                     (if User then Page_Wanted
-                      else F.New_Binary (No_Error, "and then", Page_Wanted)),
-                   Then_Part => Get_Page & Page_Refused),
-                (if User then Take_Cap
-                 else F.New_If (Condition => No_Error,
-                                Then_Part => [Take_Cap])),
-                F.New_Assignment
-                  (Index,
-                   F.New_Binary (Index, "+", F.New_Integer_Literal (1)))])];
-         --  The request by position, for a server that declared no
-         --  members.
-
          Bind_Count : constant Natural := Natural (Subprograms.Length);
          Binds      : Node_List;
          Error      : constant String := "Bind_Error";
@@ -1609,8 +1517,8 @@ package body Idle.Targets.Kernel.Client is
          --  Bind the subprograms' caps by endpoint id, four to a call
          --  (Rose ADR 0075, section 3). The kernel answers, and the server
          --  isn't called. A server that declared no members makes the
-         --  first call fail with Invalid_Operation, and then the caps are
-         --  asked for by position.
+         --  first call fail with Invalid_Operation, which fails the open:
+         --  there is no request by position any more (rose#2206).
 
          Tests_Error := True;
          for First in 1 .. Bind_Count loop
@@ -1636,13 +1544,8 @@ package body Idle.Targets.Kernel.Client is
               (F.New_If
                  (Condition =>
                     F.New_Binary
-                      (F.New_Binary
-                         (F.New_Name (Error), "/=",
-                          F.New_Name ("Rose.Invocation.OK")),
-                       "and then",
-                       F.New_Binary
-                         (F.New_Name (Error), "/=",
-                          F.New_Name ("Rose.Invocation.Invalid_Operation"))),
+                      (F.New_Name (Error), "/=",
+                       F.New_Name ("Rose.Invocation.OK")),
                   Then_Part =>
                     [F.New_Raise
                        (F.New_Name
@@ -1655,13 +1558,8 @@ package body Idle.Targets.Kernel.Client is
               (F.New_If
                  (Condition =>
                     F.New_Binary
-                      (F.New_Binary
-                         (F.New_Name (Error), "/=",
-                          F.New_Name ("Rose.Invocation.OK")),
-                       "and then",
-                       F.New_Binary
-                         (F.New_Name (Error), "/=",
-                          F.New_Name ("Rose.Invocation.Invalid_Operation"))),
+                      (F.New_Name (Error), "/=",
+                       F.New_Name ("Rose.Invocation.OK")),
                   Then_Part =>
                     [F.New_Assignment
                        (F.New_Name ("Last_Error"), F.New_Name (Error))]));
@@ -1669,9 +1567,6 @@ package body Idle.Targets.Kernel.Client is
 
          return
            Binds.To_Array
-           & [F.New_If
-                (Condition => Is_Error ("Invalid_Operation"),
-                 Then_Part => Positional)]
            & [for Subprogram of Subprograms =>
                 F.New_Assignment
                   (F.New_Name (Client & "." & Name (Subprogram)),
@@ -1769,9 +1664,9 @@ package body Idle.Targets.Kernel.Client is
 
       --  A client of each ancestor, which can call only the ancestor's
       --  subprograms. If the client has an interface cap, the server is
-      --  asked for the interface cap of the ancestor (the word sent is
-      --  its position in Idle.Hierarchy.Ancestors), and the result is
-      --  opened from it, so it can be sent to another process. A
+      --  asked for the interface cap of the ancestor, with the ancestor's
+      --  interface id, and the result is opened from it, so it can be
+      --  sent to another process. A
       --  writable directory is passed as a read-only one this way.
       --  Otherwise the result is opened from the caps of the ancestor's
       --  subprograms, and has no interface cap. Neither can be used to
@@ -1788,14 +1683,12 @@ package body Idle.Targets.Kernel.Client is
          Conversions_Body    : Context_List;
          Conversions_Part    : Node_List;
          Conversions_Bodies  : Body_List;
-         Index               : Natural := 0;
       begin
          if Ancestors.Is_Empty then
             return;
          end if;
 
          for Ancestor of Ancestors loop
-            Index := Index + 1;
             declare
                Ancestor_Name : constant String :=
                  Idle.Names.Simple_Name (To_String (Ancestor.Name));
@@ -1845,13 +1738,10 @@ package body Idle.Targets.Kernel.Client is
                              [Call (System_Calls & "Initialize_Send",
                                     [Params,
                                      F.New_Name ("Item.Interface_Cap")]),
-                              Call (System_Calls & "Send_Word",
+                              Call (System_Calls & "Send_Endpoint",
                                     [Params,
-                                     F.New_Call
-                                       ("Natural",
-                                        [F.New_Integer_Literal
-                                           (Long_Long_Long_Integer
-                                              (Index))])]),
+                                     F.New_Name
+                                       (Support.Interface_Name (Ancestor))]),
                               Call (System_Calls & "Receive_Caps",
                                     [Params, F.New_Integer_Literal (1)]),
                               Call (System_Calls & "Invoke_Capability",

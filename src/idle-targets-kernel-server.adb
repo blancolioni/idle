@@ -224,9 +224,10 @@ package body Idle.Targets.Kernel.Server is
       --  Create_Server and Attach_Interface do the same: register the
       --  handlers and, unless the server is instanced, create a single
       --  endpoint for each subprogram, and an anonymous endpoint for each
-      --  interface id. An instanced server creates an endpoint for each
-      --  identifier when it is first asked for the interface (see
-      --  Add_Get_Interface).
+      --  interface id. A client of an instanced server binds the caps of
+      --  its identifier in the kernel (Rose ADR 0075), and the server
+      --  makes the interface cap of an ancestor for an identifier when it
+      --  is first asked for it (see Add_Get_Interface).
 
       procedure Add_Attach is
 
@@ -774,36 +775,23 @@ package body Idle.Targets.Kernel.Server is
       -- Add_Get_Interface --
       -----------------------
 
-      --  Invoking the interface cap of For_Interface returns a cap for each
-      --  of its subprograms, including those it inherits. They are sent in
-      --  the order of Support.Subprograms (For_Interface), which is the
-      --  order of the index constants in its interface package. An
-      --  instanced server has one endpoint for each subprogram and
-      --  identifier, which it creates the first time it is needed.
-      --
-      --  An invocation carries at most Rose.Invocation.Max_Capabilities
-      --  caps (Rose #234), so they are sent a page at a time: a second
-      --  word gives the index of the first cap of the page, 0 if there is
-      --  none, and a third the number of caps wanted, the limit if there
-      --  is none. The reply has the caps from the first, up to that
-      --  number and the limit, so a client can ask for exactly the caps
-      --  it will keep. An index past the last subprogram is an error.
-      --
-      --  An invocation with a word N > 0 asks instead for the interface
-      --  cap of the Nth of Idle.Hierarchy.Ancestors (For_Interface). That
-      --  cap gives only the ancestor's subprograms, so a client narrowed
-      --  to the ancestor (see the client's conversions) can be sent to
-      --  another process. The user target asks the object for it, with
-      --  the ancestor's X_Cap function, so that a server can give a more
-      --  capable interface whose caps start with the ancestor's, as Rose's
-      --  file command gives Text.Lines for File (Rose ADR 0047, #1156).
+      --  The handler of the interface cap of For_Interface. A client
+      --  gets the caps of the subprograms by binding their endpoint ids in
+      --  the kernel (Rose ADR 0075), so the server isn't asked for them,
+      --  and there is no request by position (rose#2206). What the server
+      --  answers is a request for the interface cap of one of
+      --  Idle.Hierarchy.Ancestors (For_Interface), whose interface id the
+      --  invocation sends as a 64-bit word. That cap gives only the
+      --  ancestor's subprograms, so a client narrowed to the ancestor (see
+      --  the client's conversions) can be sent to another process. The
+      --  user target asks the object for it, with the ancestor's X_Cap
+      --  function, so that a server can give a more capable interface,
+      --  as Rose's file command gives Text.Lines for File (Rose ADR 0047,
+      --  #1156). Any other request fails with Invalid_Operation.
 
       procedure Add_Get_Interface
         (For_Interface : Idle.Syntax.Interface_Declaration)
       is
-         Sent : constant Idle.Syntax.Subprogram_Vectors.Vector :=
-           Support.Subprograms (For_Interface);
-
          Specification : constant not null Syn.Node_Access :=
            F.New_Procedure
              (Get_Interface (For_Interface), Handler_Spec_Parameters);
@@ -815,6 +803,38 @@ package body Idle.Targets.Kernel.Server is
            (Ancestor : Idle.Syntax.Interface_Declaration)
             return Syn.Node_Array;
          --  Send the interface cap of Ancestor, for the same identifier.
+
+         Declarations : Node_List;
+         Statements   : Node_List;
+         Reply        : Node_List;
+         --  What follows Initialize_Reply: the cap, or an error.
+
+         function Choose (Index : Positive) return Syn.Node_Array;
+         --  Send the cap of the ancestor whose interface id is Ancestor,
+         --  trying the ancestors from Index on.
+
+         ------------
+         -- Choose --
+         ------------
+
+         function Choose (Index : Positive) return Syn.Node_Array is
+         begin
+            if Index > Natural (Ancestors.Length) then
+               return
+                 [Call (System_Calls & "Send_Error",
+                        [F.New_Name ("Parameters"),
+                         F.New_Name ("Rose.Invocation.Invalid_Operation")])];
+            else
+               return
+                 [F.New_If
+                    (Condition =>
+                       F.New_Binary
+                         (F.New_Name ("Ancestor"), "=",
+                          F.New_Name (Id (Ancestors (Index)))),
+                     Then_Part => Send_Ancestor_Cap (Ancestors (Index)),
+                     Else_Part => Choose (Index + 1))];
+            end if;
+         end Choose;
 
          -----------------------
          -- Send_Ancestor_Cap --
@@ -856,301 +876,74 @@ package body Idle.Targets.Kernel.Server is
                       F.New_Call (Server & "Get_Instance_Cap", Instance)])];
          end Send_Ancestor_Cap;
 
-         function Send_Cap
-           (Subprogram : Idle.Syntax.Subprogram)
-            return Syn.Node_Array;
-         --  Send the cap of the endpoint of Subprogram.
-
-         --------------
-         -- Send_Cap --
-         --------------
-
-         function Send_Cap
-           (Subprogram : Idle.Syntax.Subprogram)
-            return Syn.Node_Array
-         is
-            Instance : constant Syn.Node_Array :=
-              [F.New_Name (Instance_Name),
-               F.New_Name (Endpoint_Name (Subprogram)),
-               F.New_Name ("Identifier")];
-            Instance_Cap : constant Syn.Node_Array :=
-              [F.New_If
-                 (Condition =>
-                    F.New_Unary
-                      ("not",
-                       F.New_Call (Server & "Has_Instance", Instance)),
-                  Then_Part =>
-                    [Call (Server & "Set_Instance_Cap",
-                           Instance
-                           & [F.New_Call
-                                (Server & "Create_Endpoint",
-                                 [F.New_Name (Endpoint_Name (Subprogram)),
-                                  F.New_Name ("Identifier")])])]),
-               F.New_Assignment
-                 (F.New_Name ("Cap"),
-                  F.New_Call (Server & "Get_Instance_Cap", Instance))];
-            --  The cap for the identifier, made the first time.
-            Send : constant not null Syn.Node_Access :=
-              Call (System_Calls & "Send_Cap",
-                    [F.New_Name ("Parameters"), F.New_Name ("Cap")]);
-         begin
-            if User then
-               return Instance_Cap & [Send];
-            else
-               return
-                 [F.New_If
-                    (Condition =>
-                       F.New_Binary
-                         (F.New_Name (Cap_Object (Subprogram)), "=",
-                          F.New_Name ("Rose.Capabilities.Null_Capability")),
-                     Then_Part => Instance_Cap,
-                     Else_Part =>
-                       [F.New_Assignment
-                          (F.New_Name ("Cap"),
-                           F.New_Name (Cap_Object (Subprogram)))]),
-                  Send];
-            end if;
-         end Send_Cap;
-
-         Declarations : Node_List;
-         Statements   : Node_List;
-         Reply        : Node_List;
-         --  What follows Initialize_Reply: the caps, or an error.
-         Own_Caps     : Node_List;
-
       begin
          Handler_Specs.Append (Specification);
 
-         if not Sent.Is_Empty or else not Ancestors.Is_Empty then
-            if not User then
-               --  To compare with the caps that are not instanced.
+         if Ancestors.Is_Empty then
+            if User then
                Declarations.Append
-                 (F.New_Use
-                    ("Rose.Capabilities.Capability", Use_Type => True));
+                 (F.New_Raw
+                    ("pragma Unreferenced ("
+                     & Context_Parameter_Name & ");"));
             end if;
+            Statements.Append
+              (Call (System_Calls & "Initialize_Reply",
+                     [F.New_Name ("Parameters"),
+                      F.New_Name ("Parameters.Reply_Cap")]));
+            Statements.Append
+              (Call (System_Calls & "Send_Error",
+                     [F.New_Name ("Parameters"),
+                      F.New_Name ("Rose.Invocation.Invalid_Operation")]));
+         else
             Declarations.Append
-              (F.New_Object ("Cap", F.New_Name (Capability_Name)));
+              (F.New_Use ("Rose.Objects.Endpoint_Id", Use_Type => True));
             Declarations.Append
               (F.New_Object
                  ("Identifier",
                   F.New_Name ("Rose.Objects.Capability_Identifier"),
                   F.New_Name ("Parameters.Identifier"),
                   Is_Constant => True));
-            if User and then not Sent.Is_Empty then
-               --  The instance caps are in the context's table, which
-               --  has the object, since Owns found it.
+            Declarations.Append
+              (F.New_Object
+                 ("Ancestor", F.New_Name ("Rose.Objects.Endpoint_Id"),
+                  F.New_Call
+                    ("Rose.Objects.Endpoint_Id",
+                     [F.New_Call
+                        (System_Calls & "Get_Word_64",
+                         [F.New_Name ("Parameters"),
+                          F.New_Integer_Literal (0)])]),
+                  Is_Constant => True));
+            --  The interface id, read before Initialize_Reply clears it:
+            --  0, which is no interface's, if none was sent.
+            if User then
+               --  The object, which an ancestor's cap is asked of. Owns
+               --  found it, so Find does.
                Declarations.Append
                  (F.New_Object
-                    ("Table", F.New_Name ("Table_Access"),
+                    ("Object", F.New_Name ("Object_Access"),
                      F.New_Call
-                       ("Table_Of", [F.New_Name (Context_Parameter_Name)]),
+                       ("Find",
+                        [F.New_Name (Context_Parameter_Name),
+                         F.New_Name ("Identifier")]),
                      Is_Constant => True));
             end if;
-         elsif User then
-            Declarations.Append
-              (F.New_Raw
-                 ("pragma Unreferenced (" & Context_Parameter_Name & ");"));
-         end if;
-
-         if User and then not Ancestors.Is_Empty then
-            --  The object, which an ancestor's cap is asked of. Owns
-            --  found it, so Find does.
-            Declarations.Append
-              (F.New_Object
-                 ("Object", F.New_Name ("Object_Access"),
-                  F.New_Call
-                    ("Find",
-                     [F.New_Name (Context_Parameter_Name),
-                      F.New_Name ("Identifier")]),
-                  Is_Constant => True));
-         end if;
-
-         if not Ancestors.Is_Empty then
-            Declarations.Append
-              (F.New_Object
-                 ("Ancestor", F.New_Name ("Natural"),
-                  F.New_Integer_Literal (0)));
-            --  The word is read before Initialize_Reply clears it.
             Statements.Append
-              (F.New_If
-                 (Condition =>
-                    F.New_Call
-                      ("Parameters.Control.Flags",
-                       [F.New_Name ("Rose.Invocation.Send_Words")]),
-                  Then_Part =>
-                    [F.New_Assignment
-                       (F.New_Name ("Ancestor"),
-                        F.New_Call
-                          ("Natural",
-                           [F.New_Call
-                              ("Parameters.Data",
-                               [F.New_Integer_Literal (0)])]))]));
-         end if;
-
-         if not Sent.Is_Empty then
-            Declarations.Append
-              (F.New_Object
-                 ("First", F.New_Name ("Natural"),
-                  F.New_Integer_Literal (0)));
-            --  The index of the first cap of the page.
-            Declarations.Append
-              (F.New_Object
-                 ("Page", F.New_Name ("Natural"),
-                  F.New_Name ("Rose.Invocation.Max_Capabilities")));
-            --  The number of caps in the page.
-            Statements.Append
-              (F.New_If
-                 (Condition =>
-                    F.New_Binary
-                      (F.New_Call
-                         ("Rose.Invocation.Sent_Word_Count",
-                          [F.New_Name ("Parameters")]),
-                       ">=", F.New_Integer_Literal (2)),
-                  Then_Part =>
-                    [F.New_Assignment
-                       (F.New_Name ("First"),
-                        F.New_Call
-                          ("Natural",
-                           [F.New_Call
-                              ("Parameters.Data",
-                               [F.New_Integer_Literal (1)])]))]));
-            Statements.Append
-              (F.New_If
-                 (Condition =>
-                    F.New_Binary
-                      (F.New_Call
-                         ("Rose.Invocation.Sent_Word_Count",
-                          [F.New_Name ("Parameters")]),
-                       ">=", F.New_Integer_Literal (3)),
-                  Then_Part =>
-                    [F.New_Assignment
-                       (F.New_Name ("Page"),
-                        F.New_Call
-                          ("Natural'Min",
-                           [F.New_Name ("Page"),
-                            F.New_Call
-                              ("Natural",
-                               [F.New_Call
-                                  ("Parameters.Data",
-                                   [F.New_Integer_Literal (2)])])]))]));
-         end if;
-
-         Statements.Append
-           (Call (System_Calls & "Initialize_Reply",
-                  [F.New_Name ("Parameters"),
-                   F.New_Name ("Parameters.Reply_Cap")]));
-
-         if not Sent.Is_Empty then
-            declare
-               First : constant not null Syn.Node_Access :=
-                 F.New_Name ("First");
-               Page  : Node_List;
-               --  The sends of the caps, each if it is in the page.
-            begin
-               --  The position of each cap is its subprogram's place in
-               --  Sent, which is For_Interface's own order. It isn't the
-               --  index constant that the server package sees: when
-               --  For_Interface is an ancestor, that is the descendant's.
-               for Position in 0 .. Natural (Sent.Length) - 1 loop
-                  declare
-                     Subprogram : Idle.Syntax.Subprogram renames
-                       Sent (Sent.First_Index + Position);
-                     Index : constant not null Syn.Node_Access :=
-                       F.New_Integer_Literal
-                         (Long_Long_Long_Integer (Position));
-                  begin
-                     Page.Append
-                       (F.New_If
-                          --  A membership test: "First <= 0" is a
-                          --  constant condition to GNAT.
-                          (Condition =>
-                             F.New_Binary
-                               (Index, "in",
-                                F.New_Binary
-                                  (First, "..",
-                                   F.New_Binary
-                                     (F.New_Binary
-                                        (First, "+", F.New_Name ("Page")),
-                                      "-", F.New_Integer_Literal (1)))),
-                           Then_Part => Send_Cap (Subprogram)));
-                  end;
-               end loop;
-               Own_Caps.Append
-                 (F.New_If
-                    (Condition =>
-                       F.New_Binary
-                         (First, ">=",
-                          F.New_Integer_Literal
-                            (Long_Long_Long_Integer (Sent.Length))),
-                     Then_Part =>
-                       [Call (System_Calls & "Send_Error",
-                              [F.New_Name ("Parameters"),
-                               F.New_Name
-                                 ("Rose.Invocation.Invalid_Operation")])],
-                     Else_Part => Page.To_Array));
-            end;
-         end if;
-
-         if Ancestors.Is_Empty then
-            for Statement of Own_Caps.To_Array loop
+              (Call (System_Calls & "Initialize_Reply",
+                     [F.New_Name ("Parameters"),
+                      F.New_Name ("Parameters.Reply_Cap")]));
+            for Statement of Choose (1) loop
                Reply.Append (Statement);
             end loop;
-         else
-            --  if Ancestor = 0 then the caps of the subprograms, elsif
-            --  Ancestor = N then the interface cap of the Nth ancestor,
-            --  else an error.
-
-            declare
-               function Choose (Index : Positive) return Syn.Node_Array;
-               --  Send the cap of the ancestor numbered Ancestor, trying
-               --  the ancestors from Index on.
-
-               ------------
-               -- Choose --
-               ------------
-
-               function Choose (Index : Positive) return Syn.Node_Array is
-               begin
-                  if Index > Natural (Ancestors.Length) then
-                     return
-                       [Call (System_Calls & "Send_Error",
-                              [F.New_Name ("Parameters"),
-                               F.New_Name
-                                 ("Rose.Invocation.Invalid_Operation")])];
-                  else
-                     return
-                       [F.New_If
-                          (Condition =>
-                             F.New_Binary
-                               (F.New_Name ("Ancestor"), "=",
-                                F.New_Integer_Literal
-                                  (Long_Long_Long_Integer (Index))),
-                           Then_Part =>
-                             Send_Ancestor_Cap (Ancestors (Index)),
-                           Else_Part => Choose (Index + 1))];
-                  end if;
-               end Choose;
-
-            begin
-               Reply.Append
-                 (F.New_If
-                    (Condition =>
-                       F.New_Binary
-                         (F.New_Name ("Ancestor"), "=",
-                          F.New_Integer_Literal (0)),
-                     Then_Part => Own_Caps.To_Array,
-                     Else_Part => Choose (1)));
-            end;
          end if;
 
-         --  The kernel target makes the caps of an identifier the
-         --  first time it is asked for them, so it asks the server's
-         --  Owns function first, if there is one: a client can ask
-         --  with the cap of an object that is gone, and the caps made
+         --  The kernel target makes the cap of an ancestor for an
+         --  identifier the first time it is asked for it, so it asks the
+         --  server's Owns function first, if there is one: a client can
+         --  ask with the cap of an object that is gone, and the cap made
          --  for it would never be removed (Rose #967). The user target
          --  dispatches only the identifiers that Owns finds.
 
-         if User or else (Sent.Is_Empty and then Ancestors.Is_Empty) then
+         if User or else Ancestors.Is_Empty then
             for Statement of Reply.To_Array loop
                Statements.Append (Statement);
             end loop;
@@ -1913,9 +1706,10 @@ package body Idle.Targets.Kernel.Server is
 
       --  For the kernel target: the server can give a function that
       --  says whether it still has the object of an identifier. The
-      --  handler of an interface cap asks it before it makes the caps
-      --  of the identifier, and replies Invalid_Object if not (see
-      --  Add_Get_Interface). Without one, every identifier is served.
+      --  handler of an interface cap asks it before it makes the cap of
+      --  an ancestor for the identifier, and replies Invalid_Object if
+      --  not (see Add_Get_Interface). Without one, every identifier is
+      --  served.
 
       procedure Add_Owns is
          Identifier : constant not null Syn.Node_Access :=
@@ -2395,8 +2189,9 @@ package body Idle.Targets.Kernel.Server is
          --  Each interface's set is its members with the ids its own
          --  package gives them, inherited ones included, which are the
          --  ids its clients bind. An interface with a member that the
-         --  server registers under another id isn't declared: its clients
-         --  get its caps by position, as before (ADR 0075, section 3).
+         --  server registers under another id isn't declared, and its
+         --  clients can't open it: there is no request by position any
+         --  more (rose#2206). No interface in Rose's tree is one.
 
          for For_Interface of Interfaces loop
             declare

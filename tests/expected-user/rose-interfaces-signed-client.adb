@@ -329,10 +329,9 @@ package body Rose.Interfaces.Signed.Client is
    ----------
 
    procedure Load (Item : in out Signed_Client) is
-      Params     : aliased Rose.Invocation.Invocation_Record;
-      Caps       : Rose.Capabilities.Capability_Array (1 .. Subprogram_Count);
-      Index      : Natural := 0;
-      First      : Natural := Natural'Last;
+      Caps       : Rose.Capabilities.Capability_Array
+        (1 .. Subprogram_Count) :=
+        (others => Rose.Capabilities.Null_Capability);
       Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
         (Clamp_Endpoint,
          Position_Endpoint,
@@ -353,49 +352,8 @@ package body Rose.Interfaces.Signed.Client is
             Caps (5 .. 5),
             Bind_Error);
       end if;
-      if Bind_Error /= Rose.Invocation.OK
-        and then Bind_Error /= Rose.Invocation.Invalid_Operation
-      then
+      if Bind_Error /= Rose.Invocation.OK then
          raise Rose.Interfaces.Objects.Invocation_Error with "Signed.Open";
-      end if;
-      if Bind_Error = Rose.Invocation.Invalid_Operation then
-         for Cap of Caps loop
-            if First > Index
-              or else Index - First >= Rose.Invocation.Max_Capabilities
-            then
-               First := Index;
-               Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-               Rose.System_Calls.Send_Word (Params, Natural (0));
-               Rose.System_Calls.Send_Word (Params, First);
-               Rose.System_Calls.Send_Word
-                 (Params,
-                  Natural'Min
-                    (Rose.Invocation.Max_Capabilities,
-                     Subprogram_Count - First));
-               Rose.System_Calls.Receive_Caps
-                 (Params,
-                  Natural'Min
-                    (Rose.Invocation.Max_Capabilities,
-                     Subprogram_Count - First));
-               Rose.System_Calls.Invoke_Capability (Params);
-               if Params.Control.Flags (Rose.Invocation.Error)
-                 and then Params.Control.Error = Rose.Invocation.Interrupted
-               then
-                  raise Rose.Interfaces.Objects.Interrupted with "Signed.Open";
-               end if;
-               if Params.Control.Flags (Rose.Invocation.Error) then
-                  raise Rose.Interfaces.Objects.Invocation_Error
-                    with Rose.System_Calls.Reasons.Failure_Message
-                      ("Signed.Open",
-                       Params);
-               end if;
-            end if;
-            Cap :=
-              Rose.Invocation.Sent_Cap
-                (Params,
-                 Rose.Invocation.Capability_Index (Index - First));
-            Index := Index + 1;
-         end loop;
       end if;
       Item.Clamp := Caps (Clamp_Index + 1);
       Item.Position := Caps (Position_Index + 1);

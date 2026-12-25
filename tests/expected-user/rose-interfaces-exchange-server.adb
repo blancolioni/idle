@@ -265,104 +265,12 @@ package body Rose.Interfaces.Exchange.Server is
      (Server_Context : in out Rose.Server.Server_Context;
       Parameters     : in out Rose.Invocation.Invocation_Record)
    is
-      Cap        : Rose.Capabilities.Capability;
-      Identifier : constant Rose.Objects.Capability_Identifier :=
-        Parameters.Identifier;
-      Table      : constant Table_Access := Table_Of (Server_Context);
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
+      pragma Unreferenced (Server_Context);
    begin
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
-      if First >= 4 then
-         Rose.System_Calls.Send_Error
-           (Parameters,
-            Rose.Invocation.Invalid_Operation);
-      else
-         if 0 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Create_Endpoint_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Create_Endpoint_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint
-                    (Create_Endpoint_Endpoint,
-                     Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Create_Endpoint_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-         if 1 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Split_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Split_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint (Split_Endpoint, Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Split_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-         if 2 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Rename_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Rename_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint (Rename_Endpoint, Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Rename_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-         if 3 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Partner_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Partner_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint (Partner_Endpoint, Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Partner_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-      end if;
+      Rose.System_Calls.Send_Error
+        (Parameters,
+         Rose.Invocation.Invalid_Operation);
    end Handle_Get_Exchange_Interface;
 
    --------------------

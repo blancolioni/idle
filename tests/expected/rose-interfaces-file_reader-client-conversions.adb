@@ -19,7 +19,7 @@ package body Rose.Interfaces.File_Reader.Client.Conversions is
          Rose.Interfaces.Resource.Client.Open_Cap_Set (Result, Item.Release);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (2));
+         Rose.System_Calls.Send_Endpoint (Params, Resource_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Resource.Client.Open
@@ -45,7 +45,7 @@ package body Rose.Interfaces.File_Reader.Client.Conversions is
          Rose.Interfaces.Stream_Reader.Client.Open_Cap_Set (Result, Item.Read);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (1));
+         Rose.System_Calls.Send_Endpoint (Params, Stream_Reader_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Stream_Reader.Client.Open

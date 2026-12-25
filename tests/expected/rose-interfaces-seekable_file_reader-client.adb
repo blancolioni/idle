@@ -122,12 +122,9 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
      (Client        : out Seekable_File_Reader_Client;
       Interface_Cap : Rose.Capabilities.Capability)
    is
-      Params     : aliased Rose.Invocation.Invocation_Record;
       Caps       : Rose.Capabilities.Capability_Array
         (1 .. Subprogram_Count) :=
         (others => Rose.Capabilities.Null_Capability);
-      Index      : Natural := 0;
-      First      : Natural := Natural'Last;
       Bind_Ids   : constant Rose.System_Calls.Endpoint_Id_Array :=
         (Read_Endpoint,
          Release_Endpoint,
@@ -142,44 +139,8 @@ package body Rose.Interfaces.Seekable_File_Reader.Client is
          Bind_Ids (1 .. 3),
          Caps (1 .. 3),
          Bind_Error);
-      if Bind_Error /= Rose.Invocation.OK
-        and then Bind_Error /= Rose.Invocation.Invalid_Operation
-      then
+      if Bind_Error /= Rose.Invocation.OK then
          Last_Error := Bind_Error;
-      end if;
-      if Bind_Error = Rose.Invocation.Invalid_Operation then
-         for Cap of Caps loop
-            if Last_Error = Rose.Invocation.OK
-              and then (First > Index
-                or else Index - First >= Rose.Invocation.Max_Capabilities)
-            then
-               First := Index;
-               Rose.System_Calls.Initialize_Send (Params, Interface_Cap);
-               Rose.System_Calls.Send_Word (Params, Natural (0));
-               Rose.System_Calls.Send_Word (Params, First);
-               Rose.System_Calls.Send_Word
-                 (Params,
-                  Natural'Min
-                    (Rose.Invocation.Max_Capabilities,
-                     Subprogram_Count - First));
-               Rose.System_Calls.Receive_Caps
-                 (Params,
-                  Natural'Min
-                    (Rose.Invocation.Max_Capabilities,
-                     Subprogram_Count - First));
-               Rose.System_Calls.Invoke_Capability (Params);
-               if Params.Control.Flags (Rose.Invocation.Error) then
-                  Last_Error := Params.Control.Error;
-               end if;
-            end if;
-            if Last_Error = Rose.Invocation.OK then
-               Cap :=
-                 Rose.Invocation.Sent_Cap
-                   (Params,
-                    Rose.Invocation.Capability_Index (Index - First));
-            end if;
-            Index := Index + 1;
-         end loop;
       end if;
       Client.Read := Caps (Read_Index + 1);
       Client.Release := Caps (Release_Index + 1);

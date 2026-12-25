@@ -23,7 +23,7 @@ package body Rose.Interfaces.Writable_File.Client.Conversions is
             Item.Open_Seekable_Reader);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (1));
+         Rose.System_Calls.Send_Endpoint (Params, File_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.File.Client.Open
@@ -51,7 +51,7 @@ package body Rose.Interfaces.Writable_File.Client.Conversions is
             Item.Write);
       else
          Rose.System_Calls.Initialize_Send (Params, Item.Interface_Cap);
-         Rose.System_Calls.Send_Word (Params, Natural (2));
+         Rose.System_Calls.Send_Endpoint (Params, Stream_Writer_Interface);
          Rose.System_Calls.Receive_Caps (Params, 1);
          Rose.System_Calls.Invoke_Capability (Params);
          Rose.Interfaces.Stream_Writer.Client.Open

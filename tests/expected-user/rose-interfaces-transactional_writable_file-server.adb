@@ -691,87 +691,12 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
      (Server_Context : in out Rose.Server.Server_Context;
       Parameters     : in out Rose.Invocation.Invocation_Record)
    is
-      Cap        : Rose.Capabilities.Capability;
-      Identifier : constant Rose.Objects.Capability_Identifier :=
-        Parameters.Identifier;
-      Table      : constant Table_Access := Table_Of (Server_Context);
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
+      pragma Unreferenced (Server_Context);
    begin
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
-      if First >= 3 then
-         Rose.System_Calls.Send_Error
-           (Parameters,
-            Rose.Invocation.Invalid_Operation);
-      else
-         if 0 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Size_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Size_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint (Size_Endpoint, Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Size_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-         if 1 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Open_Reader_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Open_Reader_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint
-                    (Open_Reader_Endpoint,
-                     Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Open_Reader_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-         if 2 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Open_Seekable_Reader_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Open_Seekable_Reader_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint
-                    (Open_Seekable_Reader_Endpoint,
-                     Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Open_Seekable_Reader_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-      end if;
+      Rose.System_Calls.Send_Error
+        (Parameters,
+         Rose.Invocation.Invalid_Operation);
    end Handle_Get_File_Interface;
 
    -----------------------------------
@@ -782,45 +707,12 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
      (Server_Context : in out Rose.Server.Server_Context;
       Parameters     : in out Rose.Invocation.Invocation_Record)
    is
-      Cap        : Rose.Capabilities.Capability;
-      Identifier : constant Rose.Objects.Capability_Identifier :=
-        Parameters.Identifier;
-      Table      : constant Table_Access := Table_Of (Server_Context);
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
+      pragma Unreferenced (Server_Context);
    begin
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
-      if First >= 1 then
-         Rose.System_Calls.Send_Error
-           (Parameters,
-            Rose.Invocation.Invalid_Operation);
-      else
-         if 0 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Release_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Release_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint (Release_Endpoint, Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Release_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-      end if;
+      Rose.System_Calls.Send_Error
+        (Parameters,
+         Rose.Invocation.Invalid_Operation);
    end Handle_Get_Resource_Interface;
 
    ----------------------------------------
@@ -831,45 +723,12 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
      (Server_Context : in out Rose.Server.Server_Context;
       Parameters     : in out Rose.Invocation.Invocation_Record)
    is
-      Cap        : Rose.Capabilities.Capability;
-      Identifier : constant Rose.Objects.Capability_Identifier :=
-        Parameters.Identifier;
-      Table      : constant Table_Access := Table_Of (Server_Context);
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
+      pragma Unreferenced (Server_Context);
    begin
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
-      if First >= 1 then
-         Rose.System_Calls.Send_Error
-           (Parameters,
-            Rose.Invocation.Invalid_Operation);
-      else
-         if 0 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Write_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Write_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint (Write_Endpoint, Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Write_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-      end if;
+      Rose.System_Calls.Send_Error
+        (Parameters,
+         Rose.Invocation.Invalid_Operation);
    end Handle_Get_Stream_Writer_Interface;
 
    ----------------------------------------
@@ -880,64 +739,12 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
      (Server_Context : in out Rose.Server.Server_Context;
       Parameters     : in out Rose.Invocation.Invocation_Record)
    is
-      Cap        : Rose.Capabilities.Capability;
-      Identifier : constant Rose.Objects.Capability_Identifier :=
-        Parameters.Identifier;
-      Table      : constant Table_Access := Table_Of (Server_Context);
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
+      pragma Unreferenced (Server_Context);
    begin
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
-      if First >= 2 then
-         Rose.System_Calls.Send_Error
-           (Parameters,
-            Rose.Invocation.Invalid_Operation);
-      else
-         if 0 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Commit_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Commit_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint (Commit_Endpoint, Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Commit_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-         if 1 in First .. (First + Page - 1) then
-            if not Rose.Server.Has_Instance
-              (Table.Server_Instance,
-               Rollback_Endpoint,
-               Identifier)
-            then
-               Rose.Server.Set_Instance_Cap
-                 (Table.Server_Instance,
-                  Rollback_Endpoint,
-                  Identifier,
-                  Rose.Server.Create_Endpoint (Rollback_Endpoint, Identifier));
-            end if;
-            Cap :=
-              Rose.Server.Get_Instance_Cap
-                (Table.Server_Instance,
-                 Rollback_Endpoint,
-                 Identifier);
-            Rose.System_Calls.Send_Cap (Parameters, Cap);
-         end if;
-      end if;
+      Rose.System_Calls.Send_Error
+        (Parameters,
+         Rose.Invocation.Invalid_Operation);
    end Handle_Get_Transactional_Interface;
 
    ------------------------------------------------------
@@ -948,245 +755,48 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
      (Server_Context : in out Rose.Server.Server_Context;
       Parameters     : in out Rose.Invocation.Invocation_Record)
    is
-      Cap        : Rose.Capabilities.Capability;
+      use type Rose.Objects.Endpoint_Id;
       Identifier : constant Rose.Objects.Capability_Identifier :=
         Parameters.Identifier;
-      Table      : constant Table_Access := Table_Of (Server_Context);
+      Ancestor   : constant Rose.Objects.Endpoint_Id :=
+        Rose.Objects.Endpoint_Id
+          (Rose.System_Calls.Get_Word_64 (Parameters, 0));
       Object     : constant Object_Access := Find (Server_Context, Identifier);
-      Ancestor   : Natural := 0;
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
    begin
-      if Parameters.Control.Flags (Rose.Invocation.Send_Words) then
-         Ancestor := Natural (Parameters.Data (0));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
-      if Ancestor = 0 then
-         if First >= 9 then
-            Rose.System_Calls.Send_Error
-              (Parameters,
-               Rose.Invocation.Invalid_Operation);
-         else
-            if 0 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Size_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Size_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint (Size_Endpoint, Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Size_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 1 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Open_Reader_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Open_Reader_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Open_Reader_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Open_Reader_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 2 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Open_Seekable_Reader_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Open_Seekable_Reader_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Open_Seekable_Reader_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Open_Seekable_Reader_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 3 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Write_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Write_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint (Write_Endpoint, Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Write_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 4 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Truncate_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Truncate_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Truncate_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Truncate_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 5 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  New_Version_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     New_Version_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (New_Version_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    New_Version_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 6 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Commit_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Commit_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Commit_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Commit_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 7 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Rollback_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Rollback_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Rollback_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Rollback_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 8 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Release_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Release_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Release_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Release_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-         end if;
+      if Ancestor = Rose.Interfaces.Transactional_Writable_File.File_Interface
+      then
+         Rose.System_Calls.Send_Cap (Parameters, Object.File_Cap);
       else
-         if Ancestor = 1 then
-            Rose.System_Calls.Send_Cap (Parameters, Object.File_Cap);
+         if Ancestor = Rose.Interfaces.Transactional_Writable_File
+           .Stream_Writer_Interface
+         then
+            Rose.System_Calls.Send_Cap (Parameters, Object.Stream_Writer_Cap);
          else
-            if Ancestor = 2 then
+            if Ancestor = Rose.Interfaces.Transactional_Writable_File
+              .Writable_File_Interface
+            then
                Rose.System_Calls.Send_Cap
                  (Parameters,
-                  Object.Stream_Writer_Cap);
+                  Object.Writable_File_Cap);
             else
-               if Ancestor = 3 then
+               if Ancestor = Rose.Interfaces.Transactional_Writable_File
+                 .Transactional_Interface
+               then
                   Rose.System_Calls.Send_Cap
                     (Parameters,
-                     Object.Writable_File_Cap);
+                     Object.Transactional_Cap);
                else
-                  if Ancestor = 4 then
+                  if Ancestor = Rose.Interfaces.Transactional_Writable_File
+                    .Resource_Interface
+                  then
                      Rose.System_Calls.Send_Cap
                        (Parameters,
-                        Object.Transactional_Cap);
+                        Object.Resource_Cap);
                   else
-                     if Ancestor = 5 then
-                        Rose.System_Calls.Send_Cap
-                          (Parameters,
-                           Object.Resource_Cap);
-                     else
-                        Rose.System_Calls.Send_Error
-                          (Parameters,
-                           Rose.Invocation.Invalid_Operation);
-                     end if;
+                     Rose.System_Calls.Send_Error
+                       (Parameters,
+                        Rose.Invocation.Invalid_Operation);
                   end if;
                end if;
             end if;
@@ -1202,167 +812,27 @@ package body Rose.Interfaces.Transactional_Writable_File.Server is
      (Server_Context : in out Rose.Server.Server_Context;
       Parameters     : in out Rose.Invocation.Invocation_Record)
    is
-      Cap        : Rose.Capabilities.Capability;
+      use type Rose.Objects.Endpoint_Id;
       Identifier : constant Rose.Objects.Capability_Identifier :=
         Parameters.Identifier;
-      Table      : constant Table_Access := Table_Of (Server_Context);
+      Ancestor   : constant Rose.Objects.Endpoint_Id :=
+        Rose.Objects.Endpoint_Id
+          (Rose.System_Calls.Get_Word_64 (Parameters, 0));
       Object     : constant Object_Access := Find (Server_Context, Identifier);
-      Ancestor   : Natural := 0;
-      First      : Natural := 0;
-      Page       : Natural := Rose.Invocation.Max_Capabilities;
    begin
-      if Parameters.Control.Flags (Rose.Invocation.Send_Words) then
-         Ancestor := Natural (Parameters.Data (0));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 2 then
-         First := Natural (Parameters.Data (1));
-      end if;
-      if Rose.Invocation.Sent_Word_Count (Parameters) >= 3 then
-         Page := Natural'Min (Page, Natural (Parameters.Data (2)));
-      end if;
       Rose.System_Calls.Initialize_Reply (Parameters, Parameters.Reply_Cap);
-      if Ancestor = 0 then
-         if First >= 6 then
+      if Ancestor = Rose.Interfaces.Transactional_Writable_File.File_Interface
+      then
+         Rose.System_Calls.Send_Cap (Parameters, Object.File_Cap);
+      else
+         if Ancestor = Rose.Interfaces.Transactional_Writable_File
+           .Stream_Writer_Interface
+         then
+            Rose.System_Calls.Send_Cap (Parameters, Object.Stream_Writer_Cap);
+         else
             Rose.System_Calls.Send_Error
               (Parameters,
                Rose.Invocation.Invalid_Operation);
-         else
-            if 0 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Size_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Size_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint (Size_Endpoint, Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Size_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 1 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Open_Reader_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Open_Reader_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Open_Reader_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Open_Reader_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 2 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Open_Seekable_Reader_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Open_Seekable_Reader_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Open_Seekable_Reader_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Open_Seekable_Reader_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 3 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Write_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Write_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint (Write_Endpoint, Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Write_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 4 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  Truncate_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     Truncate_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (Truncate_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    Truncate_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-            if 5 in First .. (First + Page - 1) then
-               if not Rose.Server.Has_Instance
-                 (Table.Server_Instance,
-                  New_Version_Endpoint,
-                  Identifier)
-               then
-                  Rose.Server.Set_Instance_Cap
-                    (Table.Server_Instance,
-                     New_Version_Endpoint,
-                     Identifier,
-                     Rose.Server.Create_Endpoint
-                       (New_Version_Endpoint,
-                        Identifier));
-               end if;
-               Cap :=
-                 Rose.Server.Get_Instance_Cap
-                   (Table.Server_Instance,
-                    New_Version_Endpoint,
-                    Identifier);
-               Rose.System_Calls.Send_Cap (Parameters, Cap);
-            end if;
-         end if;
-      else
-         if Ancestor = 1 then
-            Rose.System_Calls.Send_Cap (Parameters, Object.File_Cap);
-         else
-            if Ancestor = 2 then
-               Rose.System_Calls.Send_Cap
-                 (Parameters,
-                  Object.Stream_Writer_Cap);
-            else
-               Rose.System_Calls.Send_Error
-                 (Parameters,
-                  Rose.Invocation.Invalid_Operation);
-            end if;
          end if;
       end if;
    end Handle_Get_Writable_File_Interface;
