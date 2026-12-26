@@ -234,11 +234,23 @@ package body Idle.Commands is
                   when Interface_Argument =>
                      if Defaults_To_Standard_Stream (Argument) then
                         Check_Standard_Stream (Argument);
+                     elsif Defaults_To_Null (Argument) then
+                        --  An out argument with a default is reported
+                        --  above (idle#191).
+                        if Argument.Mode = In_Mode
+                          and then Is_Input_Stream (Item, Argument)
+                        then
+                           Error (Argument.Default.Position,
+                                  "a stream argument can't default to"
+                                  & " null: the shell opens it, so its"
+                                  & " default is Standard_Input or"
+                                  & " nothing");
+                        end if;
                      elsif Argument.Has_Default then
                         Error (Argument.Default.Position,
                                "an interface argument has no default,"
-                               & " other than Standard_Input or"
-                               & " Standard_Output");
+                               & " other than Standard_Input,"
+                               & " Standard_Output or null");
                      end if;
                   when String_List_Argument =>
                      if Argument.Mode = Out_Mode then
@@ -1053,6 +1065,17 @@ package body Idle.Commands is
        and then Item.Default.Kind = Idle.Syntax.Name_Value
        and then Same (Simple_Name (To_String (Item.Default.Text)),
                       "Standard_Input"));
+
+   ----------------------
+   -- Defaults_To_Null --
+   ----------------------
+
+   function Defaults_To_Null
+     (Item : Idle.Syntax.Argument)
+      return Boolean
+   is (Item.Has_Default
+       and then Item.Default.Kind = Idle.Syntax.Name_Value
+       and then Same (To_String (Item.Default.Text), "null"));
 
    ---------------------------------
    -- Defaults_To_Standard_Output --

@@ -1,5 +1,6 @@
 --  A transient command, whose processes are never saved in a checkpoint
---  (idle#127).
+--  (idle#127). Template is an in interface argument that defaults to
+--  null, so it may be left out (idle#191).
 
 command Rose.Core.Touch
   with Summary => "Create an empty file.",
@@ -9,4 +10,6 @@ is
      with Help => "the name of the new file";
    Directory : in Writable_Directory
      with Help => "the directory to create it in";
+   Template : in File := null
+     with Help => "a file whose contents it starts with";
 end Rose.Core.Touch;

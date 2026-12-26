@@ -277,7 +277,12 @@ package body Idle.Targets.Kernel.Commands is
                          when Out_Mode    => Syn.Out_Mode,
                          when In_Out_Mode => Syn.In_Out_Mode),
                      Default =>
-                       (if Argument.Mode /= In_Mode
+                       (if Argument.Mode = In_Mode
+                          and then Placed.Role = Null_Unbounded_String
+                          and then Placed.Kind = Interface_Argument
+                          and then Idle.Commands.Defaults_To_Null (Argument)
+                        then F.New_Name (Null_Cap)
+                        elsif Argument.Mode /= In_Mode
                           or else not Argument.Has_Default
                           or else not Is_Value
                         then null
@@ -372,8 +377,17 @@ package body Idle.Targets.Kernel.Commands is
                when No_Place =>
                   null;
                when Cap_Place =>
-                  Statement (Arguments, "Cap_Argument",
-                             [Call_Node, Launch_Name, Value]);
+                  --  An interface argument that defaults to null is sent
+                  --  only if it isn't null (idle#191).
+                  Statement
+                    (Arguments,
+                     (if Placed.Role = Null_Unbounded_String
+                        and then Placed.Argument.Mode = In_Mode
+                        and then Placed.Kind = Interface_Argument
+                        and then Idle.Commands.Defaults_To_Null
+                                   (Placed.Argument)
+                      then "Optional_Cap_Argument" else "Cap_Argument"),
+                     [Call_Node, Launch_Name, Value]);
                when Word_Place =>
                   Statement
                     (Arguments,
@@ -1127,14 +1141,34 @@ package body Idle.Targets.Kernel.Commands is
                Main_Context.Add (Unit);
                Declarations.Append
                  (F.New_Object (Argument_Name, F.New_Name (Backing)));
-               Statements.Append
-                 (F.New_Call_Statement
-                    (F.New_Call
-                       (Unit & ".Open",
-                        [F.New_Name (Argument_Name),
-                         F.New_Call
-                           (Launch & "Interface_Argument",
-                            [Call_Node, Literal (Where.Index)])])));
+               declare
+                  Given : constant Syn.Node_Access :=
+                    F.New_Call
+                      (Launch & "Interface_Argument",
+                       [Call_Node, Literal (Where.Index)]);
+                  Open  : constant Syn.Node_Access :=
+                    F.New_Call_Statement
+                      (F.New_Call
+                         (Unit & ".Open",
+                          [F.New_Name (Argument_Name), Given]));
+               begin
+                  --  An argument that defaults to null and isn't given
+                  --  has the text "", and its backing isn't opened
+                  --  (idle#191).
+                  if Idle.Commands.Defaults_To_Null (Argument) then
+                     Statements.Append
+                       (F.New_If
+                          (Condition =>
+                             F.New_Binary
+                               (F.New_Call
+                                  (Launch & "Interface_Argument",
+                                   [Call_Node, Literal (Where.Index)]),
+                                "/=", F.New_String_Literal ("")),
+                           Then_Part => [Open]));
+                  else
+                     Statements.Append (Open);
+                  end if;
+               end;
                Arguments.Append
                  (F.New_Named (Argument_Name, F.New_Name (Argument_Name)));
                Parameters.Append

@@ -114,6 +114,17 @@ package Idle.Commands is
    --  cap of the stream's one subprogram, as for the role, and not an
    --  interface cap.
 
+   function Defaults_To_Null
+     (Item : Idle.Syntax.Argument)
+      return Boolean;
+   --  True if the default of the argument Item is null (idle#191): an in
+   --  interface argument that may be left out, such as Archive : in File
+   --  := null. The metadata says "default null"; the shell gives the null
+   --  cap if it isn't given, and the command's object of the interface
+   --  then has a null cap, which the command tests with the object's
+   --  <Interface>_Cap function before it calls it. A stream argument,
+   --  which the shell opens, can't default to null.
+
    function Defaults_To_Standard_Stream
      (Item : Idle.Syntax.Argument)
       return Boolean
