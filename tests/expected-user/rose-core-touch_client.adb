@@ -9,7 +9,9 @@ package body Rose.Core.Touch_Client is
    procedure Call
      (Endpoint  : Rose.Capabilities.Capability;
       Name      : String;
-      Directory : Rose.Capabilities.Capability)
+      Directory : Rose.Capabilities.Capability;
+      Template  : Rose.Capabilities.Capability :=
+        Rose.Capabilities.Null_Capability)
    is
       Launch_Call : Rose.Command_Line.Launch_Client.Launch_Call;
    begin
@@ -18,6 +20,10 @@ package body Rose.Core.Touch_Client is
         (Launch_Call,
          "Directory",
          Directory);
+      Rose.Command_Line.Launch_Client.Optional_Cap_Argument
+        (Launch_Call,
+         "Template",
+         Template);
       Rose.Command_Line.Launch_Client.String_Argument
         (Launch_Call,
          "Name",

@@ -1,0 +1,12 @@
+--  Defaults of null that are refused (idle#191): only an in interface
+--  argument that the shell does not open as a stream can have one.
+
+command Rose.Core.Nulls
+is
+   Count : Natural := null;
+   Flag : Boolean := null;
+   Title : String := null;
+   Input : in Stream_Reader := null;
+   Result : out File := null;
+   Other : in File := nothing;
+end Rose.Core.Nulls;

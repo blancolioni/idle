@@ -43,6 +43,16 @@ package Rose.Core.Touch_Metadata is
      & ASCII.LF
      & "help the directory to create it in"
      & ASCII.LF
+     & "argument Template"
+     & ASCII.LF
+     & "type interface File"
+     & ASCII.LF
+     & "place cap 1"
+     & ASCII.LF
+     & "default null"
+     & ASCII.LF
+     & "help a file whose contents it starts with"
+     & ASCII.LF
      with Linker_Section => ".rose_command";
 
 end Rose.Core.Touch_Metadata;
