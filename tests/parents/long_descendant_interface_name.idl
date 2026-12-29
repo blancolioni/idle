@@ -1,0 +1,9 @@
+--  A long name with a long ancestor's name: the message of the call that
+--  gets the ancestor's cap is too long for one literal on a line, so it
+--  is written as two, on two lines (rose#1431).
+
+interface Long_Descendant_Interface_Name : Long_Ancestor_Interface_Name is
+
+   function Value return Word;
+
+end Long_Descendant_Interface_Name;
