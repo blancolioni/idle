@@ -46,6 +46,11 @@ package Rose.Interfaces.Member_Table is
       16#6741_CC61_B9B9_CBB7#,
       16#7F24_9764_E75A_970F#,
       16#311A_C15A_93ED_806A#,
+      --  Long_Descendant_Interface_Name
+      16#21D2_0F70_6253_E9F1#,
+      16#27B9_0569_EBF7_304E#,
+      --  Long_Ancestor_Interface_Name
+      16#21D2_0F70_6253_E9F1#,
       --  Named
       16#BAD6_E000_0000_0001#,
       --  Resource
@@ -62,9 +67,13 @@ package Rose.Interfaces.Member_Table is
       (16#441F_05D0_E4EE_DB9E#, 12, 14),
       --  Lease
       (16#4570_BAF4_B5E9_06CA#, 15, 19),
+      --  Long_Descendant_Interface_Name
+      (16#473D_2E86_19E7_64A1#, 20, 21),
+      --  Long_Ancestor_Interface_Name
+      (16#4AEB_F290_1D94_4002#, 22, 22),
       --  Named
-      (16#9CD5_1A6E_BB6A_A8CE#, 20, 20),
+      (16#9CD5_1A6E_BB6A_A8CE#, 23, 23),
       --  Resource
-      (16#F49B_1FE7_07D3_B4B5#, 21, 21));
+      (16#F49B_1FE7_07D3_B4B5#, 24, 24));
 
 end Rose.Interfaces.Member_Table;

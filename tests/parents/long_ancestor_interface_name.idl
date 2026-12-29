@@ -1,0 +1,7 @@
+--  An ancestor with a long name, for Long_Descendant_Interface_Name.
+
+interface Long_Ancestor_Interface_Name is
+
+   procedure Reset;
+
+end Long_Ancestor_Interface_Name;

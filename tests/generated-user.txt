@@ -20,6 +20,8 @@ rose/directory
 modes/exchange
 parents/resource
 parents/lease
+parents/long_ancestor_interface_name
+parents/long_descendant_interface_name
 rose/resource
 rose/file_reader
 rose/seekable_file_reader

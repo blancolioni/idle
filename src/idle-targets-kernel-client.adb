@@ -1584,6 +1584,21 @@ package body Idle.Targets.Kernel.Client is
       function Raise_On_Error (What : String) return Syn.Node_Array is
          Message : constant String := Ada_Name & "." & What;
 
+         Long_Message : constant := 50;
+         --  A message longer than this is written in two literals, split
+         --  after the interface's name, so that Syn can break the line
+         --  between them: a literal is never broken, and a long interface
+         --  name with a long ancestor's name overflowed the line (rose
+         --  #1431).
+
+         function Message_Literal return not null Syn.Node_Access
+         is (if Message'Length <= Long_Message
+             then F.New_String_Literal (Message)
+             else F.New_Binary
+               (F.New_String_Literal (Ada_Name & "."), "&",
+                F.New_String_Literal (What)));
+         --  A new node each time, as each is in one place in the tree.
+
          function Failed return not null Syn.Node_Access
          is (F.New_Call ("Params.Control.Flags",
                          [F.New_Name ("Rose.Invocation.Error")]));
@@ -1603,7 +1618,7 @@ package body Idle.Targets.Kernel.Client is
                Then_Part =>
                  [F.New_Raise
                     (F.New_Name ("Rose.Interfaces.Objects.Interrupted"),
-                     F.New_String_Literal (Message))]),
+                     Message_Literal)]),
             F.New_If
               (Condition => Failed,
                Then_Part =>
@@ -1611,7 +1626,7 @@ package body Idle.Targets.Kernel.Client is
                     (F.New_Name ("Rose.Interfaces.Objects.Invocation_Error"),
                      F.New_Call
                        (System_Calls & "Reasons.Failure_Message",
-                        [F.New_String_Literal (Message),
+                        [Message_Literal,
                          F.New_Name ("Params")]))])];
       end Raise_On_Error;
 
