@@ -82,6 +82,13 @@ package body Idle.Commands is
       --  lower-case parts (Rose ADR 0021). What a category allows is the
       --  rights broker's policy, so that is all there is to check.
 
+      procedure Check_Keywords;
+      --  Report a Keywords aspect of the package Item (Rose ADR 0077,
+      --  section 1; idle#193) that isn't a list of keywords separated by
+      --  a comma and a space: each keyword lower-case letters and digits,
+      --  in parts joined by single dashes, at most 32 characters, none
+      --  given twice, and at most 16 of them.
+
       procedure Check_Library;
       --  Report a Library aspect of the role Item (Rose ADR 0062) whose
       --  value is not a package name, as in Language.Raven, and a library
@@ -653,6 +660,102 @@ package body Idle.Commands is
          end loop;
       end Check_Ignores;
 
+      --------------------
+      -- Check_Keywords --
+      --------------------
+
+      procedure Check_Keywords is
+         Max_Keywords : constant := 16;
+         Max_Length   : constant := 32;
+         Separator    : constant String := ", ";
+      begin
+         for Aspect of Item.Aspects loop
+            if Same (To_String (Aspect.Name), "Keywords")
+              and then Aspect.Value.Kind = Idle.Syntax.String_Value
+            then
+               declare
+                  Text  : constant String := To_String (Aspect.Value.Text);
+                  Seen  : Idle.Syntax.String_Vectors.Vector;
+                  First : Positive := Text'First;
+                  Last  : Natural;
+
+                  function Is_Keyword (Word : String) return Boolean;
+                  --  Whether Word is lower-case letters and digits, in
+                  --  parts joined by single dashes
+
+                  ----------------
+                  -- Is_Keyword --
+                  ----------------
+
+                  function Is_Keyword (Word : String) return Boolean is
+                     Start : Boolean := True;
+                     --  True at the first character of a part
+                  begin
+                     if Word = "" then
+                        return False;
+                     end if;
+                     for Ch of Word loop
+                        if Ch = '-' then
+                           if Start then
+                              return False;
+                           end if;
+                           Start := True;
+                        elsif Ch in 'a' .. 'z' | '0' .. '9' then
+                           Start := False;
+                        else
+                           return False;
+                        end if;
+                     end loop;
+                     return not Start;
+                  end Is_Keyword;
+
+               begin
+                  loop
+                     Last := Ada.Strings.Fixed.Index
+                       (Text (First .. Text'Last), Separator);
+                     if Last = 0 then
+                        Last := Text'Last;
+                     else
+                        Last := Last - 1;
+                     end if;
+
+                     declare
+                        Word : constant String := Text (First .. Last);
+                     begin
+                        if not Is_Keyword (Word) then
+                           Error (Aspect.Value.Position,
+                                  "Keywords is a list of keywords, as in"
+                                  & " ""game, interactive-fiction"": each"
+                                  & " is lower-case letters and digits, in"
+                                  & " parts joined by single dashes, and"
+                                  & " a comma and a space separate them");
+                           exit;
+                        elsif Word'Length > Max_Length then
+                           Error (Aspect.Value.Position,
+                                  "the keyword " & Word & " is longer than"
+                                  & Max_Length'Image & " characters");
+                        elsif Seen.Contains (Word) then
+                           Error (Aspect.Value.Position,
+                                  "the keyword " & Word
+                                  & " is given more than once");
+                        end if;
+                        Seen.Append (Word);
+                     end;
+
+                     exit when Last = Text'Last;
+                     First := Last + Separator'Length + 1;
+                  end loop;
+
+                  if Natural (Seen.Length) > Max_Keywords then
+                     Error (Aspect.Value.Position,
+                            "a package has at most" & Max_Keywords'Image
+                            & " keywords");
+                  end if;
+               end;
+            end if;
+         end loop;
+      end Check_Keywords;
+
       -------------------
       -- Check_Library --
       -------------------
@@ -1038,8 +1141,10 @@ package body Idle.Commands is
          when Package_Unit =>
             Check_Aspects
               (Item.Aspects,
-               "Title Version Copyright Authors Summary License Help_Footer",
+               "Title Version Copyright Authors Summary Keywords License"
+               & " Help_Footer",
                "", "", "a package");
+            Check_Keywords;
          when Role_Unit =>
             Check_Roles;
             Check_Aspects

@@ -1,6 +1,7 @@
 package Rose.Core
   with Title       => "Rose core utilities",
        Version     => "0.1.0",
+       Keywords    => "core, utilities, z-80",
        Copyright   => "Copyright (C) 2026 The Rose authors",
        Authors     => "Fraser Wilson",
        License     => """

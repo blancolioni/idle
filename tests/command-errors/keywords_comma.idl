@@ -1,0 +1,5 @@
+package Keywords_Comma
+  with Version  => "1.0.0",
+       Keywords => "game,roguelike"
+is
+end Keywords_Comma;

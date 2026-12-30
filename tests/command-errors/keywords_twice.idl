@@ -1,0 +1,5 @@
+package Keywords_Twice
+  with Version  => "1.0.0",
+       Keywords => "game, roguelike, game"
+is
+end Keywords_Twice;
