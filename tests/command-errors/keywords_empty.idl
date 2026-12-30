@@ -1,0 +1,5 @@
+package Keywords_Empty
+  with Version  => "1.0.0",
+       Keywords => "game, "
+is
+end Keywords_Empty;

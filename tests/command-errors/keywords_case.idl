@@ -1,0 +1,5 @@
+package Keywords_Case
+  with Version  => "1.0.0",
+       Keywords => "Game, z-machine"
+is
+end Keywords_Case;

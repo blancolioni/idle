@@ -70,3 +70,10 @@ command-errors/rose-core-nulls.idl:10:25: error: an out argument has no default
 command-errors/rose-core-nulls.idl:11:23: error: an interface argument has no default, other than Standard_Input, Standard_Output or null
 command-errors/rose-core.idl:2:19: error: the value of Version is a string
 command-errors/rose-core.idl:3:8: error: unknown aspect Colour of a package
+command-errors/keywords_case.idl:3:20: error: Keywords is a list of keywords, as in "game, interactive-fiction": each is lower-case letters and digits, in parts joined by single dashes, and a comma and a space separate them
+command-errors/keywords_comma.idl:3:20: error: Keywords is a list of keywords, as in "game, interactive-fiction": each is lower-case letters and digits, in parts joined by single dashes, and a comma and a space separate them
+command-errors/keywords_dashes.idl:3:20: error: Keywords is a list of keywords, as in "game, interactive-fiction": each is lower-case letters and digits, in parts joined by single dashes, and a comma and a space separate them
+command-errors/keywords_empty.idl:3:20: error: Keywords is a list of keywords, as in "game, interactive-fiction": each is lower-case letters and digits, in parts joined by single dashes, and a comma and a space separate them
+command-errors/keywords_long.idl:3:20: error: the keyword abcdefghijklmnopqrstuvwxyz-0123456 is longer than 32 characters
+command-errors/keywords_many.idl:3:20: error: a package has at most 16 keywords
+command-errors/keywords_twice.idl:3:20: error: the keyword game is given more than once

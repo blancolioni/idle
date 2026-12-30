@@ -1,0 +1,5 @@
+package Keywords_Dashes
+  with Version  => "1.0.0",
+       Keywords => "game, interactive--fiction"
+is
+end Keywords_Dashes;

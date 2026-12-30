@@ -1,0 +1,5 @@
+package Keywords_Long
+  with Version  => "1.0.0",
+       Keywords => "game, abcdefghijklmnopqrstuvwxyz-0123456"
+is
+end Keywords_Long;
